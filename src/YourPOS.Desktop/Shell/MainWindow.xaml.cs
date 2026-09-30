@@ -10,5 +10,6 @@ public partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(viewModel);
         DataContext = viewModel;
         InitializeComponent();
+        Closed += (_, _) => viewModel.Dispose();
     }
 }

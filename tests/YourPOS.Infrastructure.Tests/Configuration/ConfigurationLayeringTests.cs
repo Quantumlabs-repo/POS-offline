@@ -27,7 +27,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
         _data.Write("config/appsettings.machine.json", """{ "Scanner": { "MinLength": 6 }, "Database": { "Database": "frommachine" } }""");
 
         var configuration = new ConfigurationManager();
-        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path);
+        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path, new MachineSettingsFileStatus());
 
         paths.DataRoot.ShouldBe(Path.GetFullPath(_data.Path));
         configuration["Database:Host"].ShouldBe("shipped");
@@ -52,7 +52,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
             """);
 
         var configuration = new ConfigurationManager();
-        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path);
+        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path, new MachineSettingsFileStatus());
 
         configuration["Database:Port"].ShouldBe("5433");
         configuration["Hardware:ReceiptPrinter:Enabled"].ShouldBeNull();
@@ -74,7 +74,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
     {
         var configuration = new ConfigurationManager();
 
-        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path);
+        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path, new MachineSettingsFileStatus());
 
         paths.ShouldNotBeNull();
         configuration["Database:Host"].ShouldBeNull();
@@ -86,7 +86,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
         var configuration = new ConfigurationManager();
         configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Database:Host"] = "from-env" });
 
-        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Production, _install.Path);
+        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Production, _install.Path, new MachineSettingsFileStatus());
 
         configuration["Database:Host"].ShouldBeNull();
     }
@@ -98,7 +98,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
         _install.Write("appsettings.Development.json", DevFile(extra: """, "Scanner": { "MinLength": 9 }"""));
 
         var configuration = new ConfigurationManager();
-        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Production, _install.Path);
+        var paths = YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Production, _install.Path, new MachineSettingsFileStatus());
 
         configuration["Scanner:MinLength"].ShouldBe("4");
         paths.DataRoot.ShouldNotBe(Path.GetFullPath(_data.Path));
@@ -110,7 +110,7 @@ public sealed class ConfigurationLayeringTests : IDisposable
         _install.Write("appsettings.Development.json", DevFile());
         var machine = _data.Write("config/appsettings.machine.json", """{ "Scanner": { "MinLength": 6 } }""");
         var configuration = new ConfigurationManager();
-        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path);
+        YourPosConfigurationSources.Apply(configuration, TestHostEnvironment.Development, _install.Path, new MachineSettingsFileStatus());
 
         File.WriteAllText(machine, """{ "Scanner": { "MinLength": 8 } }""");
         ((IConfigurationRoot)configuration).Reload();

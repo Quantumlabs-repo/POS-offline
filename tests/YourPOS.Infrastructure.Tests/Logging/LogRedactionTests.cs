@@ -11,6 +11,7 @@ using YourPOS.Infrastructure.Tests.TestSupport;
 
 namespace YourPOS.Infrastructure.Tests.Logging;
 
+[Collection(SerilogGlobalStateCollection.Name)]
 public sealed class LogRedactionTests
 {
     private const string Password = "hunter2-SECRET-VALUE";

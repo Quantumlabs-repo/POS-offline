@@ -126,6 +126,30 @@
   <data name="Error.Hardware.DrawerRequiresPrinter" xml:space="preserve">
     <value>يتطلب درج النقود الموصول عبر طابعة الإيصالات تفعيل طابعة الإيصالات.</value>
   </data>
+  <data name="Hardware.Notice.ReceiptPrinter.InvalidSettings" xml:space="preserve">
+    <value>إعدادات طابعة الإيصالات غير صالحة. طباعة الإيصالات غير متاحة حتى تصحيحها من الإعدادات ← الأجهزة. لا يزال بالإمكان إتمام عمليات البيع.</value>
+  </data>
+  <data name="Hardware.Notice.ReceiptPrinter.SettingsFileUnreadable" xml:space="preserve">
+    <value>تعذّرت قراءة ملف إعدادات الأجهزة. طباعة الإيصالات غير متاحة حتى تصحيحها من الإعدادات ← الأجهزة. لا يزال بالإمكان إتمام عمليات البيع.</value>
+  </data>
+  <data name="Hardware.Notice.ReceiptPrinter.DeviceNotResponding" xml:space="preserve">
+    <value>طابعة الإيصالات لا تستجيب. لا يزال بالإمكان إتمام عمليات البيع، لكن لن تُطبع الإيصالات إلى أن يتم توصيل الطابعة.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.InvalidSettings" xml:space="preserve">
+    <value>إعدادات درج النقود غير صالحة. وظائف درج النقود غير متاحة إلى أن يتم تصحيح الإعدادات.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.SettingsFileUnreadable" xml:space="preserve">
+    <value>تعذّرت قراءة ملف إعدادات الأجهزة. وظائف درج النقود غير متاحة حتى تصحيحها من الإعدادات ← الأجهزة.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.DrawerRequiresPrinter" xml:space="preserve">
+    <value>يُفتح هذا الدرج عبر طابعة الإيصالات. يُرجى تفعيل طابعة الإيصالات أو اختيار التوصيل المباشر. وظائف درج النقود غير متاحة حتى ذلك الحين.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.ReceiptPrinterNotReady" xml:space="preserve">
+    <value>يُفتح درج النقود عبر طابعة الإيصالات، وهي غير جاهزة. وظائف درج النقود غير متاحة إلى أن يتم إصلاح الطابعة. استخدم مفتاح الدرج عند الحاجة.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.DeviceNotResponding" xml:space="preserve">
+    <value>درج النقود لا يستجيب. وظائف درج النقود غير متاحة. استخدم مفتاح الدرج عند الحاجة.</value>
+  </data>
   <data name="Error.Backup.Failed" xml:space="preserve">
     <value>تعذّر إكمال النسخة الاحتياطية. لم تتغير بيانات المتجر. يُرجى تفقّد مجلد النسخ الاحتياطية والمحاولة مجددًا.</value>
   </data>

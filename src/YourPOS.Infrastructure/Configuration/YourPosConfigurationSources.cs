@@ -30,8 +30,15 @@ public static class YourPosConfigurationSources
         LoggingOptions.SectionName,
     ];
 
-    public static YourPosPaths Apply(IConfigurationManager configuration, IHostEnvironment environment, string baseDirectory)
+    /// <summary>
+    /// Adds the layers. A malformed shipped, Development or <c>connection.json</c> file is critical configuration and
+    /// fails startup (exit code 2). A malformed <c>appsettings.machine.json</c> is optional-capability configuration
+    /// (U15): it is recorded in <paramref name="machineFileStatus"/> and ignored, so the POS starts with defaults.
+    /// </summary>
+    public static YourPosPaths Apply(
+        IConfigurationManager configuration, IHostEnvironment environment, string baseDirectory, MachineSettingsFileStatus machineFileStatus)
     {
+        ArgumentNullException.ThrowIfNull(machineFileStatus);
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(environment);
         ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
@@ -46,13 +53,14 @@ public static class YourPosConfigurationSources
 
         // Paths:DataRoot can only come from the Development file, so the root is known before the machine files are added.
         var paths = YourPosPaths.Resolve(environment, configuration);
-        AddFilteredJsonFile(configuration, paths.ConnectionFile, ConnectionFileSections, reloadOnChange: false);
-        AddFilteredJsonFile(configuration, paths.MachineSettingsFile, MachineFileSections, reloadOnChange: true);
+        AddFilteredJsonFile(configuration, paths.ConnectionFile, ConnectionFileSections, reloadOnChange: false, tolerate: null);
+        AddFilteredJsonFile(configuration, paths.MachineSettingsFile, MachineFileSections, reloadOnChange: true, tolerate: machineFileStatus);
         return paths;
     }
 
     private static void AddFilteredJsonFile(
-        IConfigurationBuilder configuration, string path, IReadOnlyCollection<string> allowedSections, bool reloadOnChange)
+        IConfigurationBuilder configuration, string path, IReadOnlyCollection<string> allowedSections, bool reloadOnChange,
+        MachineSettingsFileStatus? tolerate)
     {
         var source = new SectionFilteredJsonConfigurationSource
         {
@@ -60,6 +68,7 @@ public static class YourPosConfigurationSources
             Optional = true,
             ReloadOnChange = reloadOnChange,
             AllowedSections = allowedSections,
+            TolerateParseErrors = tolerate,
         };
         source.ResolveFileProvider();
         configuration.Add(source);

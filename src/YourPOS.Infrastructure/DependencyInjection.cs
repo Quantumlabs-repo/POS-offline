@@ -33,8 +33,10 @@ public static class DependencyInjection
     public static IHostApplicationBuilder AddYourPosConfiguration(this IHostApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        var paths = YourPosConfigurationSources.Apply(builder.Configuration, builder.Environment, AppContext.BaseDirectory);
+        var machineFileStatus = new MachineSettingsFileStatus();
+        var paths = YourPosConfigurationSources.Apply(builder.Configuration, builder.Environment, AppContext.BaseDirectory, machineFileStatus);
         builder.Services.TryAddSingleton(paths);
+        builder.Services.TryAddSingleton(machineFileStatus);
         return builder;
     }
 
@@ -53,7 +55,7 @@ public static class DependencyInjection
         return builder;
     }
 
-    /// <summary>Registers infrastructure adapters for Application ports and typed options with ValidateOnStart.</summary>
+    /// <summary>Registers infrastructure adapters for Application ports and typed options (critical ones with ValidateOnStart).</summary>
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
@@ -69,7 +71,11 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IClock, SystemClock>();
 
-        services.TryAddSingleton<HardwareProfile>();
+        // Optional capability configuration (U15): read by the profile itself, never through validated options.
+        services.TryAddSingleton<MachineSettingsFileStatus>();
+        var hardwareSection = configuration.GetSection(HardwareOptions.SectionName);
+        services.TryAddSingleton(sp => new HardwareProfile(
+            hardwareSection, sp.GetRequiredService<MachineSettingsFileStatus>(), sp.GetRequiredService<ILogger<HardwareProfile>>()));
         services.TryAddSingleton<IHardwareProfile>(sp => sp.GetRequiredService<HardwareProfile>());
 
         AddLicensing(services, isDevelopment);
@@ -80,25 +86,37 @@ public static class DependencyInjection
         return services;
     }
 
+    /// <summary>
+    /// Critical configuration (U15) is validated on start: an invalid value stops the app with the configuration error
+    /// screen (exit code 2). Optional capability configuration never is: <c>Hardware</c> is read by
+    /// <see cref="HardwareProfile"/> (per-device states), and <c>Scanner</c> tuning is validated on use only.
+    /// </summary>
     private static void AddOptions(IServiceCollection services, IConfiguration configuration)
     {
-        AddValidatedOptions<DatabaseOptions, DatabaseOptionsValidator>(services, configuration, DatabaseOptions.SectionName);
-        AddValidatedOptions<HardwareOptions, HardwareOptionsValidator>(services, configuration, HardwareOptions.SectionName);
-        AddValidatedOptions<ScannerOptions, ScannerOptionsValidator>(services, configuration, ScannerOptions.SectionName);
-        AddValidatedOptions<BackupOptions, BackupOptionsValidator>(services, configuration, BackupOptions.SectionName);
-        AddValidatedOptions<LoggingOptions, LoggingOptionsValidator>(services, configuration, LoggingOptions.SectionName);
-        AddValidatedOptions<LicenseOptions, LicenseOptionsValidator>(services, configuration, LicenseOptions.SectionName);
+        AddValidatedOptions<DatabaseOptions, DatabaseOptionsValidator>(services, configuration, DatabaseOptions.SectionName, validateOnStart: true);
+        AddValidatedOptions<BackupOptions, BackupOptionsValidator>(services, configuration, BackupOptions.SectionName, validateOnStart: true);
+        AddValidatedOptions<LoggingOptions, LoggingOptionsValidator>(services, configuration, LoggingOptions.SectionName, validateOnStart: true);
+        AddValidatedOptions<LicenseOptions, LicenseOptionsValidator>(services, configuration, LicenseOptions.SectionName, validateOnStart: true);
+
+        // Optional capability: the Phase 7 scanner listener must fall back to the defaults (with a warning) instead of
+        // reading IOptions<ScannerOptions>.Value, which throws for an invalid value.
+        AddValidatedOptions<ScannerOptions, ScannerOptionsValidator>(services, configuration, ScannerOptions.SectionName, validateOnStart: false);
     }
 
-    private static void AddValidatedOptions<TOptions, TValidator>(IServiceCollection services, IConfiguration configuration, string section)
+    private static void AddValidatedOptions<TOptions, TValidator>(
+        IServiceCollection services, IConfiguration configuration, string section, bool validateOnStart)
         where TOptions : class
         where TValidator : class, IValidateOptions<TOptions>
     {
         // Equivalent to .Bind(section), except that binder type errors surface as OptionsValidationException.
         var configurationSection = configuration.GetSection(section);
-        services.AddOptions<TOptions>()
-            .Configure(options => OptionsSectionBinder.Bind(configurationSection, options, section))
-            .ValidateOnStart();
+        var builder = services.AddOptions<TOptions>()
+            .Configure(options => OptionsSectionBinder.Bind(configurationSection, options, section));
+        if (validateOnStart)
+        {
+            builder.ValidateOnStart();
+        }
+
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IOptionsChangeTokenSource<TOptions>>(
             new ConfigurationChangeTokenSource<TOptions>(configurationSection)));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<TOptions>, TValidator>());

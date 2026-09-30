@@ -21,11 +21,13 @@ public sealed class OptionsValidationTests
         db.Database.ShouldBe("yourpos");
         db.Username.ShouldBe("yourpos_app");
 
-        var hw = provider.GetRequiredService<IOptions<HardwareOptions>>().Value;
+        var hw = new HardwareOptions();
         hw.ReceiptPrinter.Enabled.ShouldBeFalse();
         hw.ReceiptPrinter.PaperWidthMm.ShouldBe(80);
         hw.CashDrawer.Enabled.ShouldBeFalse();
         hw.CashDrawer.Connection.ShouldBe(CashDrawerConnection.ThroughReceiptPrinter);
+        provider.GetRequiredService<IHardwareProfile>().ReceiptPrinter.ShouldBe(HardwareCapability.Disabled);
+        provider.GetRequiredService<IHardwareProfile>().CashDrawer.ShouldBe(HardwareCapability.Disabled);
 
         var scanner = provider.GetRequiredService<IOptions<ScannerOptions>>().Value;
         (scanner.MinLength, scanner.MaxInterKeyMs, scanner.MaxBurstMs).ShouldBe((4, 35, 300));
@@ -40,8 +42,6 @@ public sealed class OptionsValidationTests
     [Theory]
     [InlineData("Database:Port", "0", "Database:Port")]
     [InlineData("Database:Port", "70000", "Database:Port")]
-    [InlineData("Hardware:ReceiptPrinter:PaperWidthMm", "70", "Hardware:ReceiptPrinter:PaperWidthMm")]
-    [InlineData("Hardware:CashDrawer:Pin", "3", "Hardware:CashDrawer:Pin")]
     [InlineData("Scanner:MaxInterKeyMs", "1", "Scanner:MaxInterKeyMs")]
     [InlineData("Backup:DailyAt", "25:99", "Backup:DailyAt")]
     [InlineData("Logging:MinimumLevel", "Loud", "Logging:MinimumLevel")]
@@ -56,8 +56,6 @@ public sealed class OptionsValidationTests
 
     [Theory]
     [InlineData("Database:Port", "abc")]
-    [InlineData("Hardware:CashDrawer:Connection", "Serial")]
-    [InlineData("Hardware:ReceiptPrinter:Enabled", "maybe")]
     [InlineData("Scanner:MinLength", "four")]
     public void Values_of_the_wrong_type_fail_as_options_validation_naming_the_key(string key, string value)
     {
@@ -69,27 +67,26 @@ public sealed class OptionsValidationTests
     }
 
     [Fact]
-    public void Both_devices_disabled_with_null_names_is_valid()
+    public void Hardware_is_not_a_validated_options_type()
     {
-        Should.NotThrow(() => ResolveAll(new()
-        {
-            ["Hardware:ReceiptPrinter:Enabled"] = "false",
-            ["Hardware:ReceiptPrinter:PrinterName"] = null,
-            ["Hardware:CashDrawer:Enabled"] = "false",
-            ["Hardware:CashDrawer:DirectPortName"] = null,
-        }));
+        // U15: optional capability configuration is never validated on start (see HardwareStartupIsolationTests).
+        using var provider = ServiceFactory.Build(ServiceFactory.Config());
+
+        provider.GetServices<IValidateOptions<HardwareOptions>>().ShouldBeEmpty();
+        provider.GetService<IOptionsChangeTokenSource<HardwareOptions>>().ShouldBeNull();
     }
 
-    [Fact]
-    public void Drawer_through_disabled_printer_passes_validation()
+    [Theory]
+    [InlineData("Hardware:CashDrawer:Pin", "7")]
+    [InlineData("Hardware:CashDrawer:Connection", "Serial")]
+    [InlineData("Hardware:ReceiptPrinter:Enabled", "maybe")]
+    [InlineData("Scanner:MaxInterKeyMs", "1")]
+    public async Task Optional_capability_settings_never_fail_host_start(string key, string value)
     {
-        // U10 rule 3: a hand-edited file in this state must start; the profile reports Misconfigured instead.
-        Should.NotThrow(() => ResolveAll(new()
-        {
-            ["Hardware:ReceiptPrinter:Enabled"] = "false",
-            ["Hardware:CashDrawer:Enabled"] = "true",
-            ["Hardware:CashDrawer:Connection"] = "ThroughReceiptPrinter",
-        }));
+        using var host = NewHostBuilder(Environments.Development, new() { ["Hardware:CashDrawer:Enabled"] = "true", [key] = value }).Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.StopAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -123,7 +120,6 @@ public sealed class OptionsValidationTests
     {
         using var provider = ServiceFactory.Build(ServiceFactory.Config(values));
         _ = provider.GetRequiredService<IOptions<DatabaseOptions>>().Value;
-        _ = provider.GetRequiredService<IOptions<HardwareOptions>>().Value;
         _ = provider.GetRequiredService<IOptions<ScannerOptions>>().Value;
         _ = provider.GetRequiredService<IOptions<BackupOptions>>().Value;
         _ = provider.GetRequiredService<IOptions<LoggingOptions>>().Value;

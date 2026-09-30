@@ -15,7 +15,25 @@
         MinHeight="500"
         WindowStartupLocation="CenterScreen">
   <Grid Margin="32">
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <!-- Optional hardware warnings (U15): the POS keeps working; Phase 3 moves these to the designed status bar. -->
+    <ItemsControl Grid.Row="0"
+                  ItemsSource="{Binding HardwareNotices}"
+                  AutomationProperties.LiveSetting="Polite"
+                  Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <!-- Colors are the DESIGN-SYSTEM Warning status pair (fg #8A5300 on #FFF0D2, 5.62:1) until Phase 3 tokens exist. -->
+          <Border Background="#FFF0D2" BorderBrush="#8A5300" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
+            <TextBlock Text="{loc:TrBinding .}" TextWrapping="Wrap" Foreground="#8A5300" />
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
       <TextBlock Text="{loc:Tr App.Title}" FontSize="28" FontWeight="SemiBold" />
       <TextBlock Text="{loc:Tr Shell.Foundation.Message}" Margin="0,8,0,0" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Margin="0,24,0,0">

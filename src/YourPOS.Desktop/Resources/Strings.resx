@@ -126,6 +126,30 @@
   <data name="Error.Hardware.DrawerRequiresPrinter" xml:space="preserve">
     <value>A cash drawer connected through the receipt printer requires the receipt printer to be enabled.</value>
   </data>
+  <data name="Hardware.Notice.ReceiptPrinter.InvalidSettings" xml:space="preserve">
+    <value>Receipt printer configuration is invalid. Receipt printing is unavailable until the configuration is corrected in Settings → Hardware. Sales can still be completed.</value>
+  </data>
+  <data name="Hardware.Notice.ReceiptPrinter.SettingsFileUnreadable" xml:space="preserve">
+    <value>The hardware settings file could not be read. Receipt printing is unavailable until the settings are corrected in Settings → Hardware. Sales can still be completed.</value>
+  </data>
+  <data name="Hardware.Notice.ReceiptPrinter.DeviceNotResponding" xml:space="preserve">
+    <value>The receipt printer is not responding. Sales can still be completed; receipts will not print until the printer is connected.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.InvalidSettings" xml:space="preserve">
+    <value>Cash drawer configuration is invalid. Cash drawer functions are unavailable until the configuration is corrected.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.SettingsFileUnreadable" xml:space="preserve">
+    <value>The hardware settings file could not be read. Cash drawer functions are unavailable until the settings are corrected in Settings → Hardware.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.DrawerRequiresPrinter" xml:space="preserve">
+    <value>This drawer opens through the receipt printer. Turn on the receipt printer, or choose Direct connection. Cash drawer functions are unavailable until then.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.ReceiptPrinterNotReady" xml:space="preserve">
+    <value>The cash drawer opens through the receipt printer, which is not ready. Cash drawer functions are unavailable until the printer is fixed. Use the drawer key if needed.</value>
+  </data>
+  <data name="Hardware.Notice.CashDrawer.DeviceNotResponding" xml:space="preserve">
+    <value>The cash drawer is not responding. Cash drawer functions are unavailable. Use the drawer key if needed.</value>
+  </data>
   <data name="Error.Backup.Failed" xml:space="preserve">
     <value>The backup could not be completed. Business data is unchanged. Check the backup folder and try again.</value>
   </data>

@@ -1,5 +1,7 @@
 using System.Reflection;
+using YourPOS.Application.Abstractions.Hardware;
 using YourPOS.Application.Abstractions.Licensing;
+using YourPOS.Application.Tests.Hardware;
 using YourPOS.Application.Common;
 
 namespace YourPOS.Application.Tests.Localization;
@@ -31,6 +33,32 @@ public sealed class ResourceCoverageTests
         => AssertKeysPresent(DisplayedEnums
             .SelectMany(type => Enum.GetNames(type).Select(member => $"Enum.{type.Name}.{member}"))
             .ToList());
+
+    /// <summary>
+    /// U15: every (device, issue) the evaluator can produce for a device needing attention has a warning text
+    /// (<c>Desktop/Shell/HardwareNotices</c>, key <c>Hardware.Notice.{Device}.{Issue}</c>).
+    /// </summary>
+    [Fact]
+    public void HardwareNotices_HaveResourceKeys_InBothLanguages()
+    {
+        var keys = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var input in HardwareStateEvaluatorTests.AllInputs())
+        {
+            var (printer, drawer) = HardwareStateEvaluator.Evaluate(input);
+            if (printer.NeedsAttention)
+            {
+                keys.Add($"Hardware.Notice.{HardwareDevice.ReceiptPrinter}.{printer.Issue}");
+            }
+
+            if (drawer.NeedsAttention)
+            {
+                keys.Add($"Hardware.Notice.{HardwareDevice.CashDrawer}.{drawer.Issue}");
+            }
+        }
+
+        keys.Count.ShouldBe(8);
+        AssertKeysPresent([.. keys]);
+    }
 
     private static void AssertKeysPresent(IReadOnlyList<string> expected)
     {

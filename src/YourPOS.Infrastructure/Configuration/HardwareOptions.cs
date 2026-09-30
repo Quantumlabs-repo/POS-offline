@@ -5,6 +5,9 @@ namespace YourPOS.Infrastructure.Configuration;
 
 /// <summary>
 /// The machine-local <c>Hardware</c> section (U10, ARCHITECTURE §12). Both devices are optional and disabled by default.
+/// Optional capability configuration (U15): it is NOT registered with the options system and never validated on
+/// start; <c>HardwareSettingsReader</c> binds and validates each device separately and <c>HardwareProfile</c> turns
+/// problems into per-device states.
 /// </summary>
 public sealed class HardwareOptions
 {
@@ -44,72 +47,84 @@ public sealed class CashDrawerOptions
 }
 
 /// <summary>
-/// Structural (range) validation only. The drawer-requires-printer rule is deliberately NOT checked here: a hand-edited
-/// file in that state must start normally with the drawer <see cref="CashDrawerState.Misconfigured"/> (U10 rule 3).
+/// Per-device validation of an ENABLED device (U15). It is never registered as an <see cref="IValidateOptions{TOptions}"/>
+/// and never runs at startup: a failure only puts that one device into <c>ConfigurationError</c>. A disabled device is
+/// not validated at all. The drawer-requires-printer rule is cross-device and lives in <c>HardwareStateEvaluator</c>.
+/// Messages have the form <c>[Section:Key] reason</c> and never echo values.
 /// </summary>
-internal sealed class HardwareOptionsValidator : IValidateOptions<HardwareOptions>
+internal static class HardwareOptionsValidator
 {
     /// <summary>ESC/POS <c>ESC p m t1 t2</c> encodes pulse times as 0–255 units of 2 ms.</summary>
     internal const int MaxPulseMs = 510;
 
     internal const int MaxNameLength = 256;
 
-    public ValidateOptionsResult Validate(string? name, HardwareOptions options)
+    internal const string PrinterSection = HardwareOptions.SectionName + ":ReceiptPrinter";
+
+    internal const string DrawerSection = HardwareOptions.SectionName + ":CashDrawer";
+
+    public static List<string> ValidateReceiptPrinter(ReceiptPrinterOptions printer)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(printer);
         var failures = new List<string>();
-        const string p = HardwareOptions.SectionName + ":ReceiptPrinter";
-        const string d = HardwareOptions.SectionName + ":CashDrawer";
+        const string p = PrinterSection;
 
-        if (options.ReceiptPrinter is null)
+        if (printer.PaperWidthMm is not (80 or 58))
         {
-            failures.Add(OptionsFailure.For(p, "is required."));
-        }
-        else
-        {
-            if (options.ReceiptPrinter.PaperWidthMm is not (80 or 58))
-            {
-                failures.Add(OptionsFailure.For($"{p}:PaperWidthMm", "must be 80 or 58."));
-            }
-
-            if (options.ReceiptPrinter.PrinterName?.Length > MaxNameLength)
-            {
-                failures.Add(OptionsFailure.For($"{p}:PrinterName", $"must be at most {MaxNameLength} characters."));
-            }
+            failures.Add(OptionsFailure.For($"{p}:PaperWidthMm", "must be 80 or 58."));
         }
 
-        if (options.CashDrawer is null)
+        ValidateName(failures, printer.PrinterName, $"{p}:PrinterName", "is required while the receipt printer is enabled.");
+        return failures;
+    }
+
+    public static List<string> ValidateCashDrawer(CashDrawerOptions drawer)
+    {
+        ArgumentNullException.ThrowIfNull(drawer);
+        var failures = new List<string>();
+        const string d = DrawerSection;
+
+        if (!Enum.IsDefined(drawer.Connection))
         {
-            failures.Add(OptionsFailure.For(d, "is required."));
-        }
-        else
-        {
-            if (!Enum.IsDefined(options.CashDrawer.Connection))
-            {
-                failures.Add(OptionsFailure.For($"{d}:Connection", "must be ThroughReceiptPrinter or Direct."));
-            }
-
-            if (options.CashDrawer.Pin is not (2 or 5))
-            {
-                failures.Add(OptionsFailure.For($"{d}:Pin", "must be 2 or 5."));
-            }
-
-            if (options.CashDrawer.PulseOnMs is < 2 or > MaxPulseMs)
-            {
-                failures.Add(OptionsFailure.For($"{d}:PulseOnMs", $"must be between 2 and {MaxPulseMs}."));
-            }
-
-            if (options.CashDrawer.PulseOffMs is < 2 or > MaxPulseMs)
-            {
-                failures.Add(OptionsFailure.For($"{d}:PulseOffMs", $"must be between 2 and {MaxPulseMs}."));
-            }
-
-            if (options.CashDrawer.DirectPortName?.Length > MaxNameLength)
-            {
-                failures.Add(OptionsFailure.For($"{d}:DirectPortName", $"must be at most {MaxNameLength} characters."));
-            }
+            failures.Add(OptionsFailure.For($"{d}:Connection", "must be ThroughReceiptPrinter or Direct."));
         }
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        if (drawer.Pin is not (2 or 5))
+        {
+            failures.Add(OptionsFailure.For($"{d}:Pin", "must be 2 or 5."));
+        }
+
+        if (drawer.PulseOnMs is < 2 or > MaxPulseMs)
+        {
+            failures.Add(OptionsFailure.For($"{d}:PulseOnMs", $"must be between 2 and {MaxPulseMs}."));
+        }
+
+        if (drawer.PulseOffMs is < 2 or > MaxPulseMs)
+        {
+            failures.Add(OptionsFailure.For($"{d}:PulseOffMs", $"must be between 2 and {MaxPulseMs}."));
+        }
+
+        if (drawer.Connection == CashDrawerConnection.Direct)
+        {
+            ValidateName(failures, drawer.DirectPortName, $"{d}:DirectPortName", "is required for a Direct cash drawer.");
+        }
+        else if (drawer.DirectPortName?.Length > MaxNameLength)
+        {
+            failures.Add(OptionsFailure.For($"{d}:DirectPortName", $"must be at most {MaxNameLength} characters."));
+        }
+
+        return failures;
+    }
+
+    private static void ValidateName(List<string> failures, string? value, string key, string requiredMessage)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            failures.Add(OptionsFailure.For(key, requiredMessage));
+        }
+        else if (value.Length > MaxNameLength)
+        {
+            failures.Add(OptionsFailure.For(key, $"must be at most {MaxNameLength} characters."));
+        }
     }
 }
