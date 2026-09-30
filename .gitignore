@@ -1,0 +1,47 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+artifacts/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Test output
+TestResults/
+coverage/
+*.coverage
+*.trx
+
+# Local configuration and secrets
+appsettings.*.local.json
+*.local.json
+.env
+.env.*
+
+# Licensing signing keys — must never be committed (CLAUDE.md §21, §25)
+*.key
+*.pem
+*.pfx
+*.p12
+*.snk
+**/signing-keys/
+**/LicenseManager.Keys/
+
+# Database dumps / backups
+*.dump
+*.backup
+*.sql.gz
+
+# Logs
+logs/
+*.log
+
+# Claude Code local settings
+.claude/settings.local.json
