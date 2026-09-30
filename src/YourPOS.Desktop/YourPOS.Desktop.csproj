@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>YourPOS</AssemblyName>
+    <RootNamespace>YourPOS.Desktop</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\YourPOS.Application\YourPOS.Application.csproj" />
+    <!-- Infrastructure is used ONLY by the composition root (ARCHITECTURE §2.2, §11.1). -->
+    <ProjectReference Include="..\YourPOS.Infrastructure\YourPOS.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shipped defaults (ARCHITECTURE §12). Content owned by the Infrastructure configuration code. -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Debug only: Release builds are always Production (CompositionRoot) and never ship the Development file. -->
+    <None Update="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" Condition="'$(Configuration)' == 'Debug'" />
+    <None Update="appsettings.Development.json" CopyToOutputDirectory="Never" Condition="'$(Configuration)' != 'Debug'" />
+  </ItemGroup>
+
+</Project>

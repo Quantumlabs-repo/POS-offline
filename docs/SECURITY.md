@@ -341,7 +341,7 @@ Legend: **✓** granted · **O** not granted, but manager override available (§
 
 - V1 roles are the three seeded system roles. `roles.manage` lets the Owner adjust the permission sets of **Manager** and **Cashier** only.
 - The **Owner role is immutable**: always has every permission; cannot be deleted, renamed or edited.
-- **Owner-reserved permissions** (`roles.manage`, `backup.restore`, `license.manage`, `settings.manage`, `inventory.reconcile`) can never be granted to another role.
+- **Owner-reserved permissions** (`roles.manage`, `backup.restore`, `license.manage`, `settings.manage`, `inventory.reconcile`, `inventory.cost.correct`) can never be granted to another role.
 - **At least one active Owner must always exist.** Disabling, demoting, or locking-by-admin the last active Owner is rejected by the handler **and** by a DB constraint trigger (defense in depth; see §17).
 - Users are never hard-deleted (history references them); they are disabled.
 - **Manager hierarchy rule:** a Manager with `users.manage` may create, disable, enable, unlock and reset passwords of **Cashier** accounts only, and may not assign any role other than Cashier. Only an Owner manages Manager and Owner accounts.

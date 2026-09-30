@@ -65,9 +65,23 @@ docs/                      Architecture and product documentation
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | Visual language, WPF tokens and components, keyboard rules |
 | [`docs/BACKUP-RESTORE.md`](docs/BACKUP-RESTORE.md) | Backup, retention, validation, restore procedure |
 | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Installer, PostgreSQL provisioning, upgrade, uninstall |
+| [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md) | Coding conventions, build and test commands |
 
 ## Development notes
 
 - Development happens on Linux. Everything builds there, and WPF projects compile with `EnableWindowsTargeting`. The UI, printing, scanner, DPAPI, and installer, however, must be run and verified on Windows.
 - Unit tests and the PostgreSQL integration tests (which need Docker) run on Linux.
 - Never commit secrets or license signing keys (see `.gitignore` and `docs/SECURITY.md`).
+
+## Build and test
+
+Requires the .NET 10 SDK (pinned in `global.json`); integration tests need Docker.
+
+```bash
+dotnet restore YourPOS.sln
+dotnet build YourPOS.sln -warnaserror
+dotnet test --solution YourPOS.sln            # Microsoft.Testing.Platform runner (global.json)
+YOURPOS_REQUIRE_DOCKER=1 dotnet test --solution YourPOS.sln   # fail instead of skip when Docker is missing
+```
+
+Run a Debug build of the desktop app with `DOTNET_ENVIRONMENT=Development` (on Windows; Release builds ignore it and are always Production). Until Phase 15, a non-Development start fails on purpose (no license adapter yet). In Development, the database password comes from `YOURPOS_DB_PASSWORD`; see `docs/CONVENTIONS.md`.

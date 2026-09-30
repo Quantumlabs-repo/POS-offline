@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Neutral (English) UI strings.
+  Keys: <Area>.<Element>.<Role> (DESIGN-SYSTEM §13.10). Every key exists in Strings.resx and Strings.ar.resx
+  with matching placeholders (localization gates, ARCHITECTURE §11.6). Western digits only; Arabic copy is MSA per
+  the DESIGN-SYSTEM §13.10 glossary and needs native review before UI sign-off.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Title" xml:space="preserve">
+    <value>YourPOS</value>
+    <comment>Product name; not translated.</comment>
+  </data>
+  <data name="Shell.Foundation.Message" xml:space="preserve">
+    <value>Foundation build. The application screens arrive in later phases.</value>
+    <comment>Phase 1 placeholder shell only.</comment>
+  </data>
+  <data name="Shell.Language.Label" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Shell.Status.Ready" xml:space="preserve">
+    <value>Ready</value>
+    <comment>Status line example rendered from a LocalizedText.</comment>
+  </data>
+  <data name="Language.English" xml:space="preserve">
+    <value>English</value>
+    <comment>Language names are always written in their own script.</comment>
+  </data>
+  <data name="Language.Arabic" xml:space="preserve">
+    <value>العربية</value>
+    <comment>Language names are always written in their own script.</comment>
+  </data>
+  <data name="Language.Current" xml:space="preserve">
+    <value>English</value>
+    <comment>Name of the current UI language, in its own script.</comment>
+  </data>
+  <data name="Language.SwitchTo" xml:space="preserve">
+    <value>العربية</value>
+    <comment>Toggle button label: the language the button switches TO, in its own script.</comment>
+  </data>
+  <data name="Language.Switch" xml:space="preserve">
+    <value>Switch language</value>
+    <comment>Accessible name / tooltip of the language toggle.</comment>
+  </data>
+  <data name="Common.Close.Button" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Startup.ConfigurationError.Title" xml:space="preserve">
+    <value>Configuration error</value>
+  </data>
+  <data name="Startup.ConfigurationError.Message" xml:space="preserve">
+    <value>YourPOS could not start because a setting is invalid. No data was changed. Correct the setting below or contact support.</value>
+  </data>
+  <data name="Startup.ConfigurationError.Key.Label" xml:space="preserve">
+    <value>Invalid setting</value>
+  </data>
+  <data name="Startup.Failed.Message" xml:space="preserve">
+    <value>YourPOS could not start. No data was changed. Contact support and quote the reference below.</value>
+  </data>
+  <data name="Error.Unexpected.Title" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="Error.Unexpected.Message" xml:space="preserve">
+    <value>An unexpected error occurred. Completed sales and saved work are safe. If it happens again, contact support and quote the reference below.</value>
+  </data>
+  <data name="Error.Unexpected.CorrelationId.Label" xml:space="preserve">
+    <value>Reference</value>
+    <comment>Label before the correlation id (value stays Latin, LTR).</comment>
+  </data>
+  <data name="Error.Unexpected.Shutdown.Message" xml:space="preserve">
+    <value>The same error happened several times, so YourPOS will close. Completed sales and saved work are safe. Start YourPOS again; if the problem continues, contact support and quote the reference below.</value>
+  </data>
+  <data name="Error.Validation.Failed" xml:space="preserve">
+    <value>Some fields need attention. Correct the highlighted fields and try again.</value>
+  </data>
+  <data name="Error.Auth.NotAuthenticated" xml:space="preserve">
+    <value>Your session has ended. Sign in to continue.</value>
+  </data>
+  <data name="Error.Auth.Forbidden" xml:space="preserve">
+    <value>This account does not have permission for this action. Ask a manager for help.</value>
+  </data>
+  <data name="Error.Auth.OverrideRequired" xml:space="preserve">
+    <value>Manager approval is required for this action.</value>
+  </data>
+  <data name="Error.Auth.SystemPrincipalNotAllowed" xml:space="preserve">
+    <value>This action cannot be run by the system account.</value>
+  </data>
+  <data name="Error.License.Restricted" xml:space="preserve">
+    <value>The license is in restricted mode, so this action is not available. Renew the license to continue.</value>
+  </data>
+  <data name="Error.License.Failure" xml:space="preserve">
+    <value>The license could not be verified. Business data is safe. Contact support to renew or reinstall the license.</value>
+  </data>
+  <data name="Error.Database.Unavailable" xml:space="preserve">
+    <value>The database is not responding. Nothing was saved. Check that the database service is running, then try again.</value>
+  </data>
+  <data name="Error.Concurrency.Conflict" xml:space="preserve">
+    <value>This record was changed by another action. Reload it and try again.</value>
+  </data>
+  <data name="Error.Configuration.Invalid" xml:space="preserve">
+    <value>A setting is invalid. Contact your administrator or support.</value>
+  </data>
+  <data name="Error.Printer.Unavailable" xml:space="preserve">
+    <value>The receipt printer is not responding. The sale is saved. Check the printer, then retry printing.</value>
+  </data>
+  <data name="Error.CashDrawer.Unavailable" xml:space="preserve">
+    <value>The cash drawer did not open. The transaction is saved. Open the drawer with its key or try again.</value>
+  </data>
+  <data name="Error.Hardware.PrinterDisabled" xml:space="preserve">
+    <value>No receipt printer is set up on this computer.</value>
+  </data>
+  <data name="Error.Hardware.CashDrawerDisabled" xml:space="preserve">
+    <value>No cash drawer is set up on this computer.</value>
+  </data>
+  <data name="Error.Hardware.DrawerRequiresPrinter" xml:space="preserve">
+    <value>A cash drawer connected through the receipt printer requires the receipt printer to be enabled.</value>
+  </data>
+  <data name="Error.Backup.Failed" xml:space="preserve">
+    <value>The backup could not be completed. Business data is unchanged. Check the backup folder and try again.</value>
+  </data>
+  <data name="Error.Unexpected" xml:space="preserve">
+    <value>Something went wrong. Nothing was saved from this action. Try again, and contact support if it happens again.</value>
+  </data>
+  <data name="Enum.LicenseMode.Full" xml:space="preserve">
+    <value>Licensed</value>
+  </data>
+  <data name="Enum.LicenseMode.Warning" xml:space="preserve">
+    <value>Expiring soon</value>
+  </data>
+  <data name="Enum.LicenseMode.Grace" xml:space="preserve">
+    <value>Grace period</value>
+  </data>
+  <data name="Enum.LicenseMode.Restricted" xml:space="preserve">
+    <value>Restricted mode</value>
+  </data>
+  <data name="Enum.LicenseMode.Invalid" xml:space="preserve">
+    <value>Invalid license</value>
+  </data>
+  <data name="Enum.LicenseReason.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Enum.LicenseReason.NoLicense" xml:space="preserve">
+    <value>No license installed</value>
+  </data>
+  <data name="Enum.LicenseReason.Malformed" xml:space="preserve">
+    <value>License file is damaged</value>
+  </data>
+  <data name="Enum.LicenseReason.BadSignature" xml:space="preserve">
+    <value>License signature is invalid</value>
+  </data>
+  <data name="Enum.LicenseReason.UnknownOrRevokedKey" xml:space="preserve">
+    <value>License key is unknown or revoked</value>
+  </data>
+  <data name="Enum.LicenseReason.UnsupportedFormat" xml:space="preserve">
+    <value>License format is not supported</value>
+  </data>
+  <data name="Enum.LicenseReason.UnsupportedEdition" xml:space="preserve">
+    <value>License edition is not supported</value>
+  </data>
+  <data name="Enum.LicenseReason.DeviceMismatch" xml:space="preserve">
+    <value>License belongs to another computer</value>
+  </data>
+  <data name="Enum.LicenseReason.NotYetValid" xml:space="preserve">
+    <value>License is not valid yet</value>
+  </data>
+  <data name="Enum.LicenseReason.Expired" xml:space="preserve">
+    <value>License has expired</value>
+  </data>
+  <data name="Enum.LicenseReason.ClockRollback" xml:space="preserve">
+    <value>The computer clock was set back</value>
+  </data>
+  <data name="Enum.LicenseReason.StateTampered" xml:space="preserve">
+    <value>License protection data was altered</value>
+  </data>
+  <data name="Enum.ErrorCategory.Validation" xml:space="preserve">
+    <value>Invalid input</value>
+  </data>
+  <data name="Enum.ErrorCategory.BusinessRule" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="Enum.ErrorCategory.NotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Enum.ErrorCategory.Conflict" xml:space="preserve">
+    <value>Conflict</value>
+  </data>
+  <data name="Enum.ErrorCategory.Forbidden" xml:space="preserve">
+    <value>Permission denied</value>
+  </data>
+  <data name="Enum.ErrorCategory.DatabaseUnavailable" xml:space="preserve">
+    <value>Database unavailable</value>
+  </data>
+  <data name="Enum.ErrorCategory.PrinterUnavailable" xml:space="preserve">
+    <value>Printer unavailable</value>
+  </data>
+  <data name="Enum.ErrorCategory.CashDrawerUnavailable" xml:space="preserve">
+    <value>Cash drawer unavailable</value>
+  </data>
+  <data name="Enum.ErrorCategory.BackupFailure" xml:space="preserve">
+    <value>Backup failed</value>
+  </data>
+  <data name="Enum.ErrorCategory.LicenseFailure" xml:space="preserve">
+    <value>License problem</value>
+  </data>
+  <data name="Enum.ErrorCategory.LicenseRestricted" xml:space="preserve">
+    <value>Restricted mode</value>
+  </data>
+  <data name="Enum.ErrorCategory.ConfigurationFailure" xml:space="preserve">
+    <value>Configuration problem</value>
+  </data>
+  <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+</root>

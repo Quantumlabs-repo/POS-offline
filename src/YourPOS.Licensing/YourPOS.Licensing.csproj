@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <!-- D4: YourPOS.Licensing references no other YourPOS project. Packages arrive in Phase 15. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="YourPOS.Licensing.Tests" />
+  </ItemGroup>
+
+</Project>

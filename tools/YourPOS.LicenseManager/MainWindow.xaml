@@ -1,0 +1,12 @@
+<!--
+  Owner-only License Manager placeholder (CLAUDE.md §25; never shipped to customers). No features until Phase 15.
+  Text-free XAML: the window title is set in code-behind so the XAML localization gate stays clean.
+-->
+<Window x:Class="YourPOS.LicenseManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="800"
+        Height="450"
+        WindowStartupLocation="CenterScreen">
+  <Grid />
+</Window>

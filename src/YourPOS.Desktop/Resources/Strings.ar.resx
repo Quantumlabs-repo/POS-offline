@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Arabic UI strings.
+  Keys: <Area>.<Element>.<Role> (DESIGN-SYSTEM §13.10). Every key exists in Strings.resx and Strings.ar.resx
+  with matching placeholders (localization gates, ARCHITECTURE §11.6). Western digits only; Arabic copy is MSA per
+  the DESIGN-SYSTEM §13.10 glossary and needs native review before UI sign-off.
+-->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Title" xml:space="preserve">
+    <value>YourPOS</value>
+    <comment>Product name; not translated.</comment>
+  </data>
+  <data name="Shell.Foundation.Message" xml:space="preserve">
+    <value>إصدار الأساس. تُضاف شاشات التطبيق في مراحل لاحقة.</value>
+    <comment>Phase 1 placeholder shell only.</comment>
+  </data>
+  <data name="Shell.Language.Label" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Shell.Status.Ready" xml:space="preserve">
+    <value>جاهز</value>
+    <comment>Status line example rendered from a LocalizedText.</comment>
+  </data>
+  <data name="Language.English" xml:space="preserve">
+    <value>English</value>
+    <comment>Language names are always written in their own script.</comment>
+  </data>
+  <data name="Language.Arabic" xml:space="preserve">
+    <value>العربية</value>
+    <comment>Language names are always written in their own script.</comment>
+  </data>
+  <data name="Language.Current" xml:space="preserve">
+    <value>العربية</value>
+    <comment>Name of the current UI language, in its own script.</comment>
+  </data>
+  <data name="Language.SwitchTo" xml:space="preserve">
+    <value>English</value>
+    <comment>Toggle button label: the language the button switches TO, in its own script.</comment>
+  </data>
+  <data name="Language.Switch" xml:space="preserve">
+    <value>تغيير اللغة</value>
+    <comment>Accessible name / tooltip of the language toggle.</comment>
+  </data>
+  <data name="Common.Close.Button" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Startup.ConfigurationError.Title" xml:space="preserve">
+    <value>خطأ في الإعدادات</value>
+  </data>
+  <data name="Startup.ConfigurationError.Message" xml:space="preserve">
+    <value>تعذّر تشغيل YourPOS لأن أحد الإعدادات غير صالح. لم يتغير أي شيء في البيانات. يُرجى تصحيح الإعداد أدناه أو التواصل مع الدعم.</value>
+  </data>
+  <data name="Startup.ConfigurationError.Key.Label" xml:space="preserve">
+    <value>الإعداد غير الصالح</value>
+  </data>
+  <data name="Startup.Failed.Message" xml:space="preserve">
+    <value>تعذّر تشغيل YourPOS. لم يتغير أي شيء في البيانات. يُرجى التواصل مع الدعم وذكر الرقم المرجعي أدناه.</value>
+  </data>
+  <data name="Error.Unexpected.Title" xml:space="preserve">
+    <value>حدث خطأ غير متوقع</value>
+  </data>
+  <data name="Error.Unexpected.Message" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. عمليات البيع المكتملة والأعمال المحفوظة سليمة. إذا تكرر الخطأ، يُرجى التواصل مع الدعم وذكر الرقم المرجعي أدناه.</value>
+  </data>
+  <data name="Error.Unexpected.CorrelationId.Label" xml:space="preserve">
+    <value>الرقم المرجعي</value>
+    <comment>Label before the correlation id (value stays Latin, LTR).</comment>
+  </data>
+  <data name="Error.Unexpected.Shutdown.Message" xml:space="preserve">
+    <value>تكرر الخطأ نفسه عدة مرات، لذا سيتم إغلاق YourPOS. عمليات البيع المكتملة والأعمال المحفوظة سليمة. يُرجى تشغيل YourPOS مجددًا، وإذا استمرت المشكلة يُرجى التواصل مع الدعم وذكر الرقم المرجعي أدناه.</value>
+  </data>
+  <data name="Error.Validation.Failed" xml:space="preserve">
+    <value>بعض الحقول تحتاج إلى تصحيح. يُرجى تصحيح الحقول المحددة والمحاولة مجددًا.</value>
+  </data>
+  <data name="Error.Auth.NotAuthenticated" xml:space="preserve">
+    <value>انتهت الجلسة. يُرجى تسجيل الدخول للمتابعة.</value>
+  </data>
+  <data name="Error.Auth.Forbidden" xml:space="preserve">
+    <value>هذا الإجراء غير مسموح به لهذا الحساب. يُرجى طلب المساعدة من المدير.</value>
+  </data>
+  <data name="Error.Auth.OverrideRequired" xml:space="preserve">
+    <value>يتطلب هذا الإجراء موافقة المدير.</value>
+  </data>
+  <data name="Error.Auth.SystemPrincipalNotAllowed" xml:space="preserve">
+    <value>لا يمكن تنفيذ هذا الإجراء بواسطة حساب النظام.</value>
+  </data>
+  <data name="Error.License.Restricted" xml:space="preserve">
+    <value>الترخيص في الوضع المقيّد، لذا هذا الإجراء غير متاح. يُرجى تجديد الترخيص للمتابعة.</value>
+  </data>
+  <data name="Error.License.Failure" xml:space="preserve">
+    <value>تعذّر التحقق من الترخيص. بيانات المتجر سليمة. يُرجى التواصل مع الدعم لتجديد الترخيص أو إعادة تثبيته.</value>
+  </data>
+  <data name="Error.Database.Unavailable" xml:space="preserve">
+    <value>قاعدة البيانات لا تستجيب. لم يُحفظ أي شيء. يُرجى التأكد من تشغيل خدمة قاعدة البيانات ثم المحاولة مجددًا.</value>
+  </data>
+  <data name="Error.Concurrency.Conflict" xml:space="preserve">
+    <value>تم تعديل هذا السجل بإجراء آخر. يُرجى إعادة تحميله والمحاولة مجددًا.</value>
+  </data>
+  <data name="Error.Configuration.Invalid" xml:space="preserve">
+    <value>أحد الإعدادات غير صالح. يُرجى التواصل مع المسؤول أو مع الدعم.</value>
+  </data>
+  <data name="Error.Printer.Unavailable" xml:space="preserve">
+    <value>طابعة الإيصالات لا تستجيب. تم حفظ عملية البيع. يُرجى تفقّد الطابعة ثم إعادة محاولة الطباعة.</value>
+  </data>
+  <data name="Error.CashDrawer.Unavailable" xml:space="preserve">
+    <value>لم يُفتح درج النقود. تم حفظ العملية. يُرجى فتح الدرج بمفتاحه أو المحاولة مجددًا.</value>
+  </data>
+  <data name="Error.Hardware.PrinterDisabled" xml:space="preserve">
+    <value>لم يتم إعداد طابعة إيصالات على هذا الجهاز.</value>
+  </data>
+  <data name="Error.Hardware.CashDrawerDisabled" xml:space="preserve">
+    <value>لم يتم إعداد درج نقود على هذا الجهاز.</value>
+  </data>
+  <data name="Error.Hardware.DrawerRequiresPrinter" xml:space="preserve">
+    <value>يتطلب درج النقود الموصول عبر طابعة الإيصالات تفعيل طابعة الإيصالات.</value>
+  </data>
+  <data name="Error.Backup.Failed" xml:space="preserve">
+    <value>تعذّر إكمال النسخة الاحتياطية. لم تتغير بيانات المتجر. يُرجى تفقّد مجلد النسخ الاحتياطية والمحاولة مجددًا.</value>
+  </data>
+  <data name="Error.Unexpected" xml:space="preserve">
+    <value>حدث خطأ غير متوقع. لم يُحفظ أي شيء من هذا الإجراء. يُرجى المحاولة مجددًا، والتواصل مع الدعم إذا تكرر الخطأ.</value>
+  </data>
+  <data name="Enum.LicenseMode.Full" xml:space="preserve">
+    <value>مرخّص</value>
+  </data>
+  <data name="Enum.LicenseMode.Warning" xml:space="preserve">
+    <value>ينتهي قريبًا</value>
+  </data>
+  <data name="Enum.LicenseMode.Grace" xml:space="preserve">
+    <value>فترة السماح</value>
+  </data>
+  <data name="Enum.LicenseMode.Restricted" xml:space="preserve">
+    <value>الوضع المقيّد</value>
+  </data>
+  <data name="Enum.LicenseMode.Invalid" xml:space="preserve">
+    <value>ترخيص غير صالح</value>
+  </data>
+  <data name="Enum.LicenseReason.None" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="Enum.LicenseReason.NoLicense" xml:space="preserve">
+    <value>لا يوجد ترخيص مثبّت</value>
+  </data>
+  <data name="Enum.LicenseReason.Malformed" xml:space="preserve">
+    <value>ملف الترخيص تالف</value>
+  </data>
+  <data name="Enum.LicenseReason.BadSignature" xml:space="preserve">
+    <value>توقيع الترخيص غير صالح</value>
+  </data>
+  <data name="Enum.LicenseReason.UnknownOrRevokedKey" xml:space="preserve">
+    <value>مفتاح الترخيص غير معروف أو ملغى</value>
+  </data>
+  <data name="Enum.LicenseReason.UnsupportedFormat" xml:space="preserve">
+    <value>صيغة الترخيص غير مدعومة</value>
+  </data>
+  <data name="Enum.LicenseReason.UnsupportedEdition" xml:space="preserve">
+    <value>إصدار الترخيص غير مدعوم</value>
+  </data>
+  <data name="Enum.LicenseReason.DeviceMismatch" xml:space="preserve">
+    <value>الترخيص مخصص لجهاز آخر</value>
+  </data>
+  <data name="Enum.LicenseReason.NotYetValid" xml:space="preserve">
+    <value>لم يبدأ سريان الترخيص بعد</value>
+  </data>
+  <data name="Enum.LicenseReason.Expired" xml:space="preserve">
+    <value>انتهت صلاحية الترخيص</value>
+  </data>
+  <data name="Enum.LicenseReason.ClockRollback" xml:space="preserve">
+    <value>تم إرجاع ساعة الجهاز إلى الوراء</value>
+  </data>
+  <data name="Enum.LicenseReason.StateTampered" xml:space="preserve">
+    <value>تم تغيير بيانات حماية الترخيص</value>
+  </data>
+  <data name="Enum.ErrorCategory.Validation" xml:space="preserve">
+    <value>إدخال غير صالح</value>
+  </data>
+  <data name="Enum.ErrorCategory.BusinessRule" xml:space="preserve">
+    <value>غير مسموح</value>
+  </data>
+  <data name="Enum.ErrorCategory.NotFound" xml:space="preserve">
+    <value>غير موجود</value>
+  </data>
+  <data name="Enum.ErrorCategory.Conflict" xml:space="preserve">
+    <value>تعارض</value>
+  </data>
+  <data name="Enum.ErrorCategory.Forbidden" xml:space="preserve">
+    <value>لا توجد صلاحية</value>
+  </data>
+  <data name="Enum.ErrorCategory.DatabaseUnavailable" xml:space="preserve">
+    <value>قاعدة البيانات غير متاحة</value>
+  </data>
+  <data name="Enum.ErrorCategory.PrinterUnavailable" xml:space="preserve">
+    <value>الطابعة غير متاحة</value>
+  </data>
+  <data name="Enum.ErrorCategory.CashDrawerUnavailable" xml:space="preserve">
+    <value>درج النقود غير متاح</value>
+  </data>
+  <data name="Enum.ErrorCategory.BackupFailure" xml:space="preserve">
+    <value>فشل النسخ الاحتياطي</value>
+  </data>
+  <data name="Enum.ErrorCategory.LicenseFailure" xml:space="preserve">
+    <value>مشكلة في الترخيص</value>
+  </data>
+  <data name="Enum.ErrorCategory.LicenseRestricted" xml:space="preserve">
+    <value>الوضع المقيّد</value>
+  </data>
+  <data name="Enum.ErrorCategory.ConfigurationFailure" xml:space="preserve">
+    <value>مشكلة في الإعدادات</value>
+  </data>
+  <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
+    <value>خطأ غير متوقع</value>
+  </data>
+</root>

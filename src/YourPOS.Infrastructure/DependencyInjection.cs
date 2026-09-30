@@ -1,0 +1,157 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Serilog;
+using YourPOS.Application.Abstractions;
+using YourPOS.Application.Abstractions.Audit;
+using YourPOS.Application.Abstractions.Errors;
+using YourPOS.Application.Abstractions.Hardware;
+using YourPOS.Application.Abstractions.Licensing;
+using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Infrastructure.Configuration;
+using YourPOS.Infrastructure.Errors;
+using YourPOS.Infrastructure.Hardware;
+using YourPOS.Infrastructure.Licensing;
+using YourPOS.Infrastructure.Logging;
+using YourPOS.Infrastructure.Persistence;
+using YourPOS.Infrastructure.Persistence.Credentials;
+using YourPOS.Infrastructure.Persistence.Placeholders;
+using YourPOS.Infrastructure.Time;
+
+namespace YourPOS.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Layers the configuration sources (ARCHITECTURE §12): shipped appsettings.json, ProgramData connection.json and
+    /// appsettings.machine.json, and Development-only overrides. Replaces every default host configuration source
+    /// (environment variables, command line, content-root files); see <see cref="YourPosConfigurationSources"/>.
+    /// </summary>
+    public static IHostApplicationBuilder AddYourPosConfiguration(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var paths = YourPosConfigurationSources.Apply(builder.Configuration, builder.Environment, AppContext.BaseDirectory);
+        builder.Services.TryAddSingleton(paths);
+        return builder;
+    }
+
+    /// <summary>
+    /// Configures Serilog with enrichers and redaction (ARCHITECTURE §14). Serilog replaces the default providers; the
+    /// logger is flushed and disposed when the host's service provider is disposed.
+    /// </summary>
+    public static IHostApplicationBuilder AddYourPosLogging(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var environment = builder.Environment;
+        var paths = YourPosPaths.Resolve(environment, builder.Configuration);
+
+        builder.Logging.ClearProviders();
+        builder.Services.AddSerilog((services, configuration) => YourPosLogging.Configure(configuration, services, environment, paths));
+        return builder;
+    }
+
+    /// <summary>Registers infrastructure adapters for Application ports and typed options with ValidateOnStart.</summary>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+        ArgumentNullException.ThrowIfNull(environment);
+
+        var isDevelopment = environment.IsDevelopment();
+        services.TryAddSingleton(YourPosPaths.Resolve(environment, configuration));
+
+        AddOptions(services, configuration);
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IClock, SystemClock>();
+
+        services.TryAddSingleton<HardwareProfile>();
+        services.TryAddSingleton<IHardwareProfile>(sp => sp.GetRequiredService<HardwareProfile>());
+
+        AddLicensing(services, isDevelopment);
+        AddErrorTranslation(services);
+        AddDatabaseAccess(services, isDevelopment);
+        AddPhase1Placeholders(services);
+
+        return services;
+    }
+
+    private static void AddOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        AddValidatedOptions<DatabaseOptions, DatabaseOptionsValidator>(services, configuration, DatabaseOptions.SectionName);
+        AddValidatedOptions<HardwareOptions, HardwareOptionsValidator>(services, configuration, HardwareOptions.SectionName);
+        AddValidatedOptions<ScannerOptions, ScannerOptionsValidator>(services, configuration, ScannerOptions.SectionName);
+        AddValidatedOptions<BackupOptions, BackupOptionsValidator>(services, configuration, BackupOptions.SectionName);
+        AddValidatedOptions<LoggingOptions, LoggingOptionsValidator>(services, configuration, LoggingOptions.SectionName);
+        AddValidatedOptions<LicenseOptions, LicenseOptionsValidator>(services, configuration, LicenseOptions.SectionName);
+    }
+
+    private static void AddValidatedOptions<TOptions, TValidator>(IServiceCollection services, IConfiguration configuration, string section)
+        where TOptions : class
+        where TValidator : class, IValidateOptions<TOptions>
+    {
+        // Equivalent to .Bind(section), except that binder type errors surface as OptionsValidationException.
+        var configurationSection = configuration.GetSection(section);
+        services.AddOptions<TOptions>()
+            .Configure(options => OptionsSectionBinder.Bind(configurationSection, options, section))
+            .ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IOptionsChangeTokenSource<TOptions>>(
+            new ConfigurationChangeTokenSource<TOptions>(configurationSection)));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<TOptions>, TValidator>());
+    }
+
+    private static void AddLicensing(IServiceCollection services, bool isDevelopment)
+    {
+        if (isDevelopment)
+        {
+            // Dev stub, Development ONLY (ARCHITECTURE §9.3). Phase 15 registers LicenseStateAdapter instead.
+            services.TryAddSingleton<ILicenseState, DevelopmentLicenseState>();
+            return;
+        }
+
+        // No real adapter until Phase 15: refuse to start rather than run unlicensed or with the dev stub.
+        services.TryAddSingleton<MissingLicenseAdapterGuard>();
+        services.TryAddSingleton<ILicenseState>(sp => sp.GetRequiredService<MissingLicenseAdapterGuard>());
+        services.AddSingleton<IValidateOptions<LicenseOptions>>(sp => sp.GetRequiredService<MissingLicenseAdapterGuard>());
+    }
+
+    private static void AddErrorTranslation(IServiceCollection services)
+    {
+        services.TryAddSingleton<UniqueConstraintErrorMap>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, NpgsqlExceptionTranslator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, ConfigurationExceptionTranslator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, DeviceExceptionTranslator>());
+    }
+
+    private static void AddDatabaseAccess(IServiceCollection services, bool isDevelopment)
+    {
+        if (isDevelopment)
+        {
+            // YOURPOS_DB_PASSWORD; never JSON (SECURITY.md §10).
+            services.TryAddSingleton<IDatabaseCredentialProvider, EnvironmentCredentialProvider>();
+        }
+        else
+        {
+            services.TryAddSingleton<ISecretProtector>(_ => OperatingSystem.IsWindows()
+                ? new DpapiSecretProtector()
+                : new UnsupportedPlatformSecretProtector());
+            services.TryAddSingleton<IDatabaseCredentialProvider, ProtectedFileCredentialProvider>();
+        }
+
+        services.TryAddSingleton<NpgsqlConnectionStringFactory>();
+        services.TryAddSingleton<IDatabaseConnectionFactory, DatabaseConnectionFactory>();
+    }
+
+    /// <summary>TEMPORARY until Phase 2: placeholders so the container validates before persistence exists.</summary>
+    private static void AddPhase1Placeholders(IServiceCollection services)
+    {
+        services.TryAddScoped<IUnitOfWork, NotConfiguredUnitOfWork>();
+        services.TryAddScoped<IAuditTrail, NotConfiguredAuditTrail>();
+        services.TryAddSingleton<ISecurityCounterWriter, NotConfiguredSecurityCounterWriter>();
+        services.TryAddSingleton<IIndependentAuditWriter, LoggingOnlyIndependentAuditWriter>();
+    }
+}

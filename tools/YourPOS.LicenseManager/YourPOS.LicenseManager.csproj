@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Owner-only tool. Never shipped with the customer installer (CLAUDE.md §25). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\YourPOS.Licensing\YourPOS.Licensing.csproj" />
+  </ItemGroup>
+
+</Project>

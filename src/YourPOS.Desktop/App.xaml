@@ -1,0 +1,7 @@
+<!-- No StartupUri: App.xaml.cs starts the generic host and resolves MainWindow through DI (ARCHITECTURE §11.1). -->
+<Application x:Class="YourPOS.Desktop.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources />
+</Application>

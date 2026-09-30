@@ -1,0 +1,36 @@
+<!--
+  Phase 1 placeholder shell window: deliberately plain and unstyled. It only proves host startup, DI, localization and
+  the runtime English/Arabic (LTR/RTL) switch. Phase 3 replaces it with the designed shell (Taste + Impeccable,
+  DESIGN-SYSTEM.md). No literal UI text: every string comes from {loc:Tr} or a binding.
+-->
+<Window x:Class="YourPOS.Desktop.Shell.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+        loc:LocalizationRoot.IsEnabled="True"
+        Title="{loc:Tr App.Title}"
+        Width="1024"
+        Height="640"
+        MinWidth="800"
+        MinHeight="500"
+        WindowStartupLocation="CenterScreen">
+  <Grid Margin="32">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+      <TextBlock Text="{loc:Tr App.Title}" FontSize="28" FontWeight="SemiBold" />
+      <TextBlock Text="{loc:Tr Shell.Foundation.Message}" Margin="0,8,0,0" TextWrapping="Wrap" />
+      <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+        <TextBlock Text="{loc:Tr Shell.Language.Label}" FontWeight="SemiBold" />
+        <TextBlock Text="{loc:Tr Language.Current}" Margin="8,0,0,0" />
+      </StackPanel>
+      <TextBlock Text="{loc:TrBinding Status}" Margin="0,8,0,0" />
+      <Button Content="{loc:Tr Language.SwitchTo}"
+              Command="{Binding ToggleLanguageCommand}"
+              ToolTip="{loc:Tr Language.Switch}"
+              AutomationProperties.Name="{loc:Tr Language.Switch}"
+              HorizontalAlignment="Left"
+              MinWidth="120"
+              Padding="16,8"
+              Margin="0,24,0,0" />
+    </StackPanel>
+  </Grid>
+</Window>

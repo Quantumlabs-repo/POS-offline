@@ -684,7 +684,7 @@ public interface IDispatcher
 | `RestrictedModePolicy` | Application | — (static table) | **Command type** → `AllowedInRestricted` / `BlockedInRestricted`, exactly as in `LICENSING.md` §6.2 (per command, because e.g. `ResetUserPasswordCommand` and `CreateUserCommand` share `users.manage`, D6). Applies to Restricted and Invalid. Unclassified commands are blocked. It is the single place this rule lives. |
 | `IAuditTrail` | Application | Infrastructure (stages `AuditLog` entities in the scoped `DbContext`) | |
 | `ISecurityCounterWriter` | Application | Infrastructure (own connection and short transaction) | Used only by `[CommitsOnFailure]` commands (§9.2) |
-| `IHardwareProfile` | Application | Infrastructure (over `IMachineSettingsStore`) | §15 (U10); effective printer/drawer states, re-read on machine-settings change |
+| `IHardwareProfile` | Application | Infrastructure `HardwareProfile` (builds `HardwareOptions` from the machine file on every reload; an invalid edit keeps the last good state and logs a warning; Phase 1) | §15 (U10); effective printer/drawer states, re-read on machine-settings change |
 | `IReceiptPrinter` | Application | Infrastructure (Phase 13) | §15; print and status only (no drawer method, U10) |
 | `ICashDrawer` | Application | Infrastructure (Phase 13: through-printer ESC/POS pulse adapter and direct adapter) | §15 (U10) |
 | `ICheckoutDraftStore` | Application | Infrastructure (`checkout_drafts`) | §11.4 (U4) |
@@ -693,8 +693,18 @@ public interface IDispatcher
 | `IBackupService` | Application | Infrastructure (`pg_dump`/`pg_restore` runner) | §16 |
 | `IPasswordHasher` | Application | Infrastructure | Algorithm in `SECURITY.md` |
 | `IMachineSettingsStore` | Application | Infrastructure (JSON file in ProgramData) | §12 |
+| `IDispatcher`, `IPipelineBehavior<,>` | Application | Application `Dispatcher` (behavior order fixed in the dispatcher, not by registration) | §9.1–9.2; Phase 1 |
+| `IValidator<T>` | Application | Per command (assembly scan) | Fills `ValidationErrors` with field → **codes** (no text); Phase 1 |
+| `ICorrelationContext` | Application | Application (scoped per dispatch) | `CorrelationId` for logs and the Unexpected message; Phase 1 |
+| `IOverrideGrantStore`, `IAuthorizationContext` | Application | Application (in-memory one-shot grants) | Manager-override grants consumed by `AuthorizationBehavior` (SECURITY §6.5); Phase 4 adds context binding; Phase 1 |
+| `SystemOperationRunner` | Application | Application | The only way to run as `SystemPrincipal` (internal, flows via `AsyncLocal` for that one call); used only by the composition root (R5); Phase 1 |
+| `IIndependentAuditWriter` | Application | Infrastructure (own short transaction; Phase 1 placeholder logs only) | `permission.denied` (throttled 1/user/permission/minute) |
+| `IExceptionTranslator` | Application | Infrastructure (`NpgsqlExceptionTranslator`, `ConfigurationExceptionTranslator`, `DeviceExceptionTranslator`) | §13.2; `CorrelationBehavior` asks each, else `Unexpected` |
+| `PermissionCatalog` / `PermissionCodes` | Application | — (static) | The 42 codes of SECURITY §7.2 with default role grants, override and step-up flags; Phase 2 seeds from it |
 
-Until Phase 15, `ILicenseState` is served by a `DevelopmentLicenseState` (always Full). It is registered **only** when the host environment is `Development`, and the Release composition root refuses to start without the real adapter. Final Quality verifies this.
+**Phase 1 placeholders (replaced in Phase 2):** `NotConfiguredUnitOfWork`, `NotConfiguredAuditTrail` and `NotConfiguredSecurityCounterWriter` fail clearly if used; `LoggingOnlyIndependentAuditWriter` logs the event type only.
+
+Until Phase 15, `ILicenseState` is served by a `DevelopmentLicenseState` (always Full). It is registered **only** when the host environment is `Development`, and the Release composition root refuses to start without the real adapter: until Phase 15 every non-Development host registers `MissingLicenseAdapterGuard`, whose `Licensing` options validation fails startup. Final Quality verifies this.
 
 ---
 
@@ -848,6 +858,15 @@ Rules:
 - **Hardware never fails startup (U10).** Structural validation of `HardwareOptions` covers value ranges only. The cross-field drawer-requires-printer rule (`CashDrawer.Enabled` with `Connection = ThroughReceiptPrinter` requires `ReceiptPrinter.Enabled`) is enforced by `UpdateMachineSettingsCommand` (`Hardware.DrawerRequiresPrinter`); a hand-edited file in that state starts normally with the effective drawer state `Misconfigured` (§15), a logged warning and a status-bar warning. The POS core always works with both devices disabled.
 - Only `UpdateMachineSettingsCommand` writes the machine file. Because Users cannot create files in `config\`, it overwrites the installer-created file in place (write, `SetLength`, `Flush(true)`) after validating the new content fully in memory (`SECURITY.md` §10). The app does not write anywhere under `%ProgramFiles%`.
 - There is no `ASPNETCORE`-style environment switching on customer machines. `Development` is set only by developers' launch profiles.
+
+**Implemented in Phase 1 (`YourPOS.Infrastructure/Configuration`):**
+- `AddYourPosConfiguration` clears the generic host's default sources and adds exactly the layers above, in order: shipped `appsettings.json` → `appsettings.Development.json` (Development only) → `config\connection.json` → `config\appsettings.machine.json` (reload on change). No environment-variable or command-line configuration; Desktop parses `--backup` / `--maintenance` itself.
+- Each ProgramData file sets only its own sections, matching its ACL (`SECURITY.md` §10): `connection.json` only `Database`; `appsettings.machine.json` only `Hardware`, `Scanner`, `Backup`, `Logging` (`YourPosConfigurationSources.MachineFileSections`; later phases add their machine sections there). Other keys in those files are ignored, so a standard user cannot redirect the database target through the machine file.
+- A value of the wrong type (for example `"Port": "abc"`) is reported like a range error (`OptionsValidationException`, `[Section:Key] …`, exit code 2), never as a generic startup failure.
+- The environment is `Development` only in Debug builds with `DOTNET_ENVIRONMENT=Development`; Release builds are always `Production` and do not ship `appsettings.Development.json`, so an environment variable on a customer PC can never select the development license stub or the environment-variable credentials.
+- Section names: `Database`, `Hardware` (`ReceiptPrinter`, `CashDrawer`), `Scanner`, `Backup` (`Retention`), `Logging`, `Licensing`; `Paths:DataRoot` is honoured only in Development (Linux dev default `~/.local/share/YourPOS-dev`).
+- Validation messages have the form `[Section:Key] reason` and never echo values, so the configuration-error screen names the key (exit code 2).
+- DB passwords: DPAPI `LocalMachine` credential files (`CredentialFileFormat`, versioned header) outside Development; in Development only, environment variables `YOURPOS_DB_PASSWORD` (and `_BACKUP_`, `_OWNER_`, `_SUPERUSER_` variants). Never JSON.
 
 ---
 

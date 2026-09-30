@@ -1,0 +1,79 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using YourPOS.Application.Abstractions;
+using YourPOS.Application.Abstractions.Audit;
+using YourPOS.Application.Abstractions.Licensing;
+using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Application.Messaging;
+using YourPOS.Application.Security;
+
+namespace YourPOS.Application.Tests.Fakes;
+
+/// <summary>A real Application container (AddApplication + test-assembly handlers) over recording fakes.</summary>
+public sealed class PipelineHarness : IAsyncDisposable
+{
+    private PipelineHarness(ServiceProvider services, StepRecorder steps, RecordingLoggerProvider logs)
+    {
+        Services = services;
+        Steps = steps;
+        Logs = logs;
+    }
+
+    public ServiceProvider Services { get; }
+
+    public StepRecorder Steps { get; }
+
+    public RecordingLoggerProvider Logs { get; }
+
+    public IDispatcher Dispatcher => Services.GetRequiredService<IDispatcher>();
+
+    public UserSessionContext Session => Services.GetRequiredService<UserSessionContext>();
+
+    public FakeClock Clock => Services.GetRequiredService<FakeClock>();
+
+    public FakeLicenseState License => Services.GetRequiredService<FakeLicenseState>();
+
+    public FakeUnitOfWork UnitOfWork => Services.GetRequiredService<FakeUnitOfWork>();
+
+    public FakeIndependentAuditWriter Audit => Services.GetRequiredService<FakeIndependentAuditWriter>();
+
+    public FakeSecurityCounterWriter Counters => Services.GetRequiredService<FakeSecurityCounterWriter>();
+
+    public static PipelineHarness Create(Action<IServiceCollection>? configure = null)
+    {
+        var steps = new StepRecorder();
+        var logs = new RecordingLoggerProvider(steps);
+        var services = new ServiceCollection();
+
+        services.AddLogging(builder => builder.SetMinimumLevel(LogLevel.Trace).AddProvider(logs));
+        services.AddSingleton(steps);
+        services.AddSingleton<CorrelationSightings>();
+        services.AddSingleton<FakeClock>();
+        services.AddSingleton<IClock>(sp => sp.GetRequiredService<FakeClock>());
+        services.AddSingleton<FakeLicenseState>();
+        services.AddSingleton<ILicenseState>(sp => sp.GetRequiredService<FakeLicenseState>());
+        services.AddSingleton<FakeUnitOfWork>();
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<FakeUnitOfWork>());
+        services.AddSingleton<FakeIndependentAuditWriter>();
+        services.AddSingleton<IIndependentAuditWriter>(sp => sp.GetRequiredService<FakeIndependentAuditWriter>());
+        services.AddSingleton<FakeSecurityCounterWriter>();
+        services.AddSingleton<ISecurityCounterWriter>(sp => sp.GetRequiredService<FakeSecurityCounterWriter>());
+
+        services.AddApplication();
+        services.AddApplicationHandlersFrom(typeof(PipelineHarness).Assembly);
+        configure?.Invoke(services);
+
+        var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        return new PipelineHarness(provider, steps, logs);
+    }
+
+    /// <summary>Signs in a test user holding exactly <paramref name="permissions"/>.</summary>
+    public Guid SignIn(params string[] permissions)
+    {
+        var userId = Guid.CreateVersion7();
+        Session.BeginSession(userId, Guid.CreateVersion7(), "tester", permissions);
+        return userId;
+    }
+
+    public ValueTask DisposeAsync() => Services.DisposeAsync();
+}

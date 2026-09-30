@@ -39,7 +39,7 @@ These apply to every phase in addition to the phase's own criteria:
 | Phase | Name | Primary agent | Depends on | Status |
 |---|---|---|---|---|
 | 0 | Planning and Architecture | Architecture Agent | — | **Done** (owner decisions U1–U14 applied, 2026-09-30) |
-| 1 | Solution Foundation | Foundation Agent | 0 | Not started |
+| 1 | Solution Foundation | Foundation Agent | 0 | **In review** (all Linux criteria met; [Win] items pending) |
 | 2 | PostgreSQL and Persistence | Database Agent | 1 | Not started |
 | 3 | Design System and Application Shell | UI Foundation Agent | 1 (2 for DB-state shell) | Not started |
 | 4 | Authentication, Users, Permissions | Identity Agent | 2, 3 | Not started |
@@ -102,6 +102,16 @@ These apply to every phase in addition to the phase's own criteria:
   - A log redaction test proves passwords and connection strings are masked.
   - Localization gates are in place and green: no literal user-facing text in XAML, en/ar resource-key and placeholder parity, and every `Error.Code` has a resource key in both languages.
   - The empty shell launches **[Win]** and switches between English/LTR and Arabic/RTL at runtime without a restart **[Win]**.
+
+- **Status:** In review (2026-09-30). C1–C4, C7 met on Linux: `dotnet build YourPOS.sln -warnaserror` clean; 233 tests green (architecture, R9/R1 policy table, R4, R5, pipeline, redaction, localization gates, PostgreSQL 17 Testcontainers smoke test). Becomes Done after the [Win] items below.
+- **Phase notes / tracked items:**
+  - [Win] Launch the shell; switch EN/LTR ⇄ AR/RTL at runtime; Western digits under Arabic; LRI/PDI isolation honoured by WPF; configuration-error window (exit 2) and Unexpected dialog (exit 3; shutdown after 3 repeats in 10 s); DPAPI credential files.
+  - Native Lebanese-retail review of all Arabic resource strings (before Phase 3 sign-off, DESIGN-SYSTEM §13.10).
+  - Phase 3: show the correlation id in the Unexpected dialog; LTR-isolate code arguments in RTL; fallback log sink for failures before the host is built (or Phase 18).
+  - Phase 4: `[RequiresStepUp]` per action (SECURITY §6.5) with its error code; bind override grants to a context/grant id; consider consuming a grant only after the license gate passes.
+  - Phases 11/14: consumers of `Scanner`/`Backup`/`Logging` options use the last-good pattern of `HardwareProfile` instead of `IOptionsMonitor.CurrentValue`.
+  - Owner call: out-of-range `Hardware` values (e.g. `Pin: 7`) still fail startup as ARCHITECTURE §12 allows; only the drawer-requires-printer rule is exempt.
+  - Phase 15: localize the LicenseManager placeholder title; replace the signing-API heuristic test with an IL call-site scan.
 
 ## Phase 2 — PostgreSQL and Persistence
 
