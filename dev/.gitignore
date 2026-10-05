@@ -1,0 +1,4 @@
+# The real dev secrets file is never committed (the root .gitignore also ignores .env and .env.*).
+.env
+# ...but the placeholder template is.
+!.env.example

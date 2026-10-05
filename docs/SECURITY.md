@@ -512,7 +512,7 @@ System-initiated events (scheduled and session-close backups) are written with `
 
 ### 13.2 Fields
 
-`id` (UUIDv7), `occurred_at` (timestamptz UTC, from `IClock`), `event_type` (dotted lower-snake code), `outcome` (`SUCCESS`/`FAILURE`/`DENIED`), `user_id` (the actor; nullable for pre-login/system), `approver_user_id` (nullable), `session_id`, `entity_type`, `entity_id`, `metadata` (jsonb, redacted — no secrets, no passwords, no full personal data blobs), `correlation_id`. Exact schema in `DATABASE.md` §3.10. (A `machine_name`/terminal column is a multi-terminal addition, not V1.)
+`id` (UUIDv7), `occurred_at` (timestamptz UTC, from `IClock`), `event_type` (dotted lower-snake code), `outcome` (`SUCCESS`/`FAILURE`/`DENIED`), `user_id` (the actor; nullable for pre-login/system), `approver_user_id` (nullable), `session_id`, `entity_type`, `entity_id`, `metadata` (jsonb, redacted — no secrets, no passwords, no full personal data blobs; keys matching the logging redaction vocabulary or containing `Hash` are masked at every nesting depth by `AuditMetadataSerializer`), `correlation_id`. Exact schema in `DATABASE.md` §3.10. (A `machine_name`/terminal column is a multi-terminal addition, not V1.)
 
 ### 13.3 Write rules
 

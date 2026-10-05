@@ -1,6 +1,6 @@
 # YourPOS — Database Model (Phase 0)
 
-Status: Phase 0 design, the initial model for Phase 2 (PostgreSQL and Persistence). Phase 0 decisions D1–D17, review fixes R1–R22 and owner decisions U1–U14 (2026-09-30) applied; U10–U14 here: machine-local hardware settings (§11), audited cart cancel/void (§9), draft ownership (§3.4), Owner-only average-cost correction (§3.1, §7.5, §9).
+Status: Phase 0 design, implemented by the Phase 2 initial migration (§15a). Phase 0 decisions D1–D17, review fixes R1–R22 and owner decisions U1–U14 (2026-09-30) applied; U10–U14 here: machine-local hardware settings (§11), audited cart cancel/void (§9), draft ownership (§3.4), Owner-only average-cost correction (§3.1, §7.5, §9).
 Owner: Database agent. Governing spec: `CLAUDE.md` (§2, §8, §30–32, §42). Must stay consistent with the Phase 0 shared baseline.
 Related: `ARCHITECTURE.md` (modules, pipeline, transaction boundaries), `SECURITY.md` (credentials, role passwords, PostgreSQL binding, permission matrix), `LICENSING.md` (authoritative license and anti-rollback state), `BACKUP-RESTORE.md`, `DEPLOYMENT.md` (provisioning, upgrade flow).
 
@@ -151,6 +151,8 @@ Notation: **N** = nullable. Every column not marked N is `NOT NULL`. There are n
 | 4 | Taa marbuta `ة` → `ه`; alef maqsura `ى` → `ي` |
 | 5 | Remove tatweel `ـ` (U+0640), Arabic diacritics (U+064B–U+065F) and superscript alef (U+0670) |
 
+Implementation order (Phase 2): the removals of step 5 run before the trim and whitespace collapse of step 1, so the result is idempotent (`" ـ abc"` → `"abc"`).
+
 The query normalizes the user's term with the same function and matches `search_name LIKE '%' || @term || '%'` (the trigram index serves `LIKE` as well as `ILIKE`). The same `search_name` column and rule apply to `customers` and `suppliers`.
 
 *Decision: an application-maintained normalized column, not a SQL function.* A generated column or expression index would need an `IMMUTABLE` SQL function in schema `pos`, but `routines.sql` drops and re-creates every function in `pos` after each migration and restore (§13.2), and restore omits every function from the dump's TOC (R14); a column or index depending on such a function would be dropped by `routines.sql` or would fail to restore. Keeping the normalizer in Domain avoids that dependency, keeps the rule unit-testable in one place, and keeps dumps function-free. The trade-off: a row written directly with `yourpos_app` credentials (`SECURITY.md` §4.2) could carry a stale `search_name`; that affects search only. If the normalization rule ever changes, the release that changes it re-normalizes all rows through the application as an explicit, reviewed upgrade step.
@@ -160,7 +162,7 @@ The query normalizes the user's term with the same function and matches `search_
 |---|---|---|---|---|
 | id | uuid | | | PK |
 | product_id | uuid | | | FK → products, RESTRICT |
-| code | text | | | Exactly as scanned (trimmed). `CHECK (char_length(code) BETWEEN 1 AND 64 AND code = btrim(code))` |
+| code | text | | | Exactly as scanned (trimmed). `CHECK (char_length(code) BETWEEN 1 AND 64 AND code = btrim(code) AND code !~ '[[:cntrl:]]')` (no CR/LF/TAB or other control characters a scanner may append) |
 | created_at | timestamptz | | | |
 
 - Unique: `ux_barcodes_code` on `(code)`. This is the checkout scan path: one B-tree equality lookup returning exactly one product.
@@ -340,7 +342,7 @@ Split tender means several rows. The invariant Σ`payments.amount` = `sales.tota
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | terminal_id | text | | `'main'` | PK. `CHECK (terminal_id = 'main')` in V1; the key keeps the table multi-terminal-ready (one draft per terminal) |
-| cart_id | uuid | | | The client-generated UUIDv7 that becomes `sales.id` on completion. `SaveCheckoutDraft` rejects a save whose `cart_id` already exists in `sales` (stale-save guard) |
+| cart_id | uuid | | | The client-generated UUIDv7 that becomes `sales.id` on completion. The upsert writes nothing when a sale with this `cart_id` exists (stale-save guard, evaluated inside the same statement); a stored draft whose `cart_id` is already a sale is never returned for recovery and never blocks the next save |
 | user_id | uuid | | | FK → users, RESTRICT. The cashier who created and **owns** the draft (U13): only this user can save, restore, continue or clear it; `SaveCheckoutDraft` rejects a save over another user's draft (`ARCHITECTURE.md` §11.4) |
 | cash_session_id | uuid | N | | FK → cash_sessions, RESTRICT. The session open when the cart was last saved (informational; `CompleteSale` always uses the currently open session) |
 | payload | jsonb | | | `CHECK (jsonb_typeof(payload) = 'object')`. Lines (product id, quantity, entered line discount), sale-level discount, customer id. **No prices or totals as truth, no payments, no tendered amounts, no secrets** |
@@ -768,6 +770,7 @@ The owner requires strictly sequential invoice numbers that are never reused. Po
   ```
   With the unique constraint and the overlap check, `documents + retired = next_number − 1` proves there is no unexplained gap, and the max check proves the counter is in step.
 - **Backup and restore:** the counters are dumped and restored with the documents they numbered, but the restore routine then **carries each counter forward** to `GREATEST(restored, replaced)` and records the skipped range in `document_number_retirements` (`BACKUP-RESTORE.md` §6). Numbering therefore never moves backwards and a completed invoice number is never reused (U2).
+  - **Known limitation (Phase 2 review, open owner decision):** carry-forward needs the replaced database's `next_number`. If that database is unreadable (disk failure, reinstall), nothing outside PostgreSQL currently records the highest issued number, and a plain restored database looks fully consistent to the reconciliation check. Phase 2 provides the schema, privileges and reconciliation; the Phase 14 restore routine must take its high-water mark from `MAX(replaced DB, an out-of-database per-type high-water mark, the newest backup manifest)`. Where that out-of-database mark lives is an owner decision recorded in `ROADMAP.md`.
 - **Fiscal tamper evidence:** the audit hash chain remains out of V1 (`SECURITY.md` §13.4) unless the accountant's review (`DEPLOYMENT.md` §13) finds the target market requires it.
 
 ## 7. Stock model
@@ -792,7 +795,7 @@ Then the handler loads the affected `products` rows (after the lock, so `average
 - If the transaction rolls back, neither the movement nor the cache change persists.
 
 ### 7.3 Negative stock
-**Decision (D3):** a setting `inventory.allow_negative_stock` (JSON: `inventory.allowNegativeStock`, §11), **default `true`**, which allows negative stock with a visible warning. The setting governs **`SALE` movements only**. `ADJUSTMENT` and `DAMAGE` may **never** drive `quantity_on_hand` below zero, whatever the setting.
+**Decision (D3):** a setting `inventory.allow_negative_stock` (JSON: `inventory.allowNegativeStock`, §11), **default `true`**, which allows negative stock with a visible warning. The setting governs **`SALE` movements only**. `ADJUSTMENT` and `DAMAGE` may **never** drive `quantity_on_hand` below zero, whatever the setting: a stock-reducing one is rejected if it ends below zero, while a positive `ADJUSTMENT` toward zero from a negative balance is allowed (Phase 2 ruling).
 
 Justification for a small shop:
 - At the till, the product is physically in the customer's hand. Blocking the sale because the books lag reality (a purchase not yet entered, a miscount) loses a real sale and pushes cashiers toward workarounds such as fake adjustments, which damage data more.
@@ -881,13 +884,15 @@ Each command below is one `READ COMMITTED` transaction. The locks named give cor
 
 **Lock order (D2, extended by U2), always in this sequence and only the steps a command needs:** (1) the open `cash_sessions` row `FOR UPDATE`; (2) `pg_advisory_xact_lock` keyed on the original sale id (returns only); (3) `inventory_items` rows `FOR UPDATE` ordered by `product_id`; (4) **last**, the `document_counters` row (number allocation, §6). The `checkout_drafts` row is outside the order: `CompleteSale` deletes it in its final `SaveChanges`, and its only other writers take no other lock. `yourpos_app` cannot `SELECT … FOR UPDATE` insert-only tables (no UPDATE privilege), hence the advisory lock for sales. Other mutable aggregates (`products`, `application_settings`, master data) use `xmin` optimistic concurrency.
 
+**Session safety settings (Phase 2 review).** Every app connection starts with `lock_timeout` (default 5 s) and `idle_in_transaction_session_timeout` (default 60 s) through the Npgsql `Options` startup parameter (`Database:LockTimeoutSeconds`, `Database:IdleInTransactionTimeoutSeconds`). A lock wait beyond the timeout fails with SQLSTATE `55P03` and is reported as a `Conflict` (`Persistence.LockTimeout`, "busy, try again"), never as "database unavailable"; a leaked transaction is ended by the server (`25P03`, reported as database unavailable) and releases its locks. EF Core automatic savepoints are disabled inside command transactions, so a failed `SaveChanges` aborts the whole transaction (nothing after it can commit, and no allocated number can be committed without its document); `IUnitOfWork.CommitAsync` then throws instead of letting PostgreSQL silently turn the `COMMIT` into a rollback.
+
 | Command | Locks / ordering |
 |---|---|
 | CompleteSale | session `FOR UPDATE` → `inventory_items FOR UPDATE` (product_id ascending) → read products (prices, `average_cost`) → validate → allocate `SALE` number (counter `UPDATE … RETURNING`, locked last) → sale, lines, payments → `InventoryItem.Apply` → delete `checkout_drafts` row → audit → one `SaveChanges` → `COMMIT` |
 | ReceivePurchase | `inventory_items FOR UPDATE` (ascending) → read products → allocate `PURCHASE` number (last) → purchase and lines → fold into `products.average_cost` (`xmin`) + `InventoryItem.Apply` per line → audit (`purchase.received`, `product.cost_changed`) |
 | ProcessReturn | session `FOR UPDATE` → advisory lock on sale → over-return check → `inventory_items FOR UPDATE` for restocked lines (ascending) → allocate `RETURN` number (last) → return and lines → fold into `average_cost` at the original line cost + `InventoryItem.Apply` → audit |
 | AdjustStock | `inventory_items FOR UPDATE` → read product → (`INITIAL_STOCK`: fold into `average_cost`) → `InventoryItem.Apply` → audit |
-| SaveCheckoutDraft | check `cart_id` not in `sales` → upsert the `checkout_drafts` row (no other lock) |
+| SaveCheckoutDraft | one atomic upsert of the `checkout_drafts` row (no other lock): writes nothing if `cart_id` is already a sale, if the stored draft belongs to another user (U13) or if the stored draft of the **same cart** is newer (`updated_at`; a new cart of the same owner is never refused because of clock skew); returns `DraftSaveOutcome` `Saved`/`CartAlreadyCompleted`/`OwnedByAnotherUser`/`Stale` |
 | CorrectAverageCost (U14) | `inventory_items FOR UPDATE` (the one product) → read product (`xmin`) → update `products.average_cost` → audit `product.cost_corrected` (no stock movement) |
 | ClearCart | (non-empty cart) delete the `checkout_drafts` row → audit `cart.cancelled` `{cartId, itemCount, quantityTotal, approxTotal, currency, reasonCode?}` (U12); an empty cart is a no-op with no audit row |
 | VoidCart / VoidCheckoutDraft | delete the `checkout_drafts` row → audit `cart.voided` (same fields; VoidCheckoutDraft adds `draftOwnerId`, `approverId?`; U12/U13) |
@@ -905,7 +910,7 @@ Receipt printing and the automatic cash-drawer open run after commit, only for e
 ## 10. Permissions, roles, and the initial Owner
 
 - **Seeding by migration.**
-  - `permissions` rows (the baseline codes, final matrix per `SECURITY.md`) and the three system `roles` with fixed UUIDs are inserted by EF migrations (`migrationBuilder.InsertData`, or `Sql` with `ON CONFLICT DO NOTHING`).
+  - `permissions` rows (the baseline codes, final matrix per `SECURITY.md`) and the three system `roles` with fixed UUIDs are inserted by EF migrations as raw `migrationBuilder.Sql` `INSERT … ON CONFLICT DO NOTHING` only (never `InsertData`/`HasData`, which would later overwrite customer changes; §15a).
   - Default `role_permissions` follow the SECURITY.md matrix. Owner gets every permission.
 - **Evolving permissions.** A later migration that introduces a permission:
   - inserts the permission,
@@ -959,7 +964,8 @@ Justification:
 
 - **EF Core migrations are the only way the schema changes.** There are no manual DDL edits on any customer database, ever (§7 Phase 2).
 - **Review.** Every migration is reviewed. The PR includes the generated SQL (`dotnet ef migrations script --idempotent`), the grants it adds, and its data-safety classification: rollback-safe, requires coordinated rollback, or irreversible.
-- **Delivery.** Migrations ship as an **EF migration bundle** (`efbundle.exe`, self-contained) in the installer.
+- **Delivery.** Migrations are applied in process by `DatabaseSchemaDeployer` (Infrastructure, `Persistence/Schema/`): `MigrateAsync` as `yourpos_owner` → `routines.sql` → `grants.sql`. The installer, the upgrader (`--maintenance upgrade-db`), repair and restore call this deployer; a bare `efbundle.exe` is not used on its own because it would skip the routines and grants steps (Phase 18 decides the packaging, which must wrap the deployer).
+  - No shipped path ever passes a target migration (`Down()` drops every business table; it exists for development only).
   - The installer or upgrader runs it as `yourpos_owner` (`DEPLOYMENT.md`).
   - Each migration runs in its own transaction. PostgreSQL DDL is transactional, so a failed migration leaves the previous schema intact.
   - Non-transactional operations (`CREATE INDEX CONCURRENTLY`, `ALTER TYPE ... ADD VALUE`) are not used.
@@ -982,7 +988,7 @@ Roles are created by the installer. Passwords are generated, and credential stor
 |---|---|---|---|
 | `postgres` (cluster superuser) | superuser | Installer and elevated maintenance only (provisioning, credential rotation, `reset-owner`) | Creates the three YourPOS roles and the database. Never used by the app at runtime, never used for restore (D8). |
 | `yourpos_owner` | `LOGIN NOSUPERUSER CREATEDB NOCREATEROLE`, member of `pg_signal_backend` | Migration bundle, restore, validation scratch restores (elevated maintenance mode only) | Owns database `yourpos`, schemas `pos` and `ext` (`pg_trgm` is created in `ext`, §2.1), and all objects. DDL. Runs `routines.sql` and `grants.sql` (§13.1–13.2). `CREATEDB` is needed for restore-to-new-DB and test restores; `pg_signal_backend` lets restore terminate leftover app sessions (`BACKUP-RESTORE.md` §6). |
-| `yourpos_app` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`, `CONNECTION LIMIT 10` | The running POS app (least-privilege DML), including the audit row of the headless scheduled backup | `CONNECT` on `yourpos`, `USAGE` on schemas `pos` and `ext` (no `CREATE`), DML per the §5 matrix (including column-level `UPDATE (next_number)` on `document_counters` and full DML on `checkout_drafts`), `USAGE, SELECT` on sequences (identity sequences only in V1), `SELECT` on `__EFMigrationsHistory` |
+| `yourpos_app` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT`, `CONNECTION LIMIT 10` (coupled to the app's `Database:MaxPoolSize`, default 8, validated ≤ 9 so one connection stays free for the headless scheduled backup; change both together) | The running POS app (least-privilege DML), including the audit row of the headless scheduled backup | `CONNECT` on `yourpos`, `USAGE` on schemas `pos` and `ext` (no `CREATE`), DML per the §5 matrix (including column-level `UPDATE (next_number)` on `document_counters` and full DML on `checkout_drafts`), `USAGE, SELECT` on sequences (identity sequences only in V1), `SELECT` on `__EFMigrationsHistory` |
 | `yourpos_backup` | `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE`, member of `pg_read_all_data` | `pg_dump` for every backup kind (manual, scheduled, session-close, pre-upgrade, pre-restore) (D8) | `CONNECT` on `yourpos`; read-only through `pg_read_all_data`; nothing else |
 
 Setup rules (role-level, installer/bootstrap; per-database rules are in `grants.sql`, §13.1):
@@ -1021,6 +1027,9 @@ PostgreSQL listens on `localhost` only, and `pg_hba.conf` allows only `host your
 | Session `TimeZone` = `UTC` (Npgsql sets it and the check verifies) | Configuration failure |
 | Migrations: applied == assembly migrations | Pending → maintenance/upgrade screen. Unknown applied migration → refuse to run. |
 | Extension `pg_trgm` present in schema `ext` | Configuration failure |
+| The three canonical triggers (`DATABASE.md` §13.2) exist and are enabled; `trg_users_owner_invariant` is `DEFERRABLE INITIALLY DEFERRED` (kind `SchemaRoutines`) | Configuration failure (deployment incomplete: re-run the deployer) |
+| `USAGE` on `pos` and a representative sample of the §5 privilege matrix, both granted and withheld (e.g. `INSERT` but no `UPDATE` on `sales`, column `UPDATE (next_number)` on `document_counters`) (kind `Privileges`) | Configuration failure (re-run `grants.sql`) |
+| `SELECT` on `__EFMigrationsHistory` (kind `MigrationHistoryAccess`) | Configuration failure |
 | At most one `OPEN` cash session (sanity) | Warning, logged |
 | **Deep mode** (on demand, never at startup): inventory reconciliation (§7.4), payment balance `Σpayments = sales.total` per sale, returns ≤ sold, document-number reconciliation (§6: `next_number = max + 1` and no unexplained gaps, per type; restore-retired ranges are explained, U2-R) | Reported as data-integrity warnings, logged, audited as `database.integrity_checked` (`RunIntegrityCheckCommand`) |
 
@@ -1044,7 +1053,24 @@ Docker is **never** required on customer machines (§2).
 
 ---
 
+## 15a. Phase 2 implementation record
+
+The initial migration `20261004151532_InitialSchema` (`src/YourPOS.Infrastructure/Persistence/Migrations/`) implements this document. Deviations and additions, all reviewed by the Project Lead:
+
+- **Data-safety class:** initial schema; rollback = drop the database (no customer data exists before go-live).
+- **Preamble** uses `CREATE SCHEMA IF NOT EXISTS pos; CREATE SCHEMA IF NOT EXISTS ext; CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA ext;` (§2.1 shows the bare forms), because the dev/test bootstrap (`database-bootstrap.sql`), the installer and the restore routine may create the schemas first. `Down()` drops the tables only and keeps `pos`, `ext` and `pg_trgm`.
+- **Expression and partial unique indexes** EF cannot model are raw SQL at the end of `Up()`: `ux_categories_name_ci`, `ux_products_sku_ci`, `ux_suppliers_name_ci`, `ux_expense_categories_name_ci`, `ux_users_username_ci`, `ux_roles_name_ci`, `ux_purchases_supplier_id_invoice_ref`, `ux_cash_sessions_single_open`.
+- **Additional names** not spelled out in §3: line-number uniques `ux_purchase_items_purchase_id_line_number`, `ux_return_items_return_id_line_number`; FK indexes required by §2.6 `ix_application_settings_updated_by_user_id`, `ix_audit_logs_approver_user_id`, `ix_cash_movements_user_id`, `ix_cash_sessions_opened_by_user_id`, `ix_cash_sessions_closed_by_user_id`, `ix_expenses_voided_by_user_id`, `ix_document_number_retirements_document_type`. Every CHECK has an explicit `ck_<table>_<rule>` name.
+- **`fk_barcodes_products_product_id`** is `RESTRICT` in the database; the EF model maps it as client-side cascade so that `Product.RemoveBarcode` deletes the orphaned barcode row in the same `SaveChanges`.
+- **Seed data** (§10, §11) is a literal `INSERT … ON CONFLICT DO NOTHING` script in the migration, generated once from `Persistence/Seed/InitialReferenceData` (never EF `HasData`, which would later overwrite customer changes): 42 permissions, the 3 system roles (Owner `01920000-0000-7000-8000-000000000001`, Manager `…0002`, Cashier `…0003`), default role links (Owner 42, Manager 36, Cashier 10; SECURITY.md §7.2 ✓ only), the three document counters at 1 and 7 settings sections. No users.
+- **Trigger errors** (`routines.sql`): SQLSTATE `YP001` `cash_session_closed`, `YP002` `cash_session_invalid_change` (opening fields, invalid status change, deleting an open session), `YP003` `expense_already_voided`, `YP004` `expense_invalid_change` (any non-void column), `YP005` `owner_invariant` (checked at commit; serialized by the reserved advisory lock key `users:owner_invariant`). Infrastructure translates all five to `BusinessRule` errors with the `PersistenceConflictCodes` codes.
+- **Deployment order** (dev/test now, installer in Phase 18): roles (superuser, `roles-bootstrap.sql`, passwords as bound parameters with statement logging off) → `CREATE DATABASE … OWNER yourpos_owner` → `database-bootstrap.sql` (superuser) → migrations as `yourpos_owner` → `routines.sql` → `grants.sql` (`DatabaseProvisioner`, `DatabaseSchemaDeployer`; `docs/DEVELOPMENT-DATABASE.md`).
+- **Phase 2 review fixes (2026-10-05):** `ck_barcodes_code_format` also rejects control characters; every FK is `RESTRICT` except `fk_role_permissions_roles_role_id` (`CASCADE`), asserted by a schema test because the barcodes FK is mapped as client cascade in the EF model (a future migration touching that FK must re-state `Restrict`); the health check verifies triggers and privileges (§14); session `lock_timeout`/`idle_in_transaction_session_timeout` and no auto-savepoints (§9); SQLSTATE `55P03` → `Conflict` (`Persistence.LockTimeout`), `42501` → configuration failure with its own log event (privilege drift); locked rows (and unchanged tracked products of the same ids) are re-read after `FOR UPDATE` so an entity tracked earlier in the scope never keeps stale stock or `average_cost` values, and a locked inventory row with unsaved changes is refused (`ARCHITECTURE.md` §5); the health check skips privilege probes on columns a pending migration has not created yet (reported as pending migrations).
+- **Negative stock (D3) clarification:** a stock-*reducing* `ADJUSTMENT`/`DAMAGE` may never end below zero; a positive `ADJUSTMENT` that moves an already negative balance toward zero is allowed.
+
 ## 16. Open Questions / Objections for Project Lead
+
+0. **Open (Phase 2 review):** (a) out-of-database document-number high-water mark for disaster restore (§6); (b) database locale/collation pinning (`LOCALE_PROVIDER builtin LOCALE 'C.UTF-8'` recommended, PostgreSQL 17) so `lower()` unique indexes and btree text ordering cannot drift with OS/ICU updates — decide before Phase 18; (c) `ix_customers_phone` cannot serve prefix or digits-only lookups under a non-C collation — decide normalised `phone_digits` + `text_pattern_ops`/trigram in Phase 9 (new index only, no data loss).
 
 1. **Returns without a receipt.** **Decided by the owner (U3):** not allowed in V1; `returns.sale_id` stays required. A Manager-authorized no-receipt return is future work (it would need a new permission, a manual refund price and a product reference on the return line).
 2. **Expense void permission.** **Resolved (D9):** `expenses.void` (Owner, Manager) added to the `SECURITY.md` §7.2 matrix; `VoidExpenseCommand`.

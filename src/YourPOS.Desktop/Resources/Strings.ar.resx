@@ -153,6 +153,51 @@
   <data name="Error.Backup.Failed" xml:space="preserve">
     <value>تعذّر إكمال النسخة الاحتياطية. لم تتغير بيانات المتجر. يُرجى تفقّد مجلد النسخ الاحتياطية والمحاولة مجددًا.</value>
   </data>
+  <data name="Error.Catalog.DuplicateBarcode" xml:space="preserve">
+    <value>هذا الباركود مخصّص لمنتج آخر.</value>
+  </data>
+  <data name="Error.Catalog.DuplicateSku" xml:space="preserve">
+    <value>رمز الصنف هذا مستخدَم لمنتج آخر.</value>
+  </data>
+  <data name="Error.Catalog.DuplicateCategoryName" xml:space="preserve">
+    <value>توجد فئة بهذا الاسم مسبقًا.</value>
+  </data>
+  <data name="Error.Partners.DuplicateSupplierName" xml:space="preserve">
+    <value>يوجد مورّد بهذا الاسم مسبقًا.</value>
+  </data>
+  <data name="Error.Purchasing.DuplicateSupplierInvoice" xml:space="preserve">
+    <value>رقم فاتورة المورّد هذا مسجّل مسبقًا لهذا المورّد.</value>
+  </data>
+  <data name="Error.Expenses.DuplicateCategoryName" xml:space="preserve">
+    <value>توجد فئة مصروفات بهذا الاسم مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.DuplicateUsername" xml:space="preserve">
+    <value>اسم المستخدم هذا مستخدَم مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.DuplicateRoleName" xml:space="preserve">
+    <value>يوجد دور بهذا الاسم مسبقًا.</value>
+  </data>
+  <data name="Error.Cash.SessionAlreadyOpen" xml:space="preserve">
+    <value>توجد وردية مفتوحة بالفعل. يُرجى إغلاقها قبل فتح وردية جديدة.</value>
+  </data>
+  <data name="Error.Cash.SessionClosed" xml:space="preserve">
+    <value>هذه الوردية مغلقة ولا يمكن تعديلها.</value>
+  </data>
+  <data name="Error.Cash.SessionInvalidChange" xml:space="preserve">
+    <value>هذا التعديل على الوردية غير مسموح. لم يُحفظ أي شيء.</value>
+  </data>
+  <data name="Error.Expenses.AlreadyVoided" xml:space="preserve">
+    <value>تم إبطال هذا المصروف مسبقًا.</value>
+  </data>
+  <data name="Error.Expenses.InvalidChange" xml:space="preserve">
+    <value>لا يمكن تعديل مصروف مسجّل، ويمكن إبطاله فقط.</value>
+  </data>
+  <data name="Error.Identity.LastActiveOwner" xml:space="preserve">
+    <value>يجب أن يبقى حساب مالك نشط واحد على الأقل.</value>
+  </data>
+  <data name="Error.Persistence.LockTimeout" xml:space="preserve">
+    <value>إجراء آخر لا يزال يستخدم هذا السجل. لم يُحفظ أي شيء. يُرجى الانتظار قليلًا ثم المحاولة مجددًا.</value>
+  </data>
   <data name="Error.Unexpected" xml:space="preserve">
     <value>حدث خطأ غير متوقع. لم يُحفظ أي شيء من هذا الإجراء. يُرجى المحاولة مجددًا، والتواصل مع الدعم إذا تكرر الخطأ.</value>
   </data>

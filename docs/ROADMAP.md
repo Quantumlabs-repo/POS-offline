@@ -40,7 +40,7 @@ These apply to every phase in addition to the phase's own criteria:
 |---|---|---|---|---|
 | 0 | Planning and Architecture | Architecture Agent | — | **Done** (owner decisions U1–U14 applied, 2026-09-30) |
 | 1 | Solution Foundation | Foundation Agent | 0 | **In review** (all Linux criteria met; [Win] items pending) |
-| 2 | PostgreSQL and Persistence | Database Agent | 1 | Not started |
+| 2 | PostgreSQL and Persistence | Database Agent | 1 | **In progress** (started 2026-10-01; Phase 1 Windows gate does not block it) |
 | 3 | Design System and Application Shell | UI Foundation Agent | 1 (2 for DB-state shell) | Not started |
 | 4 | Authentication, Users, Permissions | Identity Agent | 2, 3 | Not started |
 | 5 | Products, Categories, Inventory | Inventory Agent | 4 | Not started |
@@ -133,7 +133,7 @@ These apply to every phase in addition to the phase's own criteria:
   - Constraints and indexes; schema `ext` with `pg_trgm` and schema-qualified `ext.gin_trgm_ops` indexes on the `search_name` columns (R2, U1); `stock_movements.seq` identity column (R13); `stock_movements.unit_cost` (U7).
   - `document_counters`, seeded with `SALE`/`RETURN`/`PURCHASE`, replacing the document-number sequences (U2, DATABASE §6); `checkout_drafts` (U4); `users.preferred_language`; `products.average_cost`; `search_name` on products, customers and suppliers, maintained by the Domain `SearchTextNormalizer` (U1, DATABASE §3.1).
   - The canonical `grants.sql` and `routines.sql` artifacts (`DATABASE.md` §13.1–13.2, R7/R14), run after every migration in the dev bootstrap and the Testcontainers fixture.
-  - Repositories, `IUnitOfWork`, `ITransactionScopeFactory`, `IDocumentNumberAllocator` (counter `UPDATE … RETURNING`, locked last), and `ICheckoutDraftStore`.
+  - Repositories, `IUnitOfWork` (incl. `BeginTransactionAsync`; replaces the planned `ITransactionScopeFactory`), `IDocumentNumberAllocator` (counter `UPDATE … RETURNING`, locked last), and `ICheckoutDraftStore`.
   - The `IAuditTrail` persistence.
   - Seed data: permissions (the canonical list in `SECURITY.md` §7.2, including `expenses.void`, `settings.device.manage`, `inventory.reconcile`, `cash.drawer.open`, `sales.draft.void` (U13) and `inventory.cost.correct` (U14)), roles, default settings (including `store.defaultUiLanguage` and `receipt.language`), and the three document counters.
   - DB roles `yourpos_owner`, `yourpos_app`, `yourpos_backup` in the dev bootstrap (D8); privileges plus the three state-dependent triggers only (D10).
@@ -143,6 +143,7 @@ These apply to every phase in addition to the phase's own criteria:
   - C1–C5, C7, C8.
   - Integration tests (Linux, Docker) cover: migrations apply on an empty DB, constraints reject invalid data, `xmin` conflicts are detected, `FOR UPDATE` locking and the D2 lock order work, the CI grant-matrix test passes over migrations + `grants.sql` (D10, R7), default privileges are `SELECT`-only (R6), `pg_trgm` lives in `ext` and search uses the trigram indexes (R2), and a rollback leaves no rows **and consumes no document number** (U2). Counter tests: concurrent allocations get consecutive numbers, the counter row is locked last (no deadlock with the D2 order), and the document-number reconciliation check passes. The grant matrix covers `document_counters` (column-level `UPDATE (next_number)` only) and `checkout_drafts` (full DML). `SearchTextNormalizer` unit tests cover the Arabic rules (alef variants, taa marbuta, alef maqsura, tatweel, diacritics) and Latin case folding.
   - `DATABASE.md` matches the migration.
+- **Status:** Complete on Linux (2026-10-05). `dotnet build YourPOS.sln -warnaserror` clean; 750 tests green, 0 skipped (133 PostgreSQL 17 integration tests via Testcontainers, run as `yourpos_app` against migrated template clones). Work packages WP1 Domain, WP2 SQL artifacts and dev tooling, WP3 EF Core mapping and ports, WP4 `InitialSchema` migration and seed, WP5 integration tests. Three independent reviews (schema/migrations; transactions/concurrency; architecture/security/quality) found no blockers; 3 majors (non-proving lock-order test, stale tracked entities under `FOR UPDATE`, disaster-restore numbering) and the reasonable minors were fixed with regression tests and re-reviewed (the lock-order test was mutation-checked: it fails without `ORDER BY`). Disaster-restore numbering, DB collation and customer phone lookup are open owner decisions P2-1…P2-3 (below). Windows-only validation (native PostgreSQL 17 service, `bootstrap-dev-db.ps1`, DPAPI credential path) is pending with the Phase 1 Windows gate.
 
 ## Phase 3 — Design System and Application Shell
 
@@ -473,3 +474,11 @@ All nine questions were answered by the owner on 2026-09-30. The "Previous defau
 | Q7 | Cost method: last purchase cost or moving weighted average? | Last purchase cost; `SaleItem` snapshots unit cost; profit labeled an estimate. | **Decided (U7):** moving weighted average |
 | Q8 | Should removing a cart line before payment be audited and/or require a permission (e.g. `sales.line.void`)? | Neither (D17); whole-cart void on user switch/logout is audited. | **Decided (U8):** neither (D17 confirmed); no price override in V1 |
 | Q9 | Accept the V1 residual risk that any Windows user on the PC can extract the `yourpos_app` credential and edit mutable data directly? | Accepted for V1 with staff-account guidance and consistency checks; V2 local service holds DB credentials. | **Decided (U9):** accepted; trust model stated in SECURITY §4.2.1 |
+
+## Open owner decisions (Phase 2 review, 2026-10-05)
+
+| # | Question | Recommendation | Needed by |
+|---|---|---|---|
+| P2-1 | **Disaster-restore numbering.** When the database being replaced cannot be read (disk failure, reinstall), nothing outside PostgreSQL records the highest issued invoice/return/purchase number, so a restored older backup could reissue numbers (DATABASE §6, BACKUP-RESTORE §6 step 7). Where should the out-of-database high-water mark live? | Per-type high-water mark written after each commit into the DPAPI-protected, integrity-checked anti-rollback state (Phase 15 store), plus a manifest next to every backup; restore carries forward to `MAX(replaced DB, protected mark, newest manifest)` and refuses without a source newer than the backup. | Phase 14 (and Phase 15 store) |
+| P2-2 | **Database collation.** The DB inherits the Windows/OS locale; `lower()` unique indexes and text ordering can drift after OS/ICU updates. | Create the customer DB with `LOCALE_PROVIDER builtin LOCALE 'C.UTF-8'` (PostgreSQL 17); UI sorting stays culture-aware in the app. | Phase 18 (dev/test bootstrap can switch earlier) |
+| P2-3 | **Customer phone lookup.** `ix_customers_phone` cannot serve prefix or digits-only lookups. | Add a normalized `phone_digits` column with a `text_pattern_ops` (or trigram) index — new index/column only, no data loss. | Phase 9 |

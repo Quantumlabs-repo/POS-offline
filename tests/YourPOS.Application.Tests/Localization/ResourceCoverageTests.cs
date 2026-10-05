@@ -3,6 +3,7 @@ using YourPOS.Application.Abstractions.Hardware;
 using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Tests.Hardware;
 using YourPOS.Application.Common;
+using YourPOS.Infrastructure.Errors;
 
 namespace YourPOS.Application.Tests.Localization;
 
@@ -15,17 +16,32 @@ public sealed class ResourceCoverageTests
     /// <summary>Enums whose values are shown to users. Key format: <c>Enum.{EnumName}.{Member}</c>.</summary>
     private static readonly Type[] DisplayedEnums = [typeof(LicenseMode), typeof(LicenseReason), typeof(ErrorCategory)];
 
+    /// <summary>
+    /// The SQLSTATE 55P03 (lock_not_available) code: required explicitly so the text exists even before or independently
+    /// of the <see cref="PersistenceConflictCodes"/> constant (review B8; the translator maps it to Conflict).
+    /// </summary>
+    private const string LockTimeoutKey = "Error.Persistence.LockTimeout";
+
     [Fact]
     public void ErrorCodes_HaveResourceKeys_InBothLanguages()
     {
-        var expected = typeof(ErrorCodes)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(field => field is { IsLiteral: true, IsInitOnly: false } && field.FieldType == typeof(string))
-            .Select(field => "Error." + (string)field.GetRawConstantValue()!)
-            .ToList();
+        var expected = ErrorKeysOf(typeof(ErrorCodes));
 
         expected.ShouldNotBeEmpty();
         AssertKeysPresent(expected);
+    }
+
+    /// <summary>
+    /// Codes produced when PostgreSQL rejects a change (unique constraints, routines.sql triggers, lock timeout) reach
+    /// the user through the same <c>Error.{Code}</c> lookup, so each needs both languages (review C2).
+    /// </summary>
+    [Fact]
+    public void PersistenceConflictCodes_HaveResourceKeys_InBothLanguages()
+    {
+        var expected = ErrorKeysOf(typeof(PersistenceConflictCodes));
+
+        expected.Count.ShouldBeGreaterThanOrEqualTo(14);
+        AssertKeysPresent([.. expected.Append(LockTimeoutKey).Distinct(StringComparer.Ordinal)]);
     }
 
     [Fact]
@@ -59,6 +75,13 @@ public sealed class ResourceCoverageTests
         keys.Count.ShouldBe(8);
         AssertKeysPresent([.. keys]);
     }
+
+    private static List<string> ErrorKeysOf(Type codes)
+        => codes
+            .GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(field => field is { IsLiteral: true, IsInitOnly: false } && field.FieldType == typeof(string))
+            .Select(field => "Error." + (string)field.GetRawConstantValue()!)
+            .ToList();
 
     private static void AssertKeysPresent(IReadOnlyList<string> expected)
     {

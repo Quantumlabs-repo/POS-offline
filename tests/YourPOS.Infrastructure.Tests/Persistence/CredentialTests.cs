@@ -81,23 +81,31 @@ public sealed class CredentialTests : IDisposable
     }
 
     [Fact]
-    public void Connection_string_is_built_from_options_and_credential_and_described_without_it()
+    public void Connection_target_is_built_from_options_and_described_without_the_credential()
     {
-        var configuration = ServiceFactory.Config(new() { ["Database:Port"] = "5433", ["Database:Database"] = "yourpos" });
+        var configuration = ServiceFactory.Config(new()
+        {
+            ["Database:Port"] = "5433",
+            ["Database:Database"] = "yourpos",
+            ["Database:LockTimeoutSeconds"] = "2",
+            ["Database:IdleInTransactionTimeoutSeconds"] = "90",
+        });
         var services = new ServiceCollection().AddLogging();
         services.AddInfrastructure(configuration, TestHostEnvironment.Development);
         services.AddSingleton<IDatabaseCredentialProvider>(new FixedCredentialProvider("pw-123"));
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetRequiredService<NpgsqlConnectionStringFactory>();
 
-        var builder = new NpgsqlConnectionStringBuilder(factory.Build());
+        using var dataSource = factory.CreateDataSource(null);
+        var builder = new NpgsqlConnectionStringBuilder(dataSource.ConnectionString);
         builder.Host.ShouldBe("localhost");
         builder.Port.ShouldBe(5433);
         builder.Username.ShouldBe("yourpos_app");
-        builder.Password.ShouldBe("pw-123");
+        builder.Password.ShouldBeNull();
         builder.Timezone.ShouldBe("UTC");
         builder.SslMode.ShouldBe(SslMode.Disable);
         builder.IncludeErrorDetail.ShouldBeFalse();
+        builder.Options.ShouldBe("-c lock_timeout=2000 -c idle_in_transaction_session_timeout=90000");
 
         factory.Describe().ShouldNotContain("pw-123");
         factory.Describe().ShouldContain("Port=5433");

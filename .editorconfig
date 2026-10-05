@@ -64,3 +64,7 @@ dotnet_diagnostic.CA2007.severity = warning
 
 [**/*.g.cs]
 generated_code = true
+
+# EF Core migrations are generated code (Phase 2): exempt from style rules such as IDE0161/IDE0005.
+[src/YourPOS.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true

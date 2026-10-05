@@ -153,6 +153,51 @@
   <data name="Error.Backup.Failed" xml:space="preserve">
     <value>The backup could not be completed. Business data is unchanged. Check the backup folder and try again.</value>
   </data>
+  <data name="Error.Catalog.DuplicateBarcode" xml:space="preserve">
+    <value>This barcode is already assigned to another product.</value>
+  </data>
+  <data name="Error.Catalog.DuplicateSku" xml:space="preserve">
+    <value>Another product already uses this SKU.</value>
+  </data>
+  <data name="Error.Catalog.DuplicateCategoryName" xml:space="preserve">
+    <value>A category with this name already exists.</value>
+  </data>
+  <data name="Error.Partners.DuplicateSupplierName" xml:space="preserve">
+    <value>A supplier with this name already exists.</value>
+  </data>
+  <data name="Error.Purchasing.DuplicateSupplierInvoice" xml:space="preserve">
+    <value>This supplier invoice number is already recorded for this supplier.</value>
+  </data>
+  <data name="Error.Expenses.DuplicateCategoryName" xml:space="preserve">
+    <value>An expense category with this name already exists.</value>
+  </data>
+  <data name="Error.Identity.DuplicateUsername" xml:space="preserve">
+    <value>This username is already taken.</value>
+  </data>
+  <data name="Error.Identity.DuplicateRoleName" xml:space="preserve">
+    <value>A role with this name already exists.</value>
+  </data>
+  <data name="Error.Cash.SessionAlreadyOpen" xml:space="preserve">
+    <value>A shift is already open. Close it before opening a new one.</value>
+  </data>
+  <data name="Error.Cash.SessionClosed" xml:space="preserve">
+    <value>This shift is closed and can no longer be changed.</value>
+  </data>
+  <data name="Error.Cash.SessionInvalidChange" xml:space="preserve">
+    <value>This change to the shift is not allowed. Nothing was saved.</value>
+  </data>
+  <data name="Error.Expenses.AlreadyVoided" xml:space="preserve">
+    <value>This expense has already been voided.</value>
+  </data>
+  <data name="Error.Expenses.InvalidChange" xml:space="preserve">
+    <value>A recorded expense cannot be edited. It can only be voided.</value>
+  </data>
+  <data name="Error.Identity.LastActiveOwner" xml:space="preserve">
+    <value>At least one active Owner account must remain.</value>
+  </data>
+  <data name="Error.Persistence.LockTimeout" xml:space="preserve">
+    <value>Another action is still using this record. Nothing was saved. Wait a moment, then try again.</value>
+  </data>
   <data name="Error.Unexpected" xml:space="preserve">
     <value>Something went wrong. Nothing was saved from this action. Try again, and contact support if it happens again.</value>
   </data>

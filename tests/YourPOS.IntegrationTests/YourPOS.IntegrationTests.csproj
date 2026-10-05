@@ -18,6 +18,11 @@
     <PackageReference Include="Npgsql" />
   </ItemGroup>
 
+  <!-- Dev/test-only role and database provisioning (mirrors the installer, Phase 18). -->
+  <ItemGroup>
+    <None Include="..\..\src\YourPOS.Infrastructure\Persistence\Sql\roles-bootstrap.sql;..\..\src\YourPOS.Infrastructure\Persistence\Sql\database-bootstrap.sql" Link="sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Shouldly" />

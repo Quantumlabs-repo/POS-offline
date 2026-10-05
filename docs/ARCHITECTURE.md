@@ -218,7 +218,7 @@ Module names and entities are fixed by the Phase 0 baseline. Within each layer, 
 - **Update mechanism (R3):** the handler first loads the affected `InventoryItem` rows with `SELECT … FOR UPDATE` ordered by `product_id` (D2 step 3) and tracks them in EF. `Apply` mutates the tracked item, and EF persists the item update and the new movement in the command's single `SaveChanges`. There is no raw `UPDATE … RETURNING` and no separate ledger service. `xmin` stays mapped on `InventoryItem`; it is harmless under the row lock.
 - The sign follows the type: `PURCHASE`, `RETURN`, and `INITIAL_STOCK` must be positive. `SALE` and `DAMAGE` must be negative. `ADJUSTMENT` can be either sign but not zero.
 - `INITIAL_STOCK` is allowed only while the item has no movements.
-- **Negative stock (D3):** the setting `inventory.allow_negative_stock` (default `true`) governs `SALE` movements only. When true, a `SALE` may take `QuantityOnHand` below zero with a visible warning at checkout, because the checkout must never be blocked by a counting error; when false, such a sale is rejected. `ADJUSTMENT` and `DAMAGE` may **never** produce a negative balance. There is no DB CHECK on `quantity_on_hand ≥ 0`. Negative balances head the low-stock report.
+- **Negative stock (D3):** the setting `inventory.allow_negative_stock` (default `true`) governs `SALE` movements only. When true, a `SALE` may take `QuantityOnHand` below zero with a visible warning at checkout, because the checkout must never be blocked by a counting error; when false, such a sale is rejected. A stock-reducing `ADJUSTMENT` or `DAMAGE` may **never** produce a negative balance; a positive `ADJUSTMENT` that moves a negative balance toward zero is allowed (Phase 2 ruling, DATABASE.md §7.3). There is no DB CHECK on `quantity_on_hand ≥ 0`. Negative balances head the low-stock report.
 - Each movement records the resulting balance (`QuantityAfter`), its cost basis (`UnitCost`), and its source document (type and ID of the Sale, Purchase, or Return, or null for manual adjustments). The exact columns are in `DATABASE.md`.
 - **Moving weighted-average cost (U7, ADR-011).** `Product.AverageCost` is recomputed by the pure Domain service `WeightedAverageCostPolicy` for every **positive costed** posting, using the balance read from the row-locked `InventoryItem` **before** `Apply`:
   - `onHandBefore ≤ 0` → `newAvg = unitCost` (a negative or empty stock level resets the average to the incoming cost);
@@ -253,7 +253,7 @@ Module names and entities are fixed by the Phase 0 baseline. Within each layer, 
 **Invariants**
 - A sale is created **only** in its completed form, through `Sale.Complete(...)`. The cart is an Application object (§11.4). Its crash-recovery **draft** (U4) is a persisted snapshot of the cart, not a `Sale`: it has no number and no stock, cash or financial effect.
 - A sale has at least one line, and each line has `Quantity > 0`.
-- A `SaleItem` **snapshots** product name, SKU, unit price, unit cost (the product's moving weighted-average cost at the moment of sale, U7), tax rate, and discount amounts at the moment of sale. Reports and returns never read current catalog values for historical sales.
+- A `SaleItem` **snapshots** product name, unit price, unit cost (the product's moving weighted-average cost at the moment of sale, U7), tax rate, and discount amounts at the moment of sale. Reports and returns never read current catalog values for historical sales.
 - Line discount ≤ line gross amount. Sale-level discount ≤ subtotal after line discounts.
 - The sale-level discount is **allocated to lines** in proportion to each line's net amount, using a largest-remainder rounding in minor units. The sum of the allocations equals the sale discount exactly. This gives every line a final net amount, which makes per-line tax and return refunds exact.
 - Totals are computed by `SalePricingPolicy` (below). The persisted totals equal the sum of line values exactly.
@@ -374,7 +374,7 @@ The complete list of commands in this section is the list that `LICENSING.md` §
 |---|---|---|
 | `Money` | `decimal Amount` | No currency field (one currency per store; the currency lives in `CurrencySettings`). Arithmetic is exact. Rounding is explicit only, through `Round(CurrencySettings)`. Never float or double. |
 | `Quantity` | `decimal` | At most 3 decimal places. Line quantities must be > 0. Movement quantities are signed. |
-| `Percentage` | `decimal` | Between 0 and 100 inclusive, at most 2 decimal places. |
+| `Percentage` | `decimal` | Between 0 and 100 inclusive, at most 4 decimal places (matches `numeric(7,4)`; Phase 2). |
 | `Sku` | `string` | Trimmed, uppercased, 1–64 characters, `[A-Z0-9-_.]`. |
 | `BarcodeValue` | `string` | Trimmed, 1–64 printable ASCII characters, no whitespace. **No** check-digit enforcement: scanners already verify symbology, and stores use internal codes. |
 | `DocumentNumber` | `(DocumentKind, long)` | Formatting and parsing (`S-000123`). |
@@ -406,18 +406,15 @@ Phone, email, and addresses are plain validated strings. A value object for them
 Ports are defined in `YourPOS.Application/Abstractions/Persistence`. There is one repository per aggregate root, and it has only the methods that the use cases need. There is no generic `IRepository<T>`.
 
 ```csharp
-public interface IUnitOfWork
+public interface IUnitOfWork                                 // Phase 1 contract, implemented in Phase 2 (UnitOfWork over PosDbContext)
 {
-    Task SaveChangesAsync(CancellationToken ct);             // flush tracked changes (called by TransactionBehavior)
+    Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken ct); // READ COMMITTED; used only by TransactionBehavior
+    Task SaveChangesAsync(CancellationToken ct);             // flush tracked changes incl. staged audit rows
 }
-
-public interface ITransactionScopeFactory                    // used only by TransactionBehavior
+public interface IUnitOfWorkTransaction : IAsyncDisposable
 {
-    Task<ITransactionScope> BeginAsync(CancellationToken ct); // READ COMMITTED
-}
-public interface ITransactionScope : IAsyncDisposable
-{
-    Task CommitAsync(CancellationToken ct);                  // rollback on dispose if not committed
+    Task CommitAsync(CancellationToken ct);
+    Task RollbackAsync(CancellationToken ct);                // also rolled back on dispose if not committed
 }
 
 public interface IProductRepository
@@ -432,7 +429,10 @@ public interface IProductRepository
 public interface IInventoryRepository
 {
     // SELECT ... FOR UPDATE, ordered by product_id (deadlock-safe, multi-terminal-ready);
-    // rows are EF-tracked; InventoryItem.Apply mutates them and SaveChanges persists (R3)
+    // rows are EF-tracked; InventoryItem.Apply mutates them and SaveChanges persists (R3).
+    // An already-tracked unchanged row (and unchanged tracked Products of the same ids) is reloaded after the lock
+    // (never stale); an inventory row with unsaved changes is refused
+    // (InvalidOperationException) because it was changed without the lock.
     Task<IReadOnlyList<InventoryItem>> GetForUpdateAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct);
     void Add(InventoryItem item);
     void AddMovement(StockMovement movement);
@@ -463,13 +463,20 @@ public interface IDocumentNumberAllocator
 public interface ICheckoutDraftStore                                  // U4, §11.4; not a domain repository
 {
     Task<CheckoutDraft?> GetAsync(CancellationToken ct);              // the single draft row ('main')
-    Task UpsertAsync(CheckoutDraft draft, CancellationToken ct);      // INSERT ... ON CONFLICT (terminal_id) DO UPDATE
+    // One atomic INSERT ... ON CONFLICT (terminal_id) DO UPDATE; writes nothing when the cart is already a sale,
+    // the stored draft belongs to another user (U13) or is newer (updated_at)
+    Task<DraftSaveOutcome> UpsertAsync(CheckoutDraft draft, CancellationToken ct); // Saved | CartAlreadyCompleted | OwnedByAnotherUser | Stale
     void Delete();                                                    // staged; persisted by the command's SaveChanges
 }
 
 public interface IAuditTrail
 {
-    void Record(AuditEvent evt);   // staged; persisted by the same SaveChanges/commit
+    void Stage(AuditEntry entry);  // staged; persisted by the same SaveChanges/commit
+}
+
+public interface IIndependentAuditWriter   // own short transaction (permission.denied, §9.2)
+{
+    Task WriteAsync(AuditEntry entry, CancellationToken ct);
 }
 ```
 
@@ -479,7 +486,7 @@ The others (`IPurchaseRepository`, `IReturnRepository`, `ICustomerRepository`, `
 
 **Infrastructure implementation**
 - There is one `PosDbContext` (EF Core with Npgsql, snake_case naming, Fluent configurations per module). Both `IUnitOfWork` and all repositories wrap the same **scoped** context.
-- `ITransactionScope` wraps `DbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted)`. Npgsql's EF execution strategy with retry-on-failure is **disabled** for transactional commands. Retrying a half-done financial command is not safe. A transient failure surfaces as `DatabaseUnavailable`, and the user retries. Because of this, a retry can never create a duplicate sale.
+- `IUnitOfWork.BeginTransactionAsync` wraps `DbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted)`. Npgsql's EF execution strategy with retry-on-failure is **disabled** for transactional commands. Retrying a half-done financial command is not safe. A transient failure surfaces as `DatabaseUnavailable`, and the user retries. Because of this, a retry can never create a duplicate sale.
 - `FOR UPDATE` loads use `FromSql` against the mapped table and are then tracked normally.
 - `xmin` is mapped as the concurrency token on `Product`, `InventoryItem`, `CashSession`, and `ApplicationSetting`. A `DbUpdateConcurrencyException` becomes a `Conflict` error (§13).
 - `IDocumentNumberAllocator` runs `UPDATE pos.document_counters SET next_number = next_number + 1 WHERE document_type = @kind RETURNING next_number - 1` over the command's connection and transaction (`DATABASE.md` §6). This is the one sanctioned raw `UPDATE … RETURNING` in the write path: the counter is not an aggregate and is never EF-tracked (R3 still governs stock).
@@ -522,7 +529,7 @@ Each of these runs as **one PostgreSQL transaction**, and its audit record is in
 
 Every other command that writes data also runs in one transaction through the same behavior, for example `CreateProduct` (product plus inventory item), `ChangeProductPrice`, `SaveCheckoutDraft`, `ClearCart` (draft delete plus, for a non-empty cart, the `cart.cancelled` row, U12), `VoidCart` and `VoidCheckoutDraft` (draft delete plus the `cart.voided` row, U12/U13). The exceptions are `RestoreBackupCommand`, `CreateBackupCommand`, `ValidateBackupCommand` and `DiscardPreviousDatabaseCommand`, which are marked `[NonTransactional]` because they run external tools or the elevated maintenance mode (see `BACKUP-RESTORE.md`); they write their audit rows in a short transaction of their own. `PrintReceiptCommand`, `PrintReturnReceiptCommand`, `ReprintReceiptCommand`, `TriggerCashDrawerCommand`, `OpenDrawerCommand`, `TestPrintCommand` and `TestCashDrawerCommand` never touch business data (U10, §15). Their **only** possible database write is an audit row, committed in its own short transaction whether or not the device succeeds: `sale.receipt_print_retried` / `return.receipt_print_retried` for a print retry, `sale.receipt_reprinted` for a reprint, and `cash_drawer.opened` (with the outcome) for `OpenDrawerCommand` and `TestCashDrawerCommand`. The first automatic print and `TriggerCashDrawerCommand` write no row, because `sale.completed` / `sale.refunded` already records the document; `TestPrintCommand` writes none. `LoginCommand`, `UnlockSessionCommand`, `RequestOverrideCommand` and `RecoverOwnerPasswordCommand` are `[CommitsOnFailure]` (§9.2).
 
-**Lock order (D2, extended by U2)** (to avoid deadlocks, including with future multiple terminals): (1) the open `cash_sessions` row `FOR UPDATE`; (2) `pg_advisory_xact_lock` keyed on the original sale id (returns only — `yourpos_app` cannot `SELECT … FOR UPDATE` insert-only tables); (3) `inventory_items` rows `FOR UPDATE` in ascending `product_id` order; (4) **last**, the `document_counters` row of the document kind (number allocation), so the counter — which every completing document of that kind needs — is held for the shortest possible time, from allocation to commit. Other mutable aggregates keep `xmin` optimistic concurrency. The `checkout_drafts` row is outside this order: `CompleteSale` deletes it in its final `SaveChanges`, and the only other writers (`SaveCheckoutDraft`/`ClearCart`/`VoidCart`/`VoidCheckoutDraft`) hold no other lock, so no cycle is possible. `CorrectAverageCost` (U14) takes only step (3) for one product, then the `products` row via `xmin`.
+**Lock order (D2, extended by U2)** (to avoid deadlocks, including with future multiple terminals): (1) the open `cash_sessions` row `FOR UPDATE`; (2) `pg_advisory_xact_lock` keyed on the original sale id (returns only — `yourpos_app` cannot `SELECT … FOR UPDATE` insert-only tables); (3) `inventory_items` rows `FOR UPDATE` in ascending `product_id` order; (4) **last**, the `document_counters` row of the document kind (number allocation), so the counter — which every completing document of that kind needs — is held for the shortest possible time, from allocation to commit. Other mutable aggregates keep `xmin` optimistic concurrency. The `checkout_drafts` row is outside this order: `CompleteSale` deletes it in its final `SaveChanges`, and the only other writers (`SaveCheckoutDraft`/`ClearCart`/`VoidCart`/`VoidCheckoutDraft`) hold no other lock, so no cycle is possible. `CorrectAverageCost` (U14) takes only step (3) for one product, then the `products` row via `xmin`. **Product edits (Phase 2 review, B6):** a command that edits a `Product` (price, name, activation) and is not itself a posting must also take step (3) for that product **before** loading it, so a concurrent costed posting (purchase receive, return) that writes `products.average_cost` is never failed by an `xmin` conflict from a mere edit; the edit waits for the posting instead. **Lock before load:** every handler takes its D2 locks before it loads (and EF starts tracking) the affected `Product`, `InventoryItem` or `CashSession`; a row locked after it is already tracked would keep its stale in-memory values (EF identity resolution), and the repositories guard it (§5): an unchanged tracked row is re-read after the lock, a tracked inventory row with unsaved changes is refused.
 
 ### 8.1 CompleteSale
 
@@ -868,6 +875,7 @@ Rules:
 - There is no `ASPNETCORE`-style environment switching on customer machines. `Development` is set only by developers' launch profiles.
 
 **Implemented in Phase 1 (`YourPOS.Infrastructure/Configuration`):**
+- **`Database` section** (critical, validated on start): `Host`, `Port`, `Database`, `Username`, `ConnectTimeoutSeconds` (5), `CommandTimeoutSeconds` (30), `MaxPoolSize` (default 8, 1–9: must stay below the `yourpos_app` `CONNECTION LIMIT 10`, `DATABASE.md` §13), `LockTimeoutSeconds` (5, below the command timeout) and `IdleInTransactionTimeoutSeconds` (60), the last two applied as session settings on every app connection (`DATABASE.md` §9). The password is never in configuration; it comes from the protected credential store through the data source's password provider.
 - `AddYourPosConfiguration` clears the generic host's default sources and adds exactly the layers above, in order: shipped `appsettings.json` → `appsettings.Development.json` (Development only) → `config\connection.json` → `config\appsettings.machine.json` (reload on change). No environment-variable or command-line configuration; Desktop parses `--backup` / `--maintenance` itself.
 - Each ProgramData file sets only its own sections, matching its ACL (`SECURITY.md` §10): `connection.json` only `Database`; `appsettings.machine.json` only `Hardware`, `Scanner`, `Backup`, `Logging` (`YourPosConfigurationSources.MachineFileSections`; later phases add their machine sections there). Other keys in those files are ignored, so a standard user cannot redirect the database target through the machine file.
 - A value of the wrong type (for example `"Port": "abc"`) is reported like a range error (`OptionsValidationException`, `[Section:Key] …`, exit code 2), never as a generic startup failure.

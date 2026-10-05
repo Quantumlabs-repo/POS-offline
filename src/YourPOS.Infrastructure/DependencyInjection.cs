@@ -1,9 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Serilog;
 using YourPOS.Application.Abstractions;
 using YourPOS.Application.Abstractions.Audit;
@@ -17,8 +19,11 @@ using YourPOS.Infrastructure.Hardware;
 using YourPOS.Infrastructure.Licensing;
 using YourPOS.Infrastructure.Logging;
 using YourPOS.Infrastructure.Persistence;
+using YourPOS.Infrastructure.Persistence.Audit;
 using YourPOS.Infrastructure.Persistence.Credentials;
+using YourPOS.Infrastructure.Persistence.Health;
 using YourPOS.Infrastructure.Persistence.Placeholders;
+using YourPOS.Infrastructure.Persistence.Repositories;
 using YourPOS.Infrastructure.Time;
 
 namespace YourPOS.Infrastructure;
@@ -81,7 +86,7 @@ public static class DependencyInjection
         AddLicensing(services, isDevelopment);
         AddErrorTranslation(services);
         AddDatabaseAccess(services, isDevelopment);
-        AddPhase1Placeholders(services);
+        AddPersistence(services);
 
         return services;
     }
@@ -139,7 +144,7 @@ public static class DependencyInjection
 
     private static void AddErrorTranslation(IServiceCollection services)
     {
-        services.TryAddSingleton<UniqueConstraintErrorMap>();
+        services.TryAddSingleton(UniqueConstraintErrorMap.CreateDefault());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, NpgsqlExceptionTranslator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, ConfigurationExceptionTranslator>());
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IExceptionTranslator, DeviceExceptionTranslator>());
@@ -161,15 +166,38 @@ public static class DependencyInjection
         }
 
         services.TryAddSingleton<NpgsqlConnectionStringFactory>();
-        services.TryAddSingleton<IDatabaseConnectionFactory, DatabaseConnectionFactory>();
     }
 
-    /// <summary>TEMPORARY until Phase 2: placeholders so the container validates before persistence exists.</summary>
-    private static void AddPhase1Placeholders(IServiceCollection services)
+    /// <summary>
+    /// EF Core persistence (ARCHITECTURE §5, Phase 2): one Npgsql data source (app role, password supplied per physical
+    /// connection), a singleton context factory and one scoped <see cref="PosDbContext"/> per dispatch scope, shared by
+    /// the unit of work, repositories, allocator, draft store and audit trail. No retrying execution strategy.
+    /// </summary>
+    private static void AddPersistence(IServiceCollection services)
     {
-        services.TryAddScoped<IUnitOfWork, NotConfiguredUnitOfWork>();
-        services.TryAddScoped<IAuditTrail, NotConfiguredAuditTrail>();
+        services.TryAddSingleton(sp => sp.GetRequiredService<NpgsqlConnectionStringFactory>()
+            .CreateDataSource(sp.GetService<ILoggerFactory>()));
+        services.AddDbContextFactory<PosDbContext>(
+            (sp, options) => PosDbContextOptions.Configure(options, sp.GetRequiredService<NpgsqlDataSource>()),
+            ServiceLifetime.Singleton);
+        services.TryAddScoped(sp => sp.GetRequiredService<IDbContextFactory<PosDbContext>>().CreateDbContext());
+
+        services.TryAddScoped<StagedCheckoutDraftDeletion>();
+        services.TryAddScoped<IUnitOfWork, UnitOfWork>();
+        services.TryAddScoped<AuditRecordFactory>();
+        services.TryAddScoped<IAuditTrail, AuditTrail>();
+        services.TryAddScoped<IIndependentAuditWriter, IndependentAuditWriter>();
+
+        services.TryAddScoped<IProductRepository, ProductRepository>();
+        services.TryAddScoped<IInventoryRepository, InventoryRepository>();
+        services.TryAddScoped<ICashSessionRepository, CashSessionRepository>();
+        services.TryAddScoped<ISaleRepository, SaleRepository>();
+        services.TryAddScoped<IDocumentNumberAllocator, DocumentNumberAllocator>();
+        services.TryAddScoped<ICheckoutDraftStore, CheckoutDraftStore>();
+        services.TryAddScoped<IDatabaseHealthCheck, DatabaseHealthCheck>();
+        services.TryAddScoped<IDatabaseIntegrityCheck, DatabaseIntegrityCheck>();
+
+        // Phase 4 implements the counters together with the login/lockout handlers.
         services.TryAddSingleton<ISecurityCounterWriter, NotConfiguredSecurityCounterWriter>();
-        services.TryAddSingleton<IIndependentAuditWriter, LoggingOnlyIndependentAuditWriter>();
     }
 }

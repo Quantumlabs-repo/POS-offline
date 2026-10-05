@@ -23,7 +23,20 @@
     <PackageReference Include="Serilog.Formatting.Compact" />
     <PackageReference Include="Serilog.Enrichers.Environment" />
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+
+  <!-- Canonical SQL artifacts (DATABASE.md §13.1–13.2): embedded for DatabaseSchemaDeployer and shipped under sql\. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Persistence\Sql\grants.sql;Persistence\Sql\routines.sql" LogicalName="YourPOS.Infrastructure.Persistence.Sql.%(Filename)%(Extension)" />
+    <None Include="Persistence\Sql\grants.sql;Persistence\Sql\routines.sql" Link="sql\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Dev/test-only provisioning scripts: never shipped, never embedded. -->
+    <None Remove="Persistence\Sql\roles-bootstrap.sql;Persistence\Sql\database-bootstrap.sql" />
   </ItemGroup>
 
   <ItemGroup>

@@ -25,7 +25,33 @@ public sealed class DatabaseOptions
 
     public int CommandTimeoutSeconds { get; set; } = 30;
 
-    public int MaxPoolSize { get; set; } = 20;
+    /// <summary>
+    /// The <c>CONNECTION LIMIT</c> that <c>roles-bootstrap.sql</c> (and the Phase 18 installer) gives <c>yourpos_app</c>.
+    /// The pool must stay strictly below it so that the headless scheduled-backup process (which writes its audit row as
+    /// <c>yourpos_app</c>, DATABASE.md §15) and a maintenance session can still connect while the POS pool is full;
+    /// a pool at or above the limit would surface as SQLSTATE 53300 "too many connections", which looks like an outage.
+    /// Change both places together.
+    /// </summary>
+    public const int ApplicationRoleConnectionLimit = 10;
+
+    /// <summary>Upper bound of the physical connections the POS keeps; must be below <see cref="ApplicationRoleConnectionLimit"/>.</summary>
+    public int MaxPoolSize { get; set; } = 8;
+
+    /// <summary>
+    /// Server-side <c>lock_timeout</c> applied to every app session: a row lock (<c>FOR UPDATE</c>, D2) that cannot be
+    /// acquired within this time fails with SQLSTATE 55P03 (translated to a Conflict) instead of freezing the checkout
+    /// behind a stuck transaction. Must be shorter than <see cref="CommandTimeoutSeconds"/> so the lock error, not a
+    /// client-side command timeout, reports the cause.
+    /// </summary>
+    public int LockTimeoutSeconds { get; set; } = 5;
+
+    /// <summary>
+    /// Server-side <c>idle_in_transaction_session_timeout</c> applied to every app session: a transaction left open and
+    /// idle (a hung UI thread, a debugger) is ended by the server after this time, releasing its row locks and the
+    /// gapless counter row (DATABASE.md §6) instead of blocking every later sale. Business transactions are short, so
+    /// this never fires in normal operation.
+    /// </summary>
+    public int IdleInTransactionTimeoutSeconds { get; set; } = 60;
 }
 
 internal sealed class DatabaseOptionsValidator : IValidateOptions<DatabaseOptions>
@@ -66,9 +92,24 @@ internal sealed class DatabaseOptionsValidator : IValidateOptions<DatabaseOption
             failures.Add(OptionsFailure.For($"{s}:CommandTimeoutSeconds", "must be between 1 and 3600."));
         }
 
-        if (options.MaxPoolSize is < 1 or > 200)
+        if (options.MaxPoolSize < 1 || options.MaxPoolSize >= DatabaseOptions.ApplicationRoleConnectionLimit)
         {
-            failures.Add(OptionsFailure.For($"{s}:MaxPoolSize", "must be between 1 and 200."));
+            failures.Add(OptionsFailure.For($"{s}:MaxPoolSize",
+                $"must be between 1 and {DatabaseOptions.ApplicationRoleConnectionLimit - 1} (below the yourpos_app connection limit of {DatabaseOptions.ApplicationRoleConnectionLimit})."));
+        }
+
+        if (options.LockTimeoutSeconds is < 1 or > 600)
+        {
+            failures.Add(OptionsFailure.For($"{s}:LockTimeoutSeconds", "must be between 1 and 600."));
+        }
+        else if (options.LockTimeoutSeconds >= options.CommandTimeoutSeconds)
+        {
+            failures.Add(OptionsFailure.For($"{s}:LockTimeoutSeconds", "must be shorter than CommandTimeoutSeconds."));
+        }
+
+        if (options.IdleInTransactionTimeoutSeconds is < 1 or > 3600)
+        {
+            failures.Add(OptionsFailure.For($"{s}:IdleInTransactionTimeoutSeconds", "must be between 1 and 3600."));
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

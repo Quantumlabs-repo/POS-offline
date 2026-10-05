@@ -26,17 +26,12 @@ public sealed class CompositionTests
     }
 
     [Fact]
-    public async Task Phase1_placeholders_fail_clearly_except_the_independent_audit_writer()
+    public async Task Security_counter_writer_placeholder_fails_clearly_until_phase_4()
     {
         using var provider = ServiceFactory.Build(ServiceFactory.Config());
-        using var scope = provider.CreateScope();
-        var entry = new AuditEntry("permission.denied", "command", "X", new Dictionary<string, object?>());
+        var entry = new AuditEntry("user.login_failed", "user", null, new Dictionary<string, object?>());
 
-        (await Should.ThrowAsync<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(default)))
-            .Message.ShouldContain("Phase 2");
-        Should.Throw<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<IAuditTrail>().Stage(entry));
-        await Should.ThrowAsync<InvalidOperationException>(() => provider.GetRequiredService<ISecurityCounterWriter>()
-            .WriteAsync(new SecurityCounterWrite("login", null, entry), default));
-        await Should.NotThrowAsync(() => provider.GetRequiredService<IIndependentAuditWriter>().WriteAsync(entry, default));
+        (await Should.ThrowAsync<InvalidOperationException>(() => provider.GetRequiredService<ISecurityCounterWriter>()
+            .WriteAsync(new SecurityCounterWrite("login", null, entry), default))).Message.ShouldContain("Phase 4");
     }
 }

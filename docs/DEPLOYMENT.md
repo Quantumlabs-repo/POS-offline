@@ -70,7 +70,7 @@ Executed by an elevated custom action as `postgres` (SQL owned by `DATABASE.md`)
 4. `postgres` is not used again except by maintenance verbs.
 
 ### 5.5 Migrations
-- Schema applied by the **EF Core migration bundle** (`efbundle.exe`, self-contained) shipped in `%ProgramFiles%\YourPOS\`, executed by the installer as `yourpos_owner`, reading the connection from the protected config (never passing the password on the command line).
+- Schema applied by `DatabaseSchemaDeployer` (migrations → `routines.sql` → `grants.sql`, `DATABASE.md` §12), run by the installer through the app's elevated maintenance mode as `yourpos_owner` (Phase 18 decides whether it is packaged as the app's `--maintenance` path or a wrapper around an EF bundle; a bare bundle would skip routines and grants), reading the connection from the protected config (never passing the password on the command line).
 - Requirement: pending migrations are applied **atomically** (PostgreSQL transactional DDL; no non-transactional operations such as `CREATE INDEX CONCURRENTLY` in migrations), so a failed upgrade leaves the schema unchanged.
 - **After every bundle run** (install, upgrade, repair, `--maintenance upgrade-db`) the same elevated step runs, as `yourpos_owner` over Npgsql, the shipped `%ProgramFiles%\YourPOS\sql\routines.sql` and then `grants.sql` (`DATABASE.md` §13.1–13.2, R7/R14). Migrations themselves issue no grants; `grants.sql` is the single idempotent source of the privilege model (`SECURITY.md` §9.3). The initial migration creates schema `ext` and `pg_trgm` in it (`DATABASE.md` §2.1).
 - The app never auto-migrates (D16). At startup it checks the schema version: **older** (pending migrations) → blocking maintenance screen; the Owner either confirms "Upgrade database", which relaunches `YourPOS.exe --maintenance upgrade-db` elevated (pre-upgrade backup, then the bundle; `DATABASE.md` §12), or runs installer Repair; **newer than the app knows** (downgrade) → refuses to run.
@@ -88,7 +88,7 @@ Performed by elevated custom actions on install and re-asserted by repair and up
 ## 6. Directory Layout
 
 ```text
-%ProgramFiles%\YourPOS\            app (self-contained), efbundle.exe, sql\ (grants.sql, routines.sql), pgsql\, licenses\ (third-party notices incl. font OFL)
+%ProgramFiles%\YourPOS\            app (self-contained), sql\ (grants.sql, routines.sql), pgsql\, licenses\ (third-party notices incl. font OFL)
 %ProgramData%\YourPOS\config\      connection.json, appsettings.machine.json, *.cred  (SECURITY.md §10)
 %ProgramData%\YourPOS\logs\        app logs
 %ProgramData%\YourPOS\backups\     pg_dump backups + manifests, backup-status.json   (BACKUP-RESTORE.md)

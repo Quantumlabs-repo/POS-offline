@@ -1,0 +1,39 @@
+# YourPOS — local PostgreSQL for DEVELOPMENT ONLY (DATABASE.md §15, docs/DEVELOPMENT-DATABASE.md).
+#
+# Customer installations never use Docker: the installer provisions a native PostgreSQL service (DEPLOYMENT.md §5).
+# This file is not a production deployment definition. The parent repository's VPS contract does not apply here.
+#
+# - postgres:17, published on the loopback interface only (127.0.0.1), never on 0.0.0.0.
+# - Data lives in the named volume `yourpos_dev_pgdata`; only dev/reset-dev-db.sh removes it (with confirmation).
+# - Secrets come from dev/.env (git-ignored; copy dev/.env.example). Nothing secret is written here. Only the cluster
+#   superuser password is interpolated into the container environment (no env_file): the yourpos_owner / yourpos_app /
+#   yourpos_backup passwords never become container environment variables (visible via `docker inspect`); the scripts
+#   forward them per command instead.
+# - Roles, database, migrations, routines and grants are applied by dev/bootstrap-dev-db.sh (or .ps1), the same way
+#   the installer and the integration-test fixture do.
+
+name: yourpos-dev
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      # The cluster superuser (`postgres`) password, used only at first initialisation of the data volume.
+      POSTGRES_PASSWORD: ${YOURPOS_DB_SUPERUSER_PASSWORD:?YOURPOS_DB_SUPERUSER_PASSWORD must be set in dev/.env}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --auth-host=scram-sha-256"
+    ports:
+      - "127.0.0.1:${YOURPOS_DEV_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1 -p 5432"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pgdata:
+    name: yourpos_dev_pgdata

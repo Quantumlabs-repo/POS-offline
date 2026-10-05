@@ -20,6 +20,9 @@ public sealed class OptionsValidationTests
         db.Port.ShouldBe(5432);
         db.Database.ShouldBe("yourpos");
         db.Username.ShouldBe("yourpos_app");
+        db.MaxPoolSize.ShouldBe(8);
+        db.MaxPoolSize.ShouldBeLessThan(DatabaseOptions.ApplicationRoleConnectionLimit);
+        (db.LockTimeoutSeconds, db.IdleInTransactionTimeoutSeconds).ShouldBe((5, 60));
 
         var hw = new HardwareOptions();
         hw.ReceiptPrinter.Enabled.ShouldBeFalse();
@@ -42,6 +45,13 @@ public sealed class OptionsValidationTests
     [Theory]
     [InlineData("Database:Port", "0", "Database:Port")]
     [InlineData("Database:Port", "70000", "Database:Port")]
+    [InlineData("Database:MaxPoolSize", "0", "Database:MaxPoolSize")]
+    [InlineData("Database:MaxPoolSize", "10", "Database:MaxPoolSize")]
+    [InlineData("Database:MaxPoolSize", "20", "Database:MaxPoolSize")]
+    [InlineData("Database:LockTimeoutSeconds", "0", "Database:LockTimeoutSeconds")]
+    [InlineData("Database:LockTimeoutSeconds", "30", "Database:LockTimeoutSeconds")]
+    [InlineData("Database:IdleInTransactionTimeoutSeconds", "0", "Database:IdleInTransactionTimeoutSeconds")]
+    [InlineData("Database:IdleInTransactionTimeoutSeconds", "3601", "Database:IdleInTransactionTimeoutSeconds")]
     [InlineData("Scanner:MaxInterKeyMs", "1", "Scanner:MaxInterKeyMs")]
     [InlineData("Backup:DailyAt", "25:99", "Backup:DailyAt")]
     [InlineData("Logging:MinimumLevel", "Loud", "Logging:MinimumLevel")]
@@ -52,6 +62,26 @@ public sealed class OptionsValidationTests
 
         ex.Failures.Select(OptionsFailure.KeyOf).ShouldContain(expectedKey);
         ex.Message.ShouldNotContain($"'{value}'");
+    }
+
+    [Fact]
+    public void Pool_size_just_below_the_app_role_connection_limit_is_accepted()
+    {
+        // roles-bootstrap.sql: yourpos_app CONNECTION LIMIT 10; one slot stays free for the headless backup process.
+        DatabaseOptions.ApplicationRoleConnectionLimit.ShouldBe(10);
+        Should.NotThrow(() => ResolveAll(new() { ["Database:MaxPoolSize"] = "9" }));
+    }
+
+    [Fact]
+    public void Shipped_appsettings_database_section_is_valid()
+    {
+        var file = Path.Combine(RepositoryRoot(), "src", "YourPOS.Desktop", "appsettings.json");
+        var configuration = new ConfigurationBuilder().AddJsonFile(file, optional: false, reloadOnChange: false).Build();
+        var options = new DatabaseOptions();
+        configuration.GetSection(DatabaseOptions.SectionName).Bind(options);
+
+        new DatabaseOptionsValidator().Validate(null, options).Succeeded.ShouldBeTrue();
+        options.MaxPoolSize.ShouldBeLessThan(DatabaseOptions.ApplicationRoleConnectionLimit);
     }
 
     [Theory]
@@ -106,6 +136,19 @@ public sealed class OptionsValidationTests
 
         await host.StartAsync(TestContext.Current.CancellationToken);
         await host.StopAsync(TestContext.Current.CancellationToken);
+    }
+
+    private static string RepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "YourPOS.sln")))
+            {
+                return directory.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("YourPOS.sln not found above the test output directory.");
     }
 
     internal static HostApplicationBuilder NewHostBuilder(string environment, Dictionary<string, string?> values)
