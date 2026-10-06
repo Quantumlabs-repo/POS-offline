@@ -213,6 +213,24 @@ public sealed partial class PersistenceModelTests
     }
 
     [Fact]
+    public void Customer_phone_digits_are_checked_and_indexed_for_prefix_search()
+    {
+        var customer = Entities.Single(entity => entity.GetTableName() == "customers");
+        var digits = customer.FindProperty("PhoneDigits").ShouldNotBeNull();
+        digits.GetColumnName().ShouldBe("phone_digits");
+        digits.IsNullable.ShouldBeTrue();
+
+        var index = customer.GetIndexes().Single(candidate => candidate.Properties.Contains(digits));
+        index.GetDatabaseName().ShouldBe("ix_customers_phone_digits");
+        index.GetMethod().ShouldBeNull("plain btree");
+        index.GetOperators().ShouldBe(["text_pattern_ops"]);
+        customer.GetIndexes().ShouldNotContain(candidate => candidate.Properties.Any(property => property.Name == "Phone"));
+
+        customer.GetCheckConstraints().Select(check => check.Name).Order(StringComparer.Ordinal)
+            .ShouldBe(["ck_customers_phone_digits_format", "ck_customers_phone_digits_requires_phone"]);
+    }
+
+    [Fact]
     public void Jsonb_is_used_only_for_the_three_documented_columns()
     {
         Entities.SelectMany(entity => entity.GetProperties().Where(property => property.GetColumnType() == "jsonb")

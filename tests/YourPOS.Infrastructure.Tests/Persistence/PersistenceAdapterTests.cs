@@ -70,12 +70,13 @@ public sealed class PersistenceAdapterTests : IDisposable
     public void Health_evaluation_flags_each_configuration_problem()
     {
         var findings = new List<DatabaseHealthFinding>();
-        DatabaseHealthCheck.Evaluate(new DatabaseHealthCheck.CatalogFacts(160004, "SQL_ASCII", "postgres", true, "Asia/Beirut", false, 2), findings);
+        DatabaseHealthCheck.Evaluate(new DatabaseHealthCheck.CatalogFacts(160004, "SQL_ASCII", "c", null, "en_US.UTF-8", "postgres", true, "Asia/Beirut", false, 2), findings);
 
         findings.Where(finding => finding.Severity == DatabaseHealthSeverity.Failure).Select(finding => finding.Check).ShouldBe(
         [
             DatabaseHealthCheckKind.ServerVersion,
             DatabaseHealthCheckKind.Encoding,
+            DatabaseHealthCheckKind.Collation,
             DatabaseHealthCheckKind.ApplicationRole,
             DatabaseHealthCheckKind.SessionTimeZone,
             DatabaseHealthCheckKind.TrigramExtension,
@@ -84,11 +85,32 @@ public sealed class PersistenceAdapterTests : IDisposable
         DatabaseHealthCheck.StatusOf(findings, [], []).ShouldBe(DatabaseHealthStatus.ConfigurationFailure);
     }
 
+    [Theory]
+    [InlineData("c", null, "en_US.UTF-8")]  // libc (the OS locale decides ordering)
+    [InlineData("i", "und", "en_US.UTF-8")]  // ICU
+    [InlineData("b", "C", "C.UTF-8")]        // builtin, but byte semantics only (no Unicode case mapping)
+    [InlineData("b", "c.utf-8", "C.UTF-8")]  // the catalog value is exact
+    [InlineData("b", "C.UTF-8", "C")]        // pg_trgm would see no Arabic letters
+    [InlineData("b", "C.UTF-8", "POSIX")]
+    public void Health_evaluation_refuses_any_locale_but_builtin_C_UTF8_with_a_utf8_ctype(string provider, string? locale, string ctype)
+    {
+        var findings = new List<DatabaseHealthFinding>();
+        DatabaseHealthCheck.Evaluate(new DatabaseHealthCheck.CatalogFacts(170006, "UTF8", provider, locale, ctype, "yourpos_app", false, "UTC", true, 0), findings);
+
+        var finding = findings.Single();
+        finding.Check.ShouldBe(DatabaseHealthCheckKind.Collation);
+        finding.Severity.ShouldBe(DatabaseHealthSeverity.Failure);
+        finding.Details!["localeProvider"].ShouldBe(provider);
+        finding.Details["locale"].ShouldBe(locale ?? string.Empty);
+        finding.Details["ctype"].ShouldBe(ctype);
+        DatabaseHealthCheck.StatusOf(findings, [], []).ShouldBe(DatabaseHealthStatus.ConfigurationFailure);
+    }
+
     [Fact]
     public void Health_evaluation_accepts_a_correct_server_and_orders_migration_states()
     {
         var findings = new List<DatabaseHealthFinding>();
-        DatabaseHealthCheck.Evaluate(new DatabaseHealthCheck.CatalogFacts(170006, "UTF8", "yourpos_app", false, "UTC", true, 1), findings);
+        DatabaseHealthCheck.Evaluate(new DatabaseHealthCheck.CatalogFacts(170006, "UTF8", "b", "C.UTF-8", "C.UTF-8", "yourpos_app", false, "UTC", true, 1), findings);
 
         findings.ShouldBeEmpty();
         DatabaseHealthCheck.StatusOf(findings, [], []).ShouldBe(DatabaseHealthStatus.Healthy);

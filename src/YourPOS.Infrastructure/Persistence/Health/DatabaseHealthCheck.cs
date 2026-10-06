@@ -8,7 +8,8 @@ using YourPOS.Infrastructure.Persistence.Credentials;
 namespace YourPOS.Infrastructure.Persistence.Health;
 
 /// <summary>
-/// The DATABASE.md §14 startup checks: connect within 5 s, PostgreSQL ≥ 17 with UTF8, running as the non-superuser
+/// The DATABASE.md §14 startup checks: connect within 5 s, PostgreSQL ≥ 17 with UTF8 and the builtin <c>C.UTF-8</c>
+/// locale and a UTF-8 LC_CTYPE (owner ruling D16), running as the non-superuser
 /// <c>yourpos_app</c>, session TimeZone UTC, applied migrations equal to the shipped ones, <c>pg_trgm</c> in <c>ext</c>,
 /// the post-migration deployment steps (routines.sql triggers and grants.sql privileges, review A2/C3) and at most one
 /// OPEN cash session (warning). A handful of catalog queries; never writes, never migrates.
@@ -20,12 +21,21 @@ public sealed partial class DatabaseHealthCheck(
 {
     public const int MinimumServerVersion = 170000;
     public const string ApplicationRole = "yourpos_app";
+
+    /// <summary><c>pg_database.datlocprovider</c> of the builtin provider (D16).</summary>
+    public const string RequiredLocaleProvider = "b";
+
+    /// <summary><c>pg_database.datlocale</c> required with the builtin provider (D16).</summary>
+    public const string RequiredLocale = "C.UTF-8";
     public static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>Server, session and role facts. Reads system catalogs only, so it works before grants.sql ran.</summary>
     internal const string CatalogSql = """
         SELECT current_setting('server_version_num')::int,
                pg_encoding_to_char(d.encoding),
+               d.datlocprovider::text,
+               d.datlocale,
+               d.datctype,
                current_user::text,
                r.rolsuper,
                current_setting('TimeZone'),
@@ -162,6 +172,19 @@ public sealed partial class DatabaseHealthCheck(
             findings.Add(Failure(DatabaseHealthCheckKind.Encoding, "encoding", facts.Encoding));
         }
 
+        if (!string.Equals(facts.LocaleProvider, RequiredLocaleProvider, StringComparison.Ordinal)
+            || !string.Equals(facts.Locale, RequiredLocale, StringComparison.Ordinal)
+            || IsByteCtype(facts.CharacterType))
+        {
+            findings.Add(new DatabaseHealthFinding(DatabaseHealthCheckKind.Collation, DatabaseHealthSeverity.Failure,
+                new Dictionary<string, object>
+                {
+                    ["localeProvider"] = facts.LocaleProvider,
+                    ["locale"] = facts.Locale ?? string.Empty,
+                    ["ctype"] = facts.CharacterType,
+                }));
+        }
+
         if (!string.Equals(facts.CurrentUser, ApplicationRole, StringComparison.Ordinal) || facts.IsSuperuser)
         {
             findings.Add(Failure(DatabaseHealthCheckKind.ApplicationRole, "currentUser", facts.CurrentUser));
@@ -213,6 +236,13 @@ public sealed partial class DatabaseHealthCheck(
         }
     }
 
+    /// <summary>
+    /// A C/POSIX libc LC_CTYPE: PostgreSQL 17's pg_trgm then treats every non-ASCII character as a non-word character, so
+    /// Arabic names yield no trigrams and the search indexes cannot serve them (D16).
+    /// </summary>
+    private static bool IsByteCtype(string ctype)
+        => string.Equals(ctype, "C", StringComparison.Ordinal) || string.Equals(ctype, "POSIX", StringComparison.Ordinal);
+
     internal static DatabaseHealthStatus StatusOf(
         IReadOnlyList<DatabaseHealthFinding> findings, IReadOnlyList<string> pending, IReadOnlyList<string> unknown)
     {
@@ -235,9 +265,12 @@ public sealed partial class DatabaseHealthCheck(
                 reader.GetInt32(0),
                 reader.GetString(1),
                 reader.GetString(2),
-                reader.GetBoolean(3),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
                 reader.GetString(4),
-                reader.GetBoolean(5),
+                reader.GetString(5),
+                reader.GetBoolean(6),
+                reader.GetString(7),
+                reader.GetBoolean(8),
                 null), timeout.Token).ConfigureAwait(false);
 
             var (deployment, canCountSessions) = await ReadSingleRowAsync(connection, DeploymentSql, reader => (new DeploymentFacts(
@@ -312,9 +345,22 @@ public sealed partial class DatabaseHealthCheck(
     private static partial void LogCheckFailed(ILogger logger, Exception exception, DatabaseHealthCheckKind healthCheck);
 
     /// <summary>The values read by <see cref="CatalogSql"/>.</summary>
+    /// <param name="ServerVersionNum"><c>server_version_num</c>.</param>
+    /// <param name="Encoding">The current database's encoding name.</param>
+    /// <param name="LocaleProvider"><c>pg_database.datlocprovider</c>: <c>b</c> builtin, <c>c</c> libc, <c>i</c> ICU.</param>
+    /// <param name="Locale"><c>pg_database.datlocale</c> (null for libc).</param>
+    /// <param name="CharacterType"><c>pg_database.datctype</c>, the libc LC_CTYPE (used by pg_trgm).</param>
+    /// <param name="CurrentUser">The session role.</param>
+    /// <param name="IsSuperuser">Whether the session role is a superuser.</param>
+    /// <param name="TimeZone">The session TimeZone setting.</param>
+    /// <param name="HasTrigramInExt">pg_trgm is installed in schema <c>ext</c>.</param>
+    /// <param name="OpenCashSessions">OPEN cash sessions; null when not readable.</param>
     internal sealed record CatalogFacts(
         int ServerVersionNum,
         string Encoding,
+        string LocaleProvider,
+        string? Locale,
+        string CharacterType,
         string CurrentUser,
         bool IsSuperuser,
         string TimeZone,

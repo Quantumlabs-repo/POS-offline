@@ -14,9 +14,34 @@ namespace YourPOS.Infrastructure.Persistence.Schema;
 internal static partial class DatabaseProvisioner
 {
     /// <summary>
+    /// The storage options of every new YourPOS database (owner ruling D16): UTF-8 with the PostgreSQL 17 <b>builtin</b>
+    /// locale provider and locale <c>C.UTF-8</c>, so ordering (code-point order), <c>lower()</c>/<c>upper()</c> (Unicode
+    /// simple case mapping) and character classes are identical on every machine and never change with an operating-system
+    /// or ICU/glibc upgrade — the case-insensitive unique indexes and the trigram/search indexes stay valid across OS
+    /// updates and backup/restore to another machine.
+    /// <para>
+    /// <c>TEMPLATE template0</c> is required because the locale differs from the cluster default. The libc
+    /// <c>LC_COLLATE</c>/<c>LC_CTYPE</c> are still stored per database under the builtin provider. Collation ignores
+    /// them, but PostgreSQL 17's pg_trgm (and full-text parsing) classify characters through the libc <c>LC_CTYPE</c>:
+    /// with <c>'C'</c>/<c>'POSIX'</c> every non-ASCII character is a non-word character, so Arabic names produce no
+    /// trigrams at all (<c>similarity('قهوة', 'قهوه') = 0</c>, verified on postgres:17) and the trigram search indexes
+    /// stop working for Arabic. <c>'C'</c> is therefore NOT acceptable even though it exists everywhere. This clause uses
+    /// <c>'C.UTF-8'</c> for both, which every dev/test server has (they are Linux <c>postgres:17</c> containers; glibc
+    /// provides C.UTF-8). The Windows installer (Phase 18) cannot rely on a <c>C.UTF-8</c> libc locale: it keeps the
+    /// builtin part verbatim and supplies a UTF-8-capable Windows locale for LC_COLLATE/LC_CTYPE (for example
+    /// <c>'en-US'</c>; on Windows any locale is valid with UTF8), never <c>'C'</c>/<c>'POSIX'</c>.
+    /// Clones made with <c>CREATE DATABASE … TEMPLATE &lt;yourpos database&gt;</c> inherit all of these settings.
+    /// </para>
+    /// database-bootstrap.sql and the database health check refuse any other provider/locale and a C/POSIX LC_CTYPE.
+    /// </summary>
+    public const string CreateDatabaseStorageClause =
+        "TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LC_COLLATE 'C.UTF-8' LC_CTYPE 'C.UTF-8'";
+
+    /// <summary>
     /// (1) roles-bootstrap.sql with the three passwords bound as parameters in the same transaction (statement and error
-    /// logging disabled first); (2) <c>CREATE DATABASE … OWNER yourpos_owner TEMPLATE template0 ENCODING 'UTF8'</c> when
-    /// missing; (3) database-bootstrap.sql connected to the new database. Idempotent.
+    /// logging disabled first); (2) <c>CREATE DATABASE … OWNER yourpos_owner</c> + <see cref="CreateDatabaseStorageClause"/>
+    /// when missing; (3) database-bootstrap.sql connected to the new database, which refuses a database whose encoding or
+    /// locale differs (also an existing one). Idempotent.
     /// </summary>
     /// <param name="superuserConnectionString">A superuser connection (any maintenance database).</param>
     /// <param name="databaseName">Lower-case identifier, e.g. <c>yourpos</c> or a per-test database.</param>
@@ -96,7 +121,7 @@ internal static partial class DatabaseProvisioner
 
         // CREATE DATABASE cannot run in a transaction or take parameters; the name is a validated identifier.
         var create = new NpgsqlCommand(
-            $"CREATE DATABASE \"{databaseName}\" OWNER yourpos_owner TEMPLATE template0 ENCODING 'UTF8'", connection);
+            $"CREATE DATABASE \"{databaseName}\" OWNER yourpos_owner {CreateDatabaseStorageClause}", connection);
         await using (create.ConfigureAwait(false))
         {
             await create.ExecuteNonQueryAsync(ct).ConfigureAwait(false);

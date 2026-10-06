@@ -83,6 +83,8 @@ dev/reset-dev-db.sh               # Windows: pwsh dev/reset-dev-db.ps1
 
 Interactive only; you must type `delete-dev-data`. It runs `docker compose down` for project `yourpos-dev` (containers and network), checks that volume `yourpos_dev_pgdata` carries the `com.docker.compose.project=yourpos-dev` label, and removes only that volume. Then run the bootstrap again. It never touches other containers, volumes or databases. There is no "reset" in any shipped artifact.
 
+**Databases created before 2026-10-05 (P2-2).** The bootstrap now creates `yourpos` with the builtin `C.UTF-8` provider, and `database-bootstrap.sql` and the health check refuse an older libc-collated database (SQLSTATE `22023` / health kind `Collation`). If your dev database predates this, run the reset above and bootstrap again; dev data is disposable.
+
 ## 6. Privilege summary (result of `grants.sql`)
 
 | Class | Tables | `yourpos_app` |

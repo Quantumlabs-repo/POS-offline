@@ -126,7 +126,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     }
 
     /// <summary>
-    /// An EMPTY database owned by yourpos_owner (template0, UTF8), for the migration tests. With
+    /// An EMPTY database owned by yourpos_owner (template0, UTF8, builtin C.UTF-8), for the migration tests. With
     /// <paramref name="bootstrapSchemas"/> the dev/test database-bootstrap.sql creates schemas pos and ext first (the
     /// installer path); without it the initial migration must create them itself (Phase 2 decision 8).
     /// </summary>
@@ -142,7 +142,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
         else
         {
-            await ExecuteAsSuperuserAsync($"CREATE DATABASE \"{name}\" OWNER {OwnerRole} TEMPLATE template0 ENCODING 'UTF8'", ct);
+            await ExecuteAsSuperuserAsync($"CREATE DATABASE \"{name}\" OWNER {OwnerRole} {DatabaseProvisioner.CreateDatabaseStorageClause}", ct);
         }
 
         return new TestDatabase(this, name);

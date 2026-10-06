@@ -5,7 +5,8 @@ namespace YourPOS.Domain.Partners;
 
 /// <summary>
 /// A customer (DATABASE §3.3 <c>customers</c>). Names are not unique; customers are deactivated, never deleted.
-/// <see cref="SearchName"/> always equals <see cref="SearchTextNormalizer.Normalize"/> of <see cref="Name"/>.
+/// <see cref="SearchName"/> always equals <see cref="SearchTextNormalizer.Normalize"/> of <see cref="Name"/>, and
+/// <see cref="PhoneDigits"/> always equals <see cref="PhoneDigitsNormalizer.Normalize"/> of <see cref="Phone"/> (D17).
 /// </summary>
 public sealed class Customer
 {
@@ -19,7 +20,11 @@ public sealed class Customer
 
     public string SearchName { get; private set; } = string.Empty;
 
+    /// <summary>The phone exactly as entered (trimmed); shown to users.</summary>
     public string? Phone { get; private set; }
+
+    /// <summary>ASCII digits of <see cref="Phone"/> for indexed prefix search; null when the phone is absent or has no digits.</summary>
+    public string? PhoneDigits { get; private set; }
 
     public string? Email { get; private set; }
 
@@ -80,6 +85,7 @@ public sealed class Customer
     private void SetContact(string? phone, string? email, string? notes)
     {
         Phone = Ensure.OptionalText(phone, ContactLimits.PhoneMaxLength);
+        PhoneDigits = PhoneDigitsNormalizer.Normalize(Phone);
         Email = Ensure.OptionalText(email, ContactLimits.EmailMaxLength);
         Notes = Ensure.OptionalText(notes, ContactLimits.NotesMaxLength);
     }

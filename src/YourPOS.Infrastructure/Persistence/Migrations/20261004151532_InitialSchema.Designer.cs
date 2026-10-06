@@ -781,6 +781,10 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("phone");
 
+                    b.Property<string>("PhoneDigits")
+                        .HasColumnType("text")
+                        .HasColumnName("phone_digits");
+
                     b.Property<string>("SearchName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -799,8 +803,10 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_customers");
 
-                    b.HasIndex("Phone")
-                        .HasDatabaseName("ix_customers_phone");
+                    b.HasIndex("PhoneDigits")
+                        .HasDatabaseName("ix_customers_phone_digits");
+
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("PhoneDigits"), new[] { "text_pattern_ops" });
 
                     b.HasIndex("SearchName")
                         .HasDatabaseName("ix_customers_search_name_trgm");
@@ -808,7 +814,12 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchName"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("SearchName"), new[] { "ext.gin_trgm_ops" });
 
-                    b.ToTable("customers", "pos");
+                    b.ToTable("customers", "pos", t =>
+                        {
+                            t.HasCheckConstraint("ck_customers_phone_digits_format", "phone_digits IS NULL OR phone_digits ~ '^[0-9]+$'");
+
+                            t.HasCheckConstraint("ck_customers_phone_digits_requires_phone", "phone_digits IS NULL OR phone IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("YourPOS.Domain.Partners.Supplier", b =>
@@ -1583,7 +1594,7 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_document_number_retirements_range", "last_number >= first_number");
 
-                            t.HasCheckConstraint("ck_document_number_retirements_reason", "reason IN ('RESTORE')");
+                            t.HasCheckConstraint("ck_document_number_retirements_reason", "reason IN ('RESTORE', 'DISASTER_RECOVERY')");
                         });
                 });
 

@@ -233,7 +233,8 @@ Indexes:
 | id | uuid | | | PK |
 | name | text | | | 1–200, any script |
 | search_name | text | | | Normalized `name` (§3.1, U1) |
-| phone | text | N | | ≤ 32. Stored as entered and trimmed. Search uses a digits-only normalisation in the app. |
+| phone | text | N | | ≤ 32. Stored and displayed exactly as entered (trimmed). |
+| phone_digits | text | N | | Digits-only normalisation of `phone` (P2-3), maintained by the Domain `PhoneDigitsNormalizer`: ASCII digits kept, Arabic-Indic (U+0660–0669) and Extended Arabic-Indic (U+06F0–06F9) digits converted to ASCII, everything else dropped; NULL when no digits. `ck_customers_phone_digits_format` (`phone_digits ~ '^[0-9]+$'`), `ck_customers_phone_digits_requires_phone` (`phone_digits IS NULL OR phone IS NOT NULL`) |
 | email | text | N | | ≤ 254 |
 | notes | text | N | | ≤ 2000 |
 | is_active | boolean | | `true` | |
@@ -241,7 +242,7 @@ Indexes:
 
 - Indexes:
   - `ix_customers_search_name_trgm`: GIN `(search_name ext.gin_trgm_ops)`
-  - `ix_customers_phone` (B-tree, prefix/equality lookup at checkout)
+  - `ix_customers_phone_digits`: B-tree `(phone_digits text_pattern_ops)` — prefix search `phone_digits LIKE @digits || '%'` with the input normalised the same way, independent of collation (P2-3)
 - Names are not unique (two customers can share a name).
 - No loyalty or credit fields (§15, §41).
 
@@ -742,7 +743,7 @@ The owner requires strictly sequential invoice numbers that are never reused. Po
 - **Only completion allocates.** A cart, a checkout draft or a cancelled cart never gets a number; a printing failure never changes or cancels one (`ARCHITECTURE.md` §8.1, §15).
 - **Unique constraints stay** on `sales.sale_number`, `returns.return_number` and `purchases.purchase_number` as the backstop.
 - **Privileges:** `yourpos_app` has `SELECT` and column-level `UPDATE (next_number)` only (§5, `grants.sql`).
-- **Retired number ranges (U2-R).** The only legitimate gaps are ranges retired by a restore of an older backup (numbers issued after the backup point, whose documents were lost by the restore; they are never reissued). They are recorded in:
+- **Retired number ranges (U2-R, P2-1).** The only legitimate gaps are ranges retired by a restore of an older backup (numbers issued after the backup point, whose documents were lost by the restore; they are never reissued) or by an Owner-assisted disaster numbering recovery after total machine loss (numbers that may have been issued; `BACKUP-RESTORE.md` §6a). They are recorded in:
 
   | Column | Type | Null | Notes |
   |---|---|---|---|
@@ -750,7 +751,7 @@ The owner requires strictly sequential invoice numbers that are never reused. Po
   | `document_type` | `text` | no | FK → `document_counters.document_type` |
   | `first_number` | `bigint` | no | CHECK `first_number > 0` |
   | `last_number` | `bigint` | no | CHECK `last_number >= first_number` |
-  | `reason` | `text` | no | CHECK `reason IN ('RESTORE')` |
+  | `reason` | `text` | no | CHECK `reason IN ('RESTORE', 'DISASTER_RECOVERY')`: `RESTORE` = normal restore with the protected mark available; `DISASTER_RECOVERY` = protected mark unavailable, floor includes the Owner-entered last issued number |
   | `retired_at` | `timestamptz` | no | From `IClock` |
 
   Table `pos.document_number_retirements`; append-only; written only by the restore routine as `yourpos_owner` (`BACKUP-RESTORE.md` §6 step 7); `yourpos_app` has `SELECT` only (fail-closed default, `grants.sql`). No field is added for any other purpose.
@@ -770,7 +771,7 @@ The owner requires strictly sequential invoice numbers that are never reused. Po
   ```
   With the unique constraint and the overlap check, `documents + retired = next_number − 1` proves there is no unexplained gap, and the max check proves the counter is in step.
 - **Backup and restore:** the counters are dumped and restored with the documents they numbered, but the restore routine then **carries each counter forward** to `GREATEST(restored, replaced)` and records the skipped range in `document_number_retirements` (`BACKUP-RESTORE.md` §6). Numbering therefore never moves backwards and a completed invoice number is never reused (U2).
-  - **Known limitation (Phase 2 review, open owner decision):** carry-forward needs the replaced database's `next_number`. If that database is unreadable (disk failure, reinstall), nothing outside PostgreSQL currently records the highest issued number, and a plain restored database looks fully consistent to the reconciliation check. Phase 2 provides the schema, privileges and reconciliation; the Phase 14 restore routine must take its high-water mark from `MAX(replaced DB, an out-of-database per-type high-water mark, the newest backup manifest)`. Where that out-of-database mark lives is an owner decision recorded in `ROADMAP.md`.
+  - **Resolved by owner ruling P2-1 (2026-10-05, `ROADMAP.md`):** external per-type high-water marks (protected storage + backup manifests), advanced before the commit that uses the number; recovery continues above the maximum known value and retires the skipped values. When the protected mark is unavailable (total machine loss), recovery is Owner-assisted: the floor also includes the Owner-entered last issued number, the gap is retired as `DISASTER_RECOVERY` and audited as `document_numbering.disaster_recovered` (owner ruling 2026-10-06, `BACKUP-RESTORE.md` §6a). *Original finding:* carry-forward needs the replaced database's `next_number`. If that database is unreadable (disk failure, reinstall), nothing outside PostgreSQL currently records the highest issued number, and a plain restored database looks fully consistent to the reconciliation check. Phase 2 provides the schema, privileges and reconciliation; the Phase 14 restore routine must take its high-water mark from `MAX(replaced DB, an out-of-database per-type high-water mark, the newest backup manifest)`. Where that out-of-database mark lives is an owner decision recorded in `ROADMAP.md`.
 - **Fiscal tamper evidence:** the audit hash chain remains out of V1 (`SECURITY.md` §13.4) unless the accountant's review (`DEPLOYMENT.md` §13) finds the target market requires it.
 
 ## 7. Stock model
@@ -1023,6 +1024,7 @@ PostgreSQL listens on `localhost` only, and `pg_hba.conf` allows only `host your
 |---|---|
 | Open a connection within 5 s (`SELECT 1`) | Database unavailable (with guidance: is the PostgreSQL service running?) |
 | `server_version_num >= 170000`, encoding `UTF8` | Configuration failure |
+| Collation (P2-2, kind `Collation`): `pg_database.datlocprovider = 'b'` (builtin), `datlocale = 'C.UTF-8'`, and `LC_CTYPE` not `C`/`POSIX` | Configuration failure |
 | `current_user = 'yourpos_app'` and `NOT rolsuper` | Configuration failure. The app refuses to run as a privileged role. |
 | Session `TimeZone` = `UTC` (Npgsql sets it and the check verifies) | Configuration failure |
 | Migrations: applied == assembly migrations | Pending → maintenance/upgrade screen. Unknown applied migration → refuse to run. |
@@ -1066,11 +1068,13 @@ The initial migration `20261004151532_InitialSchema` (`src/YourPOS.Infrastructur
 - **Trigger errors** (`routines.sql`): SQLSTATE `YP001` `cash_session_closed`, `YP002` `cash_session_invalid_change` (opening fields, invalid status change, deleting an open session), `YP003` `expense_already_voided`, `YP004` `expense_invalid_change` (any non-void column), `YP005` `owner_invariant` (checked at commit; serialized by the reserved advisory lock key `users:owner_invariant`). Infrastructure translates all five to `BusinessRule` errors with the `PersistenceConflictCodes` codes.
 - **Deployment order** (dev/test now, installer in Phase 18): roles (superuser, `roles-bootstrap.sql`, passwords as bound parameters with statement logging off) → `CREATE DATABASE … OWNER yourpos_owner` → `database-bootstrap.sql` (superuser) → migrations as `yourpos_owner` → `routines.sql` → `grants.sql` (`DatabaseProvisioner`, `DatabaseSchemaDeployer`; `docs/DEVELOPMENT-DATABASE.md`).
 - **Phase 2 review fixes (2026-10-05):** `ck_barcodes_code_format` also rejects control characters; every FK is `RESTRICT` except `fk_role_permissions_roles_role_id` (`CASCADE`), asserted by a schema test because the barcodes FK is mapped as client cascade in the EF model (a future migration touching that FK must re-state `Restrict`); the health check verifies triggers and privileges (§14); session `lock_timeout`/`idle_in_transaction_session_timeout` and no auto-savepoints (§9); SQLSTATE `55P03` → `Conflict` (`Persistence.LockTimeout`), `42501` → configuration failure with its own log event (privilege drift); locked rows (and unchanged tracked products of the same ids) are re-read after `FOR UPDATE` so an entity tracked earlier in the scope never keeps stale stock or `average_cost` values, and a locked inventory row with unsaved changes is refused (`ARCHITECTURE.md` §5); the health check skips privilege probes on columns a pending migration has not created yet (reported as pending migrations).
+- **Database collation (P2-2, 2026-10-05):** every database is created with `CREATE DATABASE … TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8'` `LC_COLLATE 'C.UTF-8' LC_CTYPE 'C.UTF-8'` (`DatabaseProvisioner.CreateDatabaseStorageClause`). The builtin provider gives code-point ordering and stable Unicode `lower()`/`upper()` that no OS/ICU update can change, so the `lower()` unique indexes never need a collation-driven REINDEX, and a plain btree serves prefix `LIKE`. The libc `LC_CTYPE` must **not** be `C`/`POSIX`: pg_trgm classifies characters through it, and under `C` every Arabic letter is a non-word character (no trigrams, Arabic search broken). Linux dev/test use `C.UTF-8`; the Windows installer (Phase 18) keeps the builtin part and passes a UTF-8 Windows locale such as `'en-US'` for `LC_COLLATE`/`LC_CTYPE`. `database-bootstrap.sql` refuses (SQLSTATE `22023`) a database that violates this, and the health check reports it (§14). Ordered text in reports is code-point order; user-facing sorting is culture-aware in the app.
+- **Customer phone digits (P2-3, 2026-10-05):** `customers.phone_digits` + `ix_customers_phone_digits` replace `ix_customers_phone` (§3.3).
 - **Negative stock (D3) clarification:** a stock-*reducing* `ADJUSTMENT`/`DAMAGE` may never end below zero; a positive `ADJUSTMENT` that moves an already negative balance toward zero is allowed.
 
 ## 16. Open Questions / Objections for Project Lead
 
-0. **Open (Phase 2 review):** (a) out-of-database document-number high-water mark for disaster restore (§6); (b) database locale/collation pinning (`LOCALE_PROVIDER builtin LOCALE 'C.UTF-8'` recommended, PostgreSQL 17) so `lower()` unique indexes and btree text ordering cannot drift with OS/ICU updates — decide before Phase 18; (c) `ix_customers_phone` cannot serve prefix or digits-only lookups under a non-C collation — decide normalised `phone_digits` + `text_pattern_ops`/trigram in Phase 9 (new index only, no data loss).
+0. **Resolved by the owner on 2026-10-05 (`ROADMAP.md` P2-1…P2-3); original findings:** (a) out-of-database document-number high-water mark for disaster restore (§6); (b) database locale/collation pinning (`LOCALE_PROVIDER builtin LOCALE 'C.UTF-8'` recommended, PostgreSQL 17) so `lower()` unique indexes and btree text ordering cannot drift with OS/ICU updates — decide before Phase 18; (c) `ix_customers_phone` cannot serve prefix or digits-only lookups under a non-C collation — decide normalised `phone_digits` + `text_pattern_ops`/trigram in Phase 9 (new index only, no data loss).
 
 1. **Returns without a receipt.** **Decided by the owner (U3):** not allowed in V1; `returns.sale_id` stays required. A Manager-authorized no-receipt return is future work (it would need a new permission, a manual refund price and a product reference on the return line).
 2. **Expense void permission.** **Resolved (D9):** `expenses.void` (Owner, Manager) added to the `SECURITY.md` §7.2 matrix; `VoidExpenseCommand`.

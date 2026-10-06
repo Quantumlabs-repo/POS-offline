@@ -26,6 +26,15 @@ BEGIN
         RAISE EXCEPTION 'database-bootstrap.sql: database % must use UTF8 encoding', current_database()
             USING ERRCODE = 'invalid_parameter_value';
     END IF;
+    -- Owner ruling D16: the builtin locale provider with C.UTF-8, and a UTF-8 libc LC_CTYPE (pg_trgm classifies letters
+    -- through it; C/POSIX hides every Arabic letter). See roles-bootstrap.sql step 2. The locale of an existing
+    -- database cannot be changed in place; drop and re-create it (development data only).
+    IF NOT EXISTS (SELECT 1 FROM pg_database
+                   WHERE datname = current_database() AND datlocprovider = 'b' AND datlocale = 'C.UTF-8'
+                     AND datctype NOT IN ('C', 'POSIX')) THEN
+        RAISE EXCEPTION 'database-bootstrap.sql: database % must use LOCALE_PROVIDER builtin BUILTIN_LOCALE ''C.UTF-8'' with a UTF-8 LC_CTYPE (not C/POSIX)', current_database()
+            USING ERRCODE = 'invalid_parameter_value';
+    END IF;
 
     EXECUTE format('ALTER DATABASE %I OWNER TO yourpos_owner', current_database());
 END

@@ -103,7 +103,7 @@ SELECT set_config('yourpos.bootstrap_backup_password', $1, true) \bind :backup_p
     # -----------------------------------------------------------------------------------------------------------------
     Write-Step '3/6 Database and schemas (superuser): yourpos, database-bootstrap.sql'
     $createDb = @'
-SELECT 'CREATE DATABASE yourpos OWNER yourpos_owner TEMPLATE template0 ENCODING ''UTF8'''
+SELECT 'CREATE DATABASE yourpos OWNER yourpos_owner TEMPLATE template0 ENCODING ''UTF8'' LOCALE_PROVIDER builtin BUILTIN_LOCALE ''C.UTF-8'' LC_COLLATE ''C.UTF-8'' LC_CTYPE ''C.UTF-8'''
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'yourpos') \gexec
 '@
     Invoke-Native 'CREATE DATABASE' {

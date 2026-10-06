@@ -45,6 +45,7 @@ Related: `DATABASE.md` (§11 machine-local config, §12 migrations, §13 roles),
   - kind
   - byte size
   - **SHA-256** of the dump
+  - per document type (`SALE`, `RETURN`, `PURCHASE`): the dumped `document_counters.next_number` and the protected external high-water mark read at dump time (P2-1, `LICENSING.md` §7.11)
   - validation result
 
 ---
@@ -124,7 +125,7 @@ Restore requires the `backup.restore` permission (Owner-reserved) plus step-up r
               --use-list=<filtered.toc> --dbname=yourpos_restore_<ts> <file>
    ```
    Any object in the dump that depends on an omitted function fails the restore (fail closed).
-7. **Migrate to the current schema** by running the bundled migrations against the restored DB (older backups are brought forward). Then `TRUNCATE pos.checkout_drafts` (as `yourpos_owner`; a crash-recovery draft from the backup's point in time is meaningless, U4, `DATABASE.md` §3.4; the truncation writes no `cart.voided`/`cart.cancelled` rows, since `backup.restored` is the record). **Document counters carry forward, never back (U2-R):** for each `document_type`, set `next_number = GREATEST(restored.next_number, replaced.next_number)` using the values read from the replaced database in step 4. **Open owner decision (Phase 2 review):** when the replaced database cannot be read (disk failure, reinstall), its counters are unknown; the restore must then use `MAX(replaced DB if readable, an out-of-database per-type high-water mark, the newest backup manifest)` and refuse to complete without at least one source newer than the backup (`DATABASE.md` §6, `ROADMAP.md`). Numbers in the range `[restored.next_number, replaced.next_number)` belonged to documents lost by the restore; they are **retired, never reissued** (owner rule "never reuse a completed invoice number"). When the range is non-empty, insert one row per type into `pos.document_number_retirements` (reason `RESTORE`) in the same transaction as the counter update, so the numbering reconciliation check treats it as an *explained* gap (`DATABASE.md` §6); the `backup.restored` audit event (step 9) also records it. Then run `routines.sql` (drops every function and trigger in `pos` and re-creates the canonical definitions shipped with the app, `DATABASE.md` §13.2), then `grants.sql` (`DATABASE.md` §13.1), then the health checks (`DATABASE.md` §14). All of this happens **before** the swap.
+7. **Migrate to the current schema** by running the bundled migrations against the restored DB (older backups are brought forward). Then `TRUNCATE pos.checkout_drafts` (as `yourpos_owner`; a crash-recovery draft from the backup's point in time is meaningless, U4, `DATABASE.md` §3.4; the truncation writes no `cart.voided`/`cart.cancelled` rows, since `backup.restored` is the record). **Document counters carry forward, never back (U2-R):** for each `document_type`, set `next_number = GREATEST(restored.next_number, replaced.next_number)` using the values read from the replaced database in step 4. **Owner ruling P2-1 (approved 2026-10-05):** the carry-forward source is `MAX(replaced DB if readable, the protected per-type high-water mark, the highest counter/mark in any available backup manifest)`. When the protected mark is available (normal restore, same machine), this reconciliation is automatic even if the replaced database cannot be read. When the protected mark is **unavailable** (total machine loss, or the marker record is missing or invalid), the restore never assumes the newest backup holds the highest issued number: it switches to the Owner-assisted **disaster numbering recovery** of §6a and cannot complete without it (`DATABASE.md` §6, `LICENSING.md` §7.11, `ROADMAP.md`). Numbers in the range `[restored.next_number, replaced.next_number)` belonged to documents lost by the restore; they are **retired, never reissued** (owner rule "never reuse a completed invoice number"). When the range is non-empty, insert one row per type into `pos.document_number_retirements` (reason `RESTORE`) in the same transaction as the counter update, so the numbering reconciliation check treats it as an *explained* gap (`DATABASE.md` §6); the `backup.restored` audit event (step 9) also records it. Then run `routines.sql` (drops every function and trigger in `pos` and re-creates the canonical definitions shipped with the app, `DATABASE.md` §13.2), then `grants.sql` (`DATABASE.md` §13.1), then the health checks (`DATABASE.md` §14). All of this happens **before** the swap.
 8. **Swap:**
    - `ALTER DATABASE yourpos RENAME TO yourpos_prev_<ts>`
    - `ALTER DATABASE yourpos_restore_<ts> RENAME TO yourpos`
@@ -134,6 +135,40 @@ Restore requires the `backup.restore` permission (Owner-reserved) plus step-up r
    - A **license re-evaluation is forced** (D14), and `license_information` is refreshed from the authoritative license (`DATABASE.md` §3.12).
    - The audit event `backup.restored` is written **into the restored database**, together with the backup file, the pre-restore file name, and, per document counter, the `next_number` in the replaced database, in the backup, and after carry-forward — i.e. the exact **retired number range** (U2-R). The event is also written to the file log, because the restored DB's history predates the restore.
 10. **Cleanup:** `yourpos_prev_<ts>` is kept until the next successful validated backup and 7 days have passed. The Owner can drop it earlier from the UI (`DiscardPreviousDatabaseCommand`, `backup.restore` + step-up, which hands off to the elevated `--maintenance drop-previous-db` verb). Disk space is checked.
+
+### 6a. Normal restore vs. total machine loss (owner ruling P2-1, 2026-10-06)
+
+Restoring a backup and recovering from the loss of the whole machine are **different operations** for document numbering:
+
+| | Normal restore | Total machine loss |
+|---|---|---|
+| Protected watermark (`LICENSING.md` §7.11) | Available on this machine | Unavailable: lost with the machine (DPAPI-LocalMachine data does not survive), or missing/invalid |
+| Counter reconciliation | Automatic and safe: `MAX(replaced DB, protected mark, manifests)` (§6 step 7) | Explicit **Owner-assisted disaster numbering recovery** (below) |
+| Retired range reason | `RESTORE` | `DISASTER_RECOVERY` |
+| Audit | `backup.restored` | `backup.restored` **and** `document_numbering.disaster_recovered` |
+
+The governing rule is **NEVER REUSE takes priority over NO GAPS**: reusing a possibly issued number is worse than a documented gap.
+
+**Disaster numbering recovery** runs inside step 7, before the swap, whenever the protected mark is unavailable. For each counter (invoice/`SALE`, `RETURN`, `PURCHASE`):
+
+1. **Gather the known sources:**
+   - the restored database's last issued number (`restored.next_number − 1`);
+   - the highest backup watermark: the largest per-type counter or protected mark recorded in **any** available backup manifest (primary folder and secondary copy, §9), not only the backup being restored;
+   - the replaced database's counter, if it happens to be readable (it can only raise the floor).
+2. **Ask the Owner** for each type, e.g. *"What is the last invoice number that was issued before the machine was lost?"*, and explain that it should be verified against the last printed customer receipt/invoice, accountant records, paper records, exported reports or other authoritative business records. The highest number found in the backups is shown **as a reference only**; the input field is **never pre-filled** or pre-confirmed with an uncertain value. Example:
+   ```text
+   Highest number found in restored backup:   INV-001842
+   Last issued invoice number:                [ INV-001857 ]
+   Next invoice will be:                      INV-001858
+   ```
+   (The owner's example uses `INV-`; the app displays numbers through `DocumentNumber`, e.g. `S-001842`, `R-…`, `P-…`, `ARCHITECTURE.md` §4.1; the stored value is the integer.)
+3. **Never lower.** An entry below the highest number from step 1 is refused. If the Owner is unsure, they may enter a **conservatively higher** number (e.g. backup says 1842, invoices may have reached 1855–1860, the Owner enters 1865, next issued is 1866).
+4. **Compute** `recovery floor = MAX(restored DB value, highest backup watermark, readable replaced DB, Owner-entered value)` and `next_number = recovery floor + 1`. The screen shows, per type, every source value, the floor, the first number after recovery and the range that will be retired, and requires explicit **Owner confirmation** (typed confirmation, same step-up as the restore) before anything is written.
+5. **Retire the gap.** If `[restored.next_number, recovery floor]` is non-empty, insert one `pos.document_number_retirements` row per type with reason `DISASTER_RECOVERY`, in the same transaction as the counter update, e.g. *Retired INV-001843 → INV-001865, reason: disaster recovery after machine loss*. No fake sales, returns or purchases are ever created to consume numbers; the reconciliation check (`DATABASE.md` §6) treats the range as an explained gap.
+6. **Audit permanently.** Write `document_numbering.disaster_recovered` into the restored database (and the file log), with: date/time (UTC), the Owner performing the recovery, the restore source/backup identifier (file name and manifest SHA-256), and per type the restored DB counter, the highest backup watermark (and the manifest it came from), the readable replaced-DB value if any, the Owner-entered value, the selected recovery floor, the first number available after recovery and the retired range; reason `machine_loss_disaster_recovery`; optional Owner notes. Audit rows are append-only (`DATABASE.md` §3.10).
+7. **Re-seed the protected mark.** After the swap, the new machine's `docNumbers` record (`LICENSING.md` §7.11) is written max-only with the recovery floors, so later restores on this machine are normal restores again.
+
+Cancelling at any point leaves the original state untouched (the scratch DB is dropped, step 8). The recovery needs the `backup.restore` permission and runs in the elevated maintenance mode like every restore (D14). On replacement hardware the license must be rebound first (`DeviceMismatch` blocks restore, `LICENSING.md` §6.3); the rebind and the numbering recovery are separate steps.
 
 **Open-cash-session caveat:** a restored database may contain a session that was OPEN at backup time. After a restore, the app flags this and requires a Manager or Owner to close it with a note, before any new session can be opened.
 
@@ -159,6 +194,7 @@ Restore requires the `backup.restore` permission (Owner-reserved) plus step-up r
   - `backup.restore_started`
   - `backup.restored`
   - `backup.restore_failed`
+  - `document_numbering.disaster_recovered` (Owner-assisted numbering recovery after total machine loss, §6a; permanent, with all source values, the floor and the retired range)
   - `backup.skipped` (scheduled run found another backup/restore holding the lock)
   - `database.previous_dropped` (`yourpos_prev_<ts>` dropped early)
 
@@ -216,3 +252,4 @@ Restore requires the `backup.restore` permission (Owner-reserved) plus step-up r
 - [ ] Confirm that the anti-rollback markers are unchanged after a restore (test with `LICENSING.md` fixtures).
 - [ ] Confirm that `appsettings.machine.json` (including the `Hardware` section, U10) is neither in the dump nor changed by a restore.
 - [ ] Restore tests for the owner decisions: `checkout_drafts` is empty after restore; after restoring an older backup, each document counter equals `GREATEST(restored, replaced)`, the skipped range is in `document_number_retirements`, no number is ever reissued, and the reconciliation check (`DATABASE.md` §6) passes; `backup.restored` records the replaced, backup and carried-forward counter values.
+- [ ] Disaster numbering recovery tests (P2-1, §6a): with the protected mark unavailable the restore cannot complete without Owner input; an entry below the highest backup watermark is refused; the field is never pre-filled; the floor is `MAX(restored, highest manifest watermark, readable replaced DB, Owner value)`; the gap is retired with reason `DISASTER_RECOVERY`; `document_numbering.disaster_recovered` records every source value; the protected mark is re-seeded max-only; with the mark available, reconciliation stays automatic.

@@ -177,9 +177,14 @@ public sealed class SchemaModelTests(PostgresFixture postgres)
             "ux_barcodes_code", "ux_sales_sale_number", "ux_returns_return_number", "ux_purchases_purchase_number",
             "ux_stock_movements_seq", "ux_stock_movements_sale_item_id", "ux_stock_movements_purchase_item_id",
             "ux_stock_movements_return_item_id", "ux_cash_movements_expense_id_type", "ux_sale_items_sale_id_line_number",
-            "ix_products_search_name_trgm", "ix_products_sku_trgm", "ix_customers_search_name_trgm",
+            "ix_products_search_name_trgm", "ix_products_sku_trgm", "ix_customers_search_name_trgm", "ix_customers_phone_digits",
         ];
         expected.Where(name => !indexes.Contains(name)).ShouldBeEmpty();
+        indexes.ShouldNotContain("ix_customers_phone", "D17 replaced the display-phone index with the digits index");
+
+        // D17: prefix LIKE on the digits must not depend on the database collation.
+        (await owner.ScalarAsync<string>("SELECT indexdef FROM pg_indexes WHERE schemaname = 'pos' AND indexname = 'ix_customers_phone_digits'"))
+            .ShouldBe("CREATE INDEX ix_customers_phone_digits ON pos.customers USING btree (phone_digits text_pattern_ops)");
 
         (await owner.ListAsync<string>("""
             SELECT indexdef FROM pg_indexes WHERE schemaname = 'pos' AND indexname LIKE '%\_trgm' ORDER BY indexname

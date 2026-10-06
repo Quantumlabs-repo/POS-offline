@@ -7,7 +7,8 @@ namespace YourPOS.IntegrationTests.Documents;
 /// <summary>
 /// Document numbers across a restore of an older backup (U2, U2-R; DATABASE.md §6, BACKUP-RESTORE.md §6 step 7).
 /// Phase 2 ships no restore routine (Phase 14); these tests simulate the restore at the database level and apply the
-/// documented carry-forward (<c>next_number = GREATEST(restored, replaced)</c> plus a <c>RESTORE</c> retirement row,
+/// documented carry-forward (<c>next_number = GREATEST(restored, replaced)</c> plus a <c>RESTORE</c> retirement row, or
+/// the P2-1 disaster recovery floor plus a <c>DISASTER_RECOVERY</c> row,
 /// written as <c>yourpos_owner</c>) to prove the schema, grants, allocator and reconciliation support it.
 /// </summary>
 public sealed class DocumentRestoreTests(PostgresFixture postgres)
@@ -60,6 +61,40 @@ public sealed class DocumentRestoreTests(PostgresFixture postgres)
         await app.ShouldBeDeniedAsync("INSERT INTO pos.document_number_retirements (id, document_type, first_number, last_number, reason, retired_at) VALUES (gen_random_uuid(), 'SALE', 9, 9, 'RESTORE', now())");
         await app.ShouldBeDeniedAsync("DELETE FROM pos.document_number_retirements");
         await app.ShouldBeDeniedAsync("UPDATE pos.document_number_retirements SET last_number = 2");
+    }
+
+    [Fact]
+    public async Task A_disaster_recovery_continues_above_the_owner_supplied_number_and_retires_the_gap()
+    {
+        await using var db = await postgres.CreateDatabaseAsync();
+        var services = db.CreateServices();
+        var store = await services.SeedStoreAsync();
+
+        // Backup point after sale 1; sales 2 and 3 are lost with the machine, and so is the protected mark.
+        await SaleScenario.CompleteAsync(services, store.Owner.Id, [new SaleLine(store.ProductA.Id, 1m)]);
+        await using var owner = await db.OpenOwnerAsync();
+        var backupCounter = await owner.ScalarAsync<long>("SELECT next_number FROM pos.document_counters WHERE document_type = 'SALE'");
+        await SaleScenario.CompleteAsync(services, store.Owner.Id, [new SaleLine(store.ProductA.Id, 1m)]);
+        await SaleScenario.CompleteAsync(services, store.Owner.Id, [new SaleLine(store.ProductA.Id, 1m)]);
+        await RestoreToSaleAsync(owner, lastKeptNumber: 1, backupCounter);
+
+        // Recovery floor = MAX(restored DB 1, backup watermark 1, Owner-entered 5): the Owner is unsure and goes higher.
+        const long ownerLastIssued = 5;
+        await owner.ExecAsync("""
+            UPDATE pos.document_counters SET next_number = GREATEST(next_number, @floor + 1) WHERE document_type = 'SALE';
+            INSERT INTO pos.document_number_retirements (id, document_type, first_number, last_number, reason, retired_at)
+            VALUES (gen_random_uuid(), 'SALE', @restored, @floor, 'DISASTER_RECOVERY', now());
+            """, new { floor = ownerLastIssued, restored = backupCounter });
+
+        (await ReconcileAsync(services)).ShouldAllBe(row => row.IsConsistent);
+        var next = await SaleScenario.CompleteAsync(services, store.Owner.Id, [new SaleLine(store.ProductA.Id, 1m)]);
+        next.Number.ShouldBe(ownerLastIssued + 1, "a possibly issued number is never reused; 2–5 are a documented gap");
+        (await ReconcileAsync(services)).ShouldAllBe(row => row.IsConsistent);
+
+        await using var app = await db.OpenAppAsync();
+        (await app.ScalarAsync<string>("SELECT document_type || ':' || first_number || '-' || last_number || ':' || reason FROM pos.document_number_retirements"))
+            .ShouldBe("SALE:2-5:DISASTER_RECOVERY");
+        await app.ShouldBeDeniedAsync("INSERT INTO pos.document_number_retirements (id, document_type, first_number, last_number, reason, retired_at) VALUES (gen_random_uuid(), 'SALE', 9, 9, 'DISASTER_RECOVERY', now())");
     }
 
     [Fact]

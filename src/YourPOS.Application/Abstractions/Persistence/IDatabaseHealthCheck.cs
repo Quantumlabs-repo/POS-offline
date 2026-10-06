@@ -38,6 +38,14 @@ public enum DatabaseHealthCheckKind
     Credentials,
     ServerVersion,
     Encoding,
+
+    /// <summary>
+    /// The database does not use the builtin locale provider with <c>C.UTF-8</c> (owner ruling D16) — ordering and case
+    /// mapping would depend on the operating system — or its libc LC_CTYPE is C/POSIX, which makes trigram search blind to
+    /// Arabic letters. It cannot be changed in place — restore a backup into a database created with the required locale.
+    /// </summary>
+    Collation,
+
     ApplicationRole,
     SessionTimeZone,
     Migrations,

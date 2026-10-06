@@ -365,7 +365,7 @@ The complete list of commands in this section is the list that `LICENSING.md` §
 - Entities have private setters and use constructor or factory creation that enforces invariants. EF Core maps through private fields or constructors. Domain has **no** EF attributes; all mapping is Fluent API in Infrastructure.
 - Children (`SaleItem`, `Payment`, `Barcode`, `PurchaseItem`, `ReturnItem`) are reachable only through their root and are persisted with it.
 - `StockMovement`, `CashMovement`, and `AuditLog` are **append-only records**, not children in a loaded collection. They are created through their owning root's method (`InventoryItem.Apply`, `CashSession.Record`) or through the audit port. Their own repositories only add. This avoids loading thousands of movements to add one.
-- Document numbers (`Sale.Number`, `Purchase.Number`, `Return.Number`) are `long` values assigned by the handler from `IDocumentNumberAllocator` inside the business transaction. The allocator increments a row-locked counter in `document_counters` (U2, `DATABASE.md` §6), so a rolled-back transaction returns its number and numbering is **gapless and never reused**; the only legitimate gaps are ranges retired by a restore of an older backup, which are recorded and never reissued (U2-R, `DATABASE.md` §6). They are shown as `S-000123`, `P-000045`, and `R-000007` by `DocumentNumber`, always with Western digits (§11.6).
+- Document numbers (`Sale.Number`, `Purchase.Number`, `Return.Number`) are `long` values assigned by the handler from `IDocumentNumberAllocator` inside the business transaction. The allocator increments a row-locked counter in `document_counters` (U2, `DATABASE.md` §6), so a rolled-back transaction returns its number and numbering is **gapless and never reused**; the only legitimate gaps are ranges retired by a restore of an older backup, or by the Owner-assisted disaster numbering recovery after total machine loss, which are recorded and never reissued (U2-R, P2-1, `DATABASE.md` §6, `BACKUP-RESTORE.md` §6a). They are shown as `S-000123`, `P-000045`, and `R-000007` by `DocumentNumber`, always with Western digits (§11.6).
 - Domain methods take time as a `DateTimeOffset now` argument. Domain never reads a clock.
 
 ### 4.2 Value objects
@@ -457,6 +457,9 @@ public interface IDocumentNumberAllocator
 {
     // UPDATE document_counters ... RETURNING next_number - 1 (row lock held until commit/rollback; U2).
     // Must be called inside the command's transaction and LAST among the ordered locks (§8).
+    // P2-1: after the UPDATE and BEFORE returning, durably advances the external per-type high-water mark
+    // (IDocumentNumberWatermark, LICENSING §7.11) to max(mark, number). A failed advance throws, so the transaction
+    // rolls back and the document is not created (fail closed): a number can never be committed above the mark.
     Task<long> NextAsync(DocumentKind kind, CancellationToken ct);
 }
 
@@ -546,6 +549,7 @@ Pipeline: validate payload → authorize sales.create (+ discount permissions if
     mismatch → PriceChanged error (the UI refreshes the cart; nothing is written).
  7. Validate payments against the total (exact applied sum; cash change rules; ICashRoundingPolicy = NoCashRounding).
  8. number = IDocumentNumberAllocator.NextAsync(SALE)   ← counter row locked LAST (U2); held until COMMIT.
+    The allocator advances the external high-water mark to `number` before it returns (P2-1), i.e. before COMMIT.
  9. Sale.Complete(number, lines, payments, sessionId, cashierId, customerId?, now) → repository.Add.
 10. For each line: InventoryItem.Apply(SALE, −qty, unitCost: line's average-cost snapshot, ref: sale item,
     allowNegativeSale) → StockMovement added; QuantityOnHand and QuantityAfter computed in Domain (R3).
@@ -563,7 +567,7 @@ remains, and the draft is still there.
 Step 10 applies the negative-stock rule (§3.2, D3); a warning shown in the cart does not block unless the setting is false.
 ```
 
-Numbering is **gapless** (U2): the counter increment is part of the transaction, so a rollback returns the number, and a committed number is never reused because sales are never deleted. The only exception is a restore of an older backup: counters carry forward and the skipped range is recorded as retired, because never reusing a number beats gaplessness (U2-R, `DATABASE.md` §6, `BACKUP-RESTORE.md` §6). A printing failure never changes or cancels the number. The allocation happens after the pricing, discount and payment checks, so most invalid submissions never take the counter lock; a later failure (for example the negative-stock rule in step 10) simply rolls the increment back.
+Numbering is **gapless** (U2): the counter increment is part of the transaction, so a rollback returns the number, and a committed number is never reused because sales are never deleted. The only exception is a restore of an older backup: counters carry forward and the skipped range is recorded as retired, because never reusing a number beats gaplessness (U2-R, `DATABASE.md` §6, `BACKUP-RESTORE.md` §6). After total machine loss the floor also includes the Owner-entered last issued number (P2-1, `BACKUP-RESTORE.md` §6a). A printing failure never changes or cancels the number. The allocation happens after the pricing, discount and payment checks, so most invalid submissions never take the counter lock; a later failure (for example the negative-stock rule in step 10) simply rolls the increment back.
 
 ### 8.2 ReceivePurchase
 

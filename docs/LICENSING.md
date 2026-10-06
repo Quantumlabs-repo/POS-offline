@@ -465,7 +465,7 @@ Justification:
 1. **It is the most destructive write in the product.** It replaces all business data. Restricted mode exists to stop business writes, and restore is the largest one.
 2. **It is a link in the main rollback-bypass chain.** Restoring an old DB, deleting the markers and setting the clock back is the strongest offline attack (§15). The DB timestamp hint (§7.7) is what defends against marker deletion, and an older DB lowers that hint. Blocking restore while in `ClockRollback`/`StateTampered`/`Expired` removes one step at exactly the moment someone is probing the protection.
 3. **Nothing is lost by waiting.** Backups are never deleted by licensing. `backup.create` keeps working, including the automatic schedule. Every restricted state has an offline fix from the owner (a renewal, a rebind, or a clock-reset token), usually the same day. Once the license is Full/Warning/Grace again, restore is available immediately.
-4. **Disaster recovery on new hardware** needs a rebind anyway (`DeviceMismatch`), so the owner is already involved.
+4. **Disaster recovery on new hardware** needs a rebind anyway (`DeviceMismatch`), so the owner is already involved; document numbering on the new machine is then recovered with the Owner's input (`BACKUP-RESTORE.md` §6a, §7.11).
 
 Restore also never touches license files or markers: it never reads or writes `%ProgramData%\YourPOS\license` or `state` (D14, `BACKUP-RESTORE.md` §7). After a restore completes, the app forces a license re-evaluation immediately.
 
@@ -615,6 +615,18 @@ Write mechanics are covered in §8.3.
 **Per-marker write failures** (for example an ACL problem or a locked file) are logged as Warning and never crash the app. If **all** writes fail for more than 24 h of runtime, the License screen shows a support notice.
 
 ---
+
+
+### 7.11 Document-number high-water marks (owner ruling P2-1, 2026-10-05)
+
+The trusted-time markers' storage also protects the **highest document number ever allocated** per type (`SALE`, `RETURN`, `PURCHASE`), so a restore can never reissue a number even when the replaced database cannot be read (`DATABASE.md` §6, `BACKUP-RESTORE.md` §6 step 7).
+
+- **Record:** a separate record type in the same three locations (M1–M3, §7.3), with its own `markerSlotId`, HMAC-SHA256 under `K_install` and DPAPI-LocalMachine protection (§7.2); fields `{recordType: "docNumbers", sale, return, purchase, updatedAtUtc}`.
+- **Monotonic:** written only as `new = max(existing, candidate)` per type; combined across the valid markers with `max`. A business restore never lowers it, and restore never writes to `state\` (D14) except through this same max-only path after recovery.
+- **Advanced before commit:** `IDocumentNumberAllocator.NextAsync` advances the mark durably (write-through, flushed, all reachable locations) **before** the business transaction commits (`ARCHITECTURE.md` §5, §8.1). Unlike the trusted-time cadence (§7.10, post-commit, throttled), this write is synchronous and fail-closed: if no location can be written, the command fails and nothing is committed. A transaction that rolls back after the advance leaves the mark one ahead; in normal operation the number is simply allocated again (never issued twice), and after a recovery such numbers become explainable retired ranges (`RESTORE` or `DISASTER_RECOVERY`).
+- **Unavailable mark (machine loss, tampering):** a missing or invalid record is treated like a missing marker (§7.5) and the event is logged and audited. A restore then never relies on the remaining sources alone: it runs the Owner-assisted **disaster numbering recovery** (`BACKUP-RESTORE.md` §6a), whose floor is `MAX(restored DB, highest backup-manifest watermark, readable replaced DB, Owner-entered last issued number)`; the retired gap uses reason `DISASTER_RECOVERY` and the recovery is audited as `document_numbering.disaster_recovered`. Afterwards the record is re-seeded max-only with the recovery floors.
+- **Multi-terminal (future):** each terminal would hold only its own allocations; a LAN deployment needs a server-side mark. Out of V1.
+- **Implementation:** the Application port `IDocumentNumberWatermark` and the allocator call are added in Phase 7 (first numbered document), the protected store in Phase 15 (§7 infrastructure), manifests and recovery in Phase 14.
 
 ## 8. Storage, DPAPI Scope and ACLs
 

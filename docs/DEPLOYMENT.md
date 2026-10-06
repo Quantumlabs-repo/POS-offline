@@ -65,7 +65,7 @@ Action for Phase 18: verify current licensing terms of the chosen WiX version (i
 ### 5.4 Roles, database and credentials
 Executed by an elevated custom action as `postgres` (SQL owned by `DATABASE.md`):
 1. Generate four 32-byte random passwords (`postgres`, `yourpos_owner`, `yourpos_app`, `yourpos_backup`).
-2. `CREATE ROLE` for the three YourPOS roles with the attributes in `DATABASE.md` §13 (D8): `yourpos_owner` (`CREATEDB`, member of `pg_signal_backend`), `yourpos_app` (least-privilege DML), **`yourpos_backup` (member of `pg_read_all_data`)**; `CREATE DATABASE yourpos OWNER yourpos_owner`; public privileges revoked.
+2. `CREATE ROLE` for the three YourPOS roles with the attributes in `DATABASE.md` §13 (D8): `yourpos_owner` (`CREATEDB`, member of `pg_signal_backend`), `yourpos_app` (least-privilege DML), **`yourpos_backup` (member of `pg_read_all_data`)**; `CREATE DATABASE yourpos OWNER yourpos_owner TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LC_COLLATE '<UTF-8 Windows locale, e.g. en-US>' LC_CTYPE '<same>'` (P2-2; never `C`/`POSIX` for `LC_CTYPE`, which breaks Arabic trigram search; `DATABASE.md` §15a), then `database-bootstrap.sql`, which refuses a database that violates this; public privileges revoked.
 3. Write DPAPI-LocalMachine credential files and ACLs (`SECURITY.md` §10).
 4. `postgres` is not used again except by maintenance verbs.
 

@@ -255,6 +255,7 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                     name = table.Column<string>(type: "text", nullable: false),
                     search_name = table.Column<string>(type: "text", nullable: false),
                     phone = table.Column<string>(type: "text", nullable: true),
+                    phone_digits = table.Column<string>(type: "text", nullable: true),
                     email = table.Column<string>(type: "text", nullable: true),
                     notes = table.Column<string>(type: "text", nullable: true),
                     is_active = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
@@ -265,6 +266,8 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_customers", x => x.id);
+                    table.CheckConstraint("ck_customers_phone_digits_format", "phone_digits IS NULL OR phone_digits ~ '^[0-9]+$'");
+                    table.CheckConstraint("ck_customers_phone_digits_requires_phone", "phone_digits IS NULL OR phone IS NOT NULL");
                 });
 
             migrationBuilder.CreateTable(
@@ -446,7 +449,7 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("pk_document_number_retirements", x => x.id);
                     table.CheckConstraint("ck_document_number_retirements_first_number_positive", "first_number > 0");
                     table.CheckConstraint("ck_document_number_retirements_range", "last_number >= first_number");
-                    table.CheckConstraint("ck_document_number_retirements_reason", "reason IN ('RESTORE')");
+                    table.CheckConstraint("ck_document_number_retirements_reason", "reason IN ('RESTORE', 'DISASTER_RECOVERY')");
                     table.ForeignKey(
                         name: "fk_document_number_retirements_document_counters_document_type",
                         column: x => x.document_type,
@@ -1257,10 +1260,11 @@ namespace YourPOS.Infrastructure.Persistence.Migrations
                 column: "user_id");
 
             migrationBuilder.CreateIndex(
-                name: "ix_customers_phone",
+                name: "ix_customers_phone_digits",
                 schema: "pos",
                 table: "customers",
-                column: "phone");
+                column: "phone_digits")
+                .Annotation("Npgsql:IndexOperators", new[] { "text_pattern_ops" });
 
             migrationBuilder.CreateIndex(
                 name: "ix_customers_search_name_trgm",

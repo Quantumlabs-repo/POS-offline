@@ -14,8 +14,12 @@
 -- Bootstrap sequence (who runs what):
 --   1. SUPERUSER (postgres), any database:   roles-bootstrap.sql            (this file)
 --   2. SUPERUSER, any database:              CREATE DATABASE yourpos OWNER yourpos_owner TEMPLATE template0
---                                            ENCODING 'UTF8'   -- only if missing; cannot run inside a transaction
---                                            or a DO block, so the runner issues it.
+--                                            ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8'
+--                                            LC_COLLATE 'C.UTF-8' LC_CTYPE 'C.UTF-8'   -- only if missing; cannot run
+--                                            inside a transaction or a DO block, so the runner issues it. Builtin
+--                                            C.UTF-8 is owner ruling D16 (OS-independent ordering and case mapping).
+--                                            LC_CTYPE must not be C/POSIX: pg_trgm classifies letters through it and
+--                                            would see no Arabic word characters. database-bootstrap.sql verifies both.
 --   3. SUPERUSER, connected to yourpos:      database-bootstrap.sql   (database + schemas pos, ext -> yourpos_owner)
 --   4. yourpos_owner, connected to yourpos:  EF Core migrations (they create pg_trgm in ext)
 --   5. yourpos_owner, connected to yourpos:  routines.sql, then grants.sql
