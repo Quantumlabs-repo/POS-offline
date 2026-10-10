@@ -5,6 +5,7 @@ using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Security;
 using YourPOS.Presentation.Dialogs;
 using YourPOS.Presentation.Formatting;
+using YourPOS.Presentation.Identity;
 using YourPOS.Presentation.Localization;
 using YourPOS.Presentation.Navigation;
 using YourPOS.Presentation.Threading;
@@ -28,6 +29,7 @@ public sealed partial class TopBarViewModel : ObservableObject, IDisposable
     private readonly DialogHostViewModel _dialogs;
     private readonly IUiThread _ui;
     private readonly TimeProvider _time;
+    private readonly ISessionCoordinator? _sessions;
 
     public TopBarViewModel(
         IDisplaySettings display,
@@ -39,7 +41,8 @@ public sealed partial class TopBarViewModel : ObservableObject, IDisposable
         LanguageSwitcher languages,
         DialogHostViewModel dialogs,
         IUiThread ui,
-        TimeProvider time)
+        TimeProvider time,
+        ISessionCoordinator? sessions = null)
     {
         ArgumentNullException.ThrowIfNull(display);
         ArgumentNullException.ThrowIfNull(navigation);
@@ -61,6 +64,7 @@ public sealed partial class TopBarViewModel : ObservableObject, IDisposable
         _dialogs = dialogs;
         _ui = ui;
         _time = time;
+        _sessions = sessions;
 
         _display.PropertyChanged += OnDisplayChanged;
         _navigation.Navigated += OnNavigated;
@@ -97,6 +101,7 @@ public sealed partial class TopBarViewModel : ObservableObject, IDisposable
     /// <summary>The signed-in username (user data), or null when nobody is signed in.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSignedIn))]
+    [NotifyCanExecuteChangedFor(nameof(LockCommand), nameof(SignOutCommand), nameof(ChangePasswordCommand))]
     private string? _userName;
 
     [ObservableProperty]
@@ -122,6 +127,20 @@ public sealed partial class TopBarViewModel : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(IsLanguageSwitchEnabled))]
     private Task SetLanguageAsync(string language) => _languages.SwitchAsync(language);
+
+    private bool CanUseSession() => _sessions is not null && IsSignedIn;
+
+    /// <summary>User menu: lock the session (Ctrl+L).</summary>
+    [RelayCommand(CanExecute = nameof(CanUseSession))]
+    private Task LockAsync() => _sessions!.LockAsync();
+
+    /// <summary>User menu: sign out and return to the sign-in screen.</summary>
+    [RelayCommand(CanExecute = nameof(CanUseSession))]
+    private Task SignOutAsync() => _sessions!.SignOutAsync();
+
+    /// <summary>User menu: change the signed-in user's own password.</summary>
+    [RelayCommand(CanExecute = nameof(CanUseSession))]
+    private Task ChangePasswordAsync() => _sessions!.ChangePasswordAsync();
 
     private void Refresh()
     {

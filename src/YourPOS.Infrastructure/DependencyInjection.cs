@@ -12,8 +12,10 @@ using YourPOS.Application.Abstractions;
 using YourPOS.Application.Abstractions.Audit;
 using YourPOS.Application.Abstractions.Errors;
 using YourPOS.Application.Abstractions.Hardware;
+using YourPOS.Application.Abstractions.Identity;
 using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Application.Abstractions.Settings;
 using YourPOS.Infrastructure.Configuration;
 using YourPOS.Infrastructure.Errors;
 using YourPOS.Infrastructure.Hardware;
@@ -23,8 +25,10 @@ using YourPOS.Infrastructure.Persistence;
 using YourPOS.Infrastructure.Persistence.Audit;
 using YourPOS.Infrastructure.Persistence.Credentials;
 using YourPOS.Infrastructure.Persistence.Health;
-using YourPOS.Infrastructure.Persistence.Placeholders;
+using YourPOS.Infrastructure.Persistence.Identity;
 using YourPOS.Infrastructure.Persistence.Repositories;
+using YourPOS.Infrastructure.Persistence.Settings;
+using YourPOS.Infrastructure.Security;
 using YourPOS.Infrastructure.Time;
 
 namespace YourPOS.Infrastructure;
@@ -201,7 +205,15 @@ public static class DependencyInjection
         services.TryAddScoped<IDatabaseHealthCheck, DatabaseHealthCheck>();
         services.TryAddScoped<IDatabaseIntegrityCheck, DatabaseIntegrityCheck>();
 
-        // Phase 4 implements the counters together with the login/lockout handlers.
-        services.TryAddSingleton<ISecurityCounterWriter, NotConfiguredSecurityCounterWriter>();
+        // Identity (Phase 4): repositories, queries, setup lock and settings store share the scoped context; the
+        // counter writer uses its own context and transaction (R4); the hasher is a stateless singleton.
+        services.TryAddScoped<IUserRepository, UserRepository>();
+        services.TryAddScoped<IRoleRepository, RoleRepository>();
+        services.TryAddScoped<IOwnerRecoveryStore, OwnerRecoveryStore>();
+        services.TryAddScoped<IFirstRunSetupLock, FirstRunSetupLock>();
+        services.TryAddScoped<IIdentityQueries, IdentityQueries>();
+        services.TryAddScoped<IBusinessSettingsStore, BusinessSettingsStore>();
+        services.TryAddScoped<ISecurityCounterWriter, SecurityCounterWriter>();
+        services.TryAddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
     }
 }

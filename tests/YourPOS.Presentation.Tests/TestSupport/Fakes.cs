@@ -16,10 +16,11 @@ internal sealed class ImmediateUiThread : IUiThread
     public void Post(Action action) => action();
 }
 
-/// <summary>An <see cref="IDispatcher"/> answering queries from registered handlers; commands are not used by Phase 3.</summary>
+/// <summary>An <see cref="IDispatcher"/> answering queries and commands from registered handlers (anything else throws).</summary>
 internal sealed class FakeDispatcher : IDispatcher
 {
     private readonly Dictionary<Type, Func<object, object>> _queries = [];
+    private readonly Dictionary<Type, Func<object, object>> _commands = [];
 
     public List<object> Queries { get; } = [];
 
@@ -33,8 +34,19 @@ internal sealed class FakeDispatcher : IDispatcher
         return Task.FromResult((Result<TResult>)_queries[query.GetType()](query));
     }
 
+    public void OnCommand<TCommand, TResult>(Func<TCommand, Result<TResult>> handler)
+        where TCommand : ICommand<TResult>
+        => _commands[typeof(TCommand)] = command => handler((TCommand)command);
+
+    public List<object> Commands { get; } = [];
+
     public Task<Result<TResult>> SendAsync<TResult>(ICommand<TResult> command, CancellationToken ct = default)
-        => throw new NotSupportedException();
+    {
+        Commands.Add(command);
+        return _commands.TryGetValue(command.GetType(), out var handler)
+            ? Task.FromResult((Result<TResult>)handler(command))
+            : throw new NotSupportedException($"No fake handler for {command.GetType().Name}.");
+    }
 }
 
 internal sealed class FakeLicenseState(LicenseSnapshot initial) : ILicenseState

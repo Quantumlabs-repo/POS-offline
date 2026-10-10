@@ -94,12 +94,11 @@ public sealed class AuthorizationBehaviorTests
     {
         await using var harness = PipelineHarness.Create();
         var userId = harness.SignIn(PermissionCodes.SalesCreate);
-        var grants = harness.Services.GetRequiredService<IOverrideGrantStore>();
         var approver = Guid.CreateVersion7();
-        grants.Add(new OverrideGrant(Guid.CreateVersion7(), PermissionCodes.SalesReceiptReprint, userId, approver, harness.Clock.UtcNow.AddSeconds(60)));
+        var grant = Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), userId, approver);
 
-        var first = await harness.Dispatcher.SendAsync(new OverrideProbeCommand(), Ct);
-        var second = await harness.Dispatcher.SendAsync(new OverrideProbeCommand(), Ct);
+        var first = await harness.Dispatcher.SendAsync(new OverrideProbeCommand(grant.GrantId), Ct);
+        var second = await harness.Dispatcher.SendAsync(new OverrideProbeCommand(grant.GrantId), Ct);
 
         first.IsSuccess.ShouldBeTrue();
         second.Error!.Code.ShouldBe(ErrorCodes.OverrideRequired);
@@ -107,18 +106,35 @@ public sealed class AuthorizationBehaviorTests
     }
 
     [Fact]
-    public async Task OverrideGrant_ForAnotherUserOrExpired_IsNotUsed()
+    public async Task OverrideGrant_WithoutGrantId_IsNotUsed()
     {
         await using var harness = PipelineHarness.Create();
         var userId = harness.SignIn(PermissionCodes.SalesCreate);
-        var grants = harness.Services.GetRequiredService<IOverrideGrantStore>();
-        grants.Add(new OverrideGrant(Guid.CreateVersion7(), PermissionCodes.ReturnsCreate, Guid.CreateVersion7(), Guid.CreateVersion7(), harness.Clock.UtcNow.AddSeconds(60)));
-        grants.Add(new OverrideGrant(Guid.CreateVersion7(), PermissionCodes.ReturnsCreate, userId, Guid.CreateVersion7(), harness.Clock.UtcNow.AddSeconds(60)));
-        harness.Clock.Advance(TimeSpan.FromSeconds(61));
+        Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), userId, Guid.CreateVersion7());
 
-        var result = await harness.Dispatcher.SendAsync(new RefundProbeCommand(), Ct);
+        var result = await harness.Dispatcher.SendAsync(new OverrideProbeCommand(null), Ct);
 
         result.Error!.Code.ShouldBe(ErrorCodes.OverrideRequired);
+    }
+
+    [Fact]
+    public async Task OverrideGrant_ForAnotherUser_AnotherCommand_Expired_OrStepUpKind_IsNotUsed()
+    {
+        await using var harness = PipelineHarness.Create();
+        var userId = harness.SignIn(PermissionCodes.SalesCreate);
+        var otherUser = Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), Guid.CreateVersion7(), Guid.CreateVersion7());
+        var otherCommand = Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, "ReprintReceiptCommand", userId, Guid.CreateVersion7());
+        var wrongKind = Grant(harness, OverrideGrantKind.StepUp, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), userId, userId);
+        var expired = Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), userId, Guid.CreateVersion7());
+        harness.Clock.Advance(TimeSpan.FromSeconds(61));
+        var fresh = Grant(harness, OverrideGrantKind.Override, PermissionCodes.SalesReceiptReprint, nameof(OverrideProbeCommand), userId, Guid.CreateVersion7());
+
+        foreach (var grant in new[] { otherUser, otherCommand, wrongKind, expired })
+        {
+            (await harness.Dispatcher.SendAsync(new OverrideProbeCommand(grant.GrantId), Ct)).Error!.Code.ShouldBe(ErrorCodes.OverrideRequired);
+        }
+
+        (await harness.Dispatcher.SendAsync(new OverrideProbeCommand(fresh.GrantId), Ct)).IsSuccess.ShouldBeTrue();
     }
 
     [Fact]
@@ -126,12 +142,116 @@ public sealed class AuthorizationBehaviorTests
     {
         await using var harness = PipelineHarness.Create();
         var userId = harness.SignIn();
-        harness.Services.GetRequiredService<IOverrideGrantStore>()
-            .Add(new OverrideGrant(Guid.CreateVersion7(), PermissionCodes.InventoryReconcile, userId, Guid.CreateVersion7(), harness.Clock.UtcNow.AddSeconds(60)));
+        Grant(harness, OverrideGrantKind.Override, PermissionCodes.InventoryReconcile, nameof(ReconcileProbeCommand), userId, Guid.CreateVersion7());
 
         var result = await harness.Dispatcher.SendAsync(new ReconcileProbeCommand(), Ct);
 
         result.Error!.Code.ShouldBe(ErrorCodes.Forbidden);
+    }
+
+    [Fact]
+    public async Task OverrideGrant_IsNotConsumed_WhenTheLicenseGateBlocksTheCommand()
+    {
+        await using var harness = PipelineHarness.Create();
+        var userId = harness.SignIn(PermissionCodes.SalesCreate);
+        var grant = Grant(harness, OverrideGrantKind.Override, PermissionCodes.ReturnsCreate, "ProcessReturnCommand", userId, Guid.CreateVersion7());
+        harness.License.Set(YourPOS.Application.Abstractions.Licensing.LicenseMode.Restricted);
+
+        var blocked = await harness.Dispatcher.SendAsync(new ProcessReturnCommand(grant.GrantId), Ct);
+        blocked.Error!.Code.ShouldBe(ErrorCodes.LicenseRestricted);
+        harness.Grants.TryPeek(grant.GrantId, PermissionCodes.ReturnsCreate, userId, "ProcessReturnCommand", out _).ShouldBeTrue();
+
+        harness.License.Set(YourPOS.Application.Abstractions.Licensing.LicenseMode.Full);
+        (await harness.Dispatcher.SendAsync(new ProcessReturnCommand(grant.GrantId), Ct)).IsSuccess.ShouldBeTrue();
+        harness.Grants.TryPeek(grant.GrantId, PermissionCodes.ReturnsCreate, userId, "ProcessReturnCommand", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task StepUpCommand_HeldPermissionWithoutGrant_ReturnsStepUpRequired_NotAudited()
+    {
+        await using var harness = PipelineHarness.Create();
+        harness.SignIn(PermissionCodes.UsersManage);
+
+        var result = await harness.Dispatcher.SendAsync(new StepUpProbeCommand(), Ct);
+
+        result.Error!.Category.ShouldBe(ErrorCategory.Forbidden);
+        result.Error.Code.ShouldBe(ErrorCodes.StepUpRequired);
+        result.Error.Args!["Permission"].ShouldBe(PermissionCodes.UsersManage);
+        harness.Audit.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task StepUpCommand_WithOwnStepUpGrant_IsAdmittedOnce()
+    {
+        await using var harness = PipelineHarness.Create();
+        var userId = harness.SignIn(PermissionCodes.UsersManage);
+        var grant = Grant(harness, OverrideGrantKind.StepUp, PermissionCodes.UsersManage, nameof(StepUpProbeCommand), userId, userId);
+
+        (await harness.Dispatcher.SendAsync(new StepUpProbeCommand(grant.GrantId), Ct)).IsSuccess.ShouldBeTrue();
+        (await harness.Dispatcher.SendAsync(new StepUpProbeCommand(grant.GrantId), Ct)).Error!.Code.ShouldBe(ErrorCodes.StepUpRequired);
+    }
+
+    [Fact]
+    public async Task StepUpCommand_OverrideKindGrant_DoesNotSatisfyStepUp()
+    {
+        await using var harness = PipelineHarness.Create();
+        var userId = harness.SignIn(PermissionCodes.UsersManage);
+        var grant = Grant(harness, OverrideGrantKind.Override, PermissionCodes.UsersManage, nameof(StepUpProbeCommand), userId, Guid.CreateVersion7());
+
+        (await harness.Dispatcher.SendAsync(new StepUpProbeCommand(grant.GrantId), Ct)).Error!.Code.ShouldBe(ErrorCodes.StepUpRequired);
+    }
+
+    [Fact]
+    public async Task StepUpCommand_WithoutPermission_IsForbidden_EvenWithAGrant()
+    {
+        await using var harness = PipelineHarness.Create();
+        var userId = harness.SignIn(PermissionCodes.SalesCreate);
+        var grant = Grant(harness, OverrideGrantKind.StepUp, PermissionCodes.UsersManage, nameof(StepUpProbeCommand), userId, userId);
+
+        var result = await harness.Dispatcher.SendAsync(new StepUpProbeCommand(grant.GrantId), Ct);
+
+        result.Error!.Code.ShouldBe(ErrorCodes.Forbidden);
+        harness.Steps.Steps.ShouldNotContain("Handler");
+    }
+
+    [Fact]
+    public async Task LockedSession_AdmitsOnlyAllowedWhileLockedAndAnonymousRequests()
+    {
+        await using var harness = PipelineHarness.Create();
+        harness.SignIn(PermissionCodes.SalesCreate, PermissionCodes.SalesView);
+        harness.Session.Lock().ShouldBeTrue();
+
+        var refused = await harness.Dispatcher.SendAsync(new OrderedCommand(), Ct);
+        var allowed = await harness.Dispatcher.SendAsync(new LockedAllowedProbeCommand(), Ct);
+        var anonymous = await harness.Dispatcher.SendAsync(new AnonymousProbeCommand(), Ct);
+
+        refused.Error!.Code.ShouldBe(ErrorCodes.SessionLocked);
+        refused.Error.Category.ShouldBe(ErrorCategory.Forbidden);
+        allowed.IsSuccess.ShouldBeTrue();
+        anonymous.IsSuccess.ShouldBeTrue();
+        harness.Audit.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task MustChangePasswordSession_AdmitsOnlyAllowedBeforePasswordChange()
+    {
+        await using var harness = PipelineHarness.Create();
+        harness.Session.BeginSession(
+            new UserSession(Guid.CreateVersion7(), Guid.CreateVersion7(), "temp", new HashSet<string> { PermissionCodes.SalesCreate }),
+            mustChangePassword: true);
+
+        (await harness.Dispatcher.SendAsync(new OrderedCommand(), Ct)).Error!.Code.ShouldBe(ErrorCodes.PasswordChangeRequired);
+        (await harness.Dispatcher.SendAsync(new PasswordChangeAllowedProbeCommand(), Ct)).IsSuccess.ShouldBeTrue();
+
+        harness.Session.ClearMustChangePassword();
+        (await harness.Dispatcher.SendAsync(new OrderedCommand(), Ct)).IsSuccess.ShouldBeTrue();
+    }
+
+    private static OverrideGrant Grant(PipelineHarness harness, OverrideGrantKind kind, string permission, string requestName, Guid requester, Guid approver)
+    {
+        var grant = new OverrideGrant(Guid.CreateVersion7(), kind, permission, requestName, requester, approver, harness.Clock.UtcNow + OverrideGrant.Lifetime);
+        harness.Grants.Add(grant);
+        return grant;
     }
 
     [Fact]
@@ -187,7 +307,7 @@ public sealed class AuthorizationBehaviorTests
 }
 
 [RequiresPermission(PermissionCodes.SalesReceiptReprint)]
-public sealed record OverrideProbeCommand : YourPOS.Application.Messaging.ICommand<Unit>;
+public sealed record OverrideProbeCommand(Guid? GrantId = null) : YourPOS.Application.Messaging.ICommand<Unit>, IGrantBearer;
 
 public sealed class OverrideProbeCommandHandler(YourPOS.Application.Messaging.IAuthorizationContext authorization, CorrelationSightings sightings)
     : YourPOS.Application.Messaging.ICommandHandler<OverrideProbeCommand, Unit>
@@ -197,4 +317,53 @@ public sealed class OverrideProbeCommandHandler(YourPOS.Application.Messaging.IA
         sightings.Approvers.Add(authorization.ConsumedOverride?.ApproverUserId);
         return Task.FromResult(Result.Success(Unit.Value));
     }
+}
+
+/// <summary>Step-up probe: users.manage + [RequiresStepUp].</summary>
+[RequiresPermission(PermissionCodes.UsersManage)]
+[RequiresStepUp]
+public sealed record StepUpProbeCommand(Guid? GrantId = null) : YourPOS.Application.Messaging.ICommand<Unit>, IGrantBearer;
+
+public sealed class StepUpProbeCommandHandler(StepRecorder steps) : YourPOS.Application.Messaging.ICommandHandler<StepUpProbeCommand, Unit>
+{
+    public Task<Result<Unit>> HandleAsync(StepUpProbeCommand command, CancellationToken ct)
+    {
+        steps.Record("Handler");
+        return Task.FromResult(Result.Success(Unit.Value));
+    }
+}
+
+/// <summary>Named like the real Restricted-blocked command so the license gate classifies it as blocked.</summary>
+[RequiresPermission(PermissionCodes.ReturnsCreate)]
+public sealed record ProcessReturnCommand(Guid? GrantId = null) : YourPOS.Application.Messaging.ICommand<Unit>, IGrantBearer;
+
+public sealed class ProcessReturnCommandHandler : YourPOS.Application.Messaging.ICommandHandler<ProcessReturnCommand, Unit>
+{
+    public Task<Result<Unit>> HandleAsync(ProcessReturnCommand command, CancellationToken ct) => Task.FromResult(Result.Success(Unit.Value));
+}
+
+[RequiresAuthenticatedUser]
+[AllowedWhileLocked]
+public sealed record LockedAllowedProbeCommand : YourPOS.Application.Messaging.ICommand<Unit>;
+
+public sealed class LockedAllowedProbeCommandHandler : YourPOS.Application.Messaging.ICommandHandler<LockedAllowedProbeCommand, Unit>
+{
+    public Task<Result<Unit>> HandleAsync(LockedAllowedProbeCommand command, CancellationToken ct) => Task.FromResult(Result.Success(Unit.Value));
+}
+
+[RequiresAuthenticatedUser]
+[AllowedBeforePasswordChange]
+public sealed record PasswordChangeAllowedProbeCommand : YourPOS.Application.Messaging.ICommand<Unit>;
+
+public sealed class PasswordChangeAllowedProbeCommandHandler : YourPOS.Application.Messaging.ICommandHandler<PasswordChangeAllowedProbeCommand, Unit>
+{
+    public Task<Result<Unit>> HandleAsync(PasswordChangeAllowedProbeCommand command, CancellationToken ct) => Task.FromResult(Result.Success(Unit.Value));
+}
+
+[AllowAnonymous]
+public sealed record AnonymousProbeCommand : YourPOS.Application.Messaging.ICommand<Unit>;
+
+public sealed class AnonymousProbeCommandHandler : YourPOS.Application.Messaging.ICommandHandler<AnonymousProbeCommand, Unit>
+{
+    public Task<Result<Unit>> HandleAsync(AnonymousProbeCommand command, CancellationToken ct) => Task.FromResult(Result.Success(Unit.Value));
 }

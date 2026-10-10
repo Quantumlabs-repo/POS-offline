@@ -20,6 +20,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ViewTemplates.xaml" />
         <ResourceDictionary Source="../Dialogs/DialogTemplates.xaml" />
+        <ResourceDictionary Source="../Identity/IdentityDialogTemplates.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Window.Resources>
@@ -27,6 +28,7 @@
     <KeyBinding Key="F1" Command="{Binding Shell.ShowShortcutsCommand}" />
     <KeyBinding Key="B" Modifiers="Control" Command="{Binding Shell.SwitchToBackOfficeCommand}" />
     <KeyBinding Key="R" Modifiers="Control" Command="{Binding Shell.SwitchToRegisterCommand}" />
+    <KeyBinding Key="L" Modifiers="Control" Command="{Binding Shell.LockCommand}" />
     <KeyBinding Key="D1" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
       <KeyBinding.CommandParameter><sys:Int32>0</sys:Int32></KeyBinding.CommandParameter>
     </KeyBinding>

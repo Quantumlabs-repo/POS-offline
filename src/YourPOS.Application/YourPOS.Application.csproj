@@ -14,6 +14,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- SECURITY.md §5.3 common-password blocklist (no network lookup). -->
+    <EmbeddedResource Include="Identity\Policies\Resources\common-passwords.txt" LogicalName="YourPOS.Application.Identity.Policies.Resources.common-passwords.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="YourPOS.Application.Tests" />
   </ItemGroup>
 

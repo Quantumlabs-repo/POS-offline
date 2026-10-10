@@ -10,6 +10,7 @@ using YourPOS.Desktop.Shell;
 using YourPOS.Infrastructure;
 using YourPOS.Presentation;
 using YourPOS.Presentation.Gallery;
+using YourPOS.Presentation.Identity;
 using YourPOS.Presentation.Localization;
 using YourPOS.Presentation.Navigation;
 using YourPOS.Presentation.Shell;
@@ -99,6 +100,8 @@ internal static class CompositionRoot
 
         // The Presentation shell, then what only the desktop can provide (p3-contracts-shell.md).
         services.AddPresentation();
+        services.AddIdentityPresentation();
+        services.Replace(ServiceDescriptor.Singleton<IUserActivityMonitor, WpfUserActivityMonitor>());
         services.AddSingleton<IUiThread, WpfUiThread>();
         services.AddSingleton<IAppLifetime, WpfAppLifetime>();
         services.Replace(ServiceDescriptor.Singleton<IInputLanguageMonitor, WindowsInputLanguageMonitor>());

@@ -13,7 +13,7 @@ internal static class UseCaseContracts
     /// <summary>The only commands allowed to carry [CommitsOnFailure] (ARCHITECTURE §9.2, R4).</summary>
     public static readonly IReadOnlySet<string> CommitsOnFailureCommands = new HashSet<string>(StringComparer.Ordinal)
     {
-        "LoginCommand", "UnlockSessionCommand", "RequestOverrideCommand", "RecoverOwnerPasswordCommand",
+        "LoginCommand", "UnlockSessionCommand", "RequestOverrideCommand", "RecoverOwnerPasswordCommand", "ChangeOwnPasswordCommand",
     };
 
     /// <summary>

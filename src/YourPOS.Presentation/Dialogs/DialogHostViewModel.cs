@@ -50,6 +50,24 @@ public sealed partial class DialogHostViewModel : ObservableObject
         return dialog.Result;
     }
 
+    /// <summary>
+    /// Cancels the current dialog and every queued one (each completes with its cancelled result). Used when the session
+    /// locks or ends, so no half-entered dialog (a password field, a sale confirmation) stays visible over the lock screen.
+    /// </summary>
+    public void CancelAll()
+    {
+        var pending = new List<DialogViewModel>(_waiting);
+        if (Current is { } current)
+        {
+            pending.Insert(0, current);
+        }
+
+        foreach (var dialog in pending)
+        {
+            dialog.Cancel();
+        }
+    }
+
     private void OnDialogClosed(object? sender, EventArgs e)
     {
         var closed = (DialogViewModel)sender!;

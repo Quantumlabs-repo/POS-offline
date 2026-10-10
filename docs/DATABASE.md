@@ -923,7 +923,7 @@ Receipt printing and the automatic cash-drawer open run after commit, only for e
 - **First-run setup (no default password):**
   1. The migrations create no users.
   2. On startup, if `users` is empty, the app shows the **First-Run Setup** wizard (`DEPLOYMENT.md` §7: license import first, then store details, then Owner). It collects the store name, currency, and time zone, plus the Owner username and password (policy per SECURITY.md).
-  3. `CreateInitialOwnerCommand` runs in one transaction under `pg_advisory_xact_lock(<setup key>)`. It re-checks that `users` is still empty, inserts the Owner, the `owner_recovery` row and the settings, and writes the `user.initial_owner_created` audit event (`SECURITY.md` §5.6). `InstallInitialLicenseCommand` (the wizard's first step) takes the same setup lock and rejects unless `users` is empty (`ARCHITECTURE.md` §9.2, R11).
+  3. `CreateInitialOwnerCommand` runs in one transaction under `pg_advisory_xact_lock(<setup key>)` (Phase 4: `hashtextextended('setup:first_run', 0)`, reserved; Infrastructure `FirstRunSetupLock`). It re-checks that `users` is still empty, inserts the Owner, the `owner_recovery` row and the settings, and writes the `user.initial_owner_created` audit event (`SECURITY.md` §5.6). `InstallInitialLicenseCommand` (the wizard's first step) takes the same setup lock and rejects unless `users` is empty (`ARCHITECTURE.md` §9.2, R11).
   4. After that, the setup screen is unreachable.
 - **Recovery** from a lost Owner password is defined in `SECURITY.md`. It is not a DB backdoor.
 

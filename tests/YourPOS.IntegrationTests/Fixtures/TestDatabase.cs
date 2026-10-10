@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
+using YourPOS.Application;
 using YourPOS.Application.Abstractions;
 using YourPOS.Infrastructure;
 using YourPOS.Infrastructure.Persistence;
@@ -47,6 +48,17 @@ public sealed class TestDatabase : IAsyncDisposable
     /// Disposed with the database.
     /// </summary>
     public ServiceProvider CreateServices(FakeClock? clock = null, ICurrentUser? currentUser = null, string username = PostgresFixture.AppRole, string? password = null)
+        => Build(clock, currentUser ?? new TestCurrentUser(), username, password, withApplication: false);
+
+    /// <summary>
+    /// The full application container (<c>AddApplication</c> + <c>AddInfrastructure</c>, Development, Full license) as
+    /// <c>yourpos_app</c>: the real dispatcher and pipeline over real PostgreSQL, with the real session context as the
+    /// current user. The password hasher is the production PBKDF2 implementation at a reduced iteration count (speed).
+    /// </summary>
+    public ServiceProvider CreateApplicationServices(FakeClock? clock = null)
+        => Build(clock, null, PostgresFixture.AppRole, null, withApplication: true);
+
+    private ServiceProvider Build(FakeClock? clock, ICurrentUser? currentUser, string username, string? password, bool withApplication)
     {
         var (host, port) = _fixture.Endpoint;
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -61,7 +73,17 @@ public sealed class TestDatabase : IAsyncDisposable
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IClock>(clock ?? new FakeClock());
-        services.AddSingleton(currentUser ?? new TestCurrentUser());
+        if (currentUser is not null)
+        {
+            services.AddSingleton(currentUser);
+        }
+
+        if (withApplication)
+        {
+            services.AddApplication();
+            services.AddSingleton<YourPOS.Application.Abstractions.Identity.IPasswordHasher>(new YourPOS.Infrastructure.Security.Pbkdf2PasswordHasher(1_000));
+        }
+
         services.AddSingleton<IDatabaseCredentialProvider>(new FixedCredentialProvider(password ?? _fixture.PasswordOf(username)));
         services.AddInfrastructure(configuration, new IntegrationHostEnvironment());
 

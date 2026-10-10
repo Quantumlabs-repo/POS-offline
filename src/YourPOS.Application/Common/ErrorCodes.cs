@@ -12,6 +12,15 @@ public static class ErrorCodes
     public const string Forbidden = "Auth.Forbidden";
     public const string OverrideRequired = "Auth.OverrideRequired";
     public const string SystemPrincipalNotAllowed = "Auth.SystemPrincipalNotAllowed";
+
+    /// <summary>A [RequiresStepUp] command needs the user's own password first (SECURITY.md §6.5); Args: Permission.</summary>
+    public const string StepUpRequired = "Auth.StepUpRequired";
+
+    /// <summary>The session is locked; only unlock or logout is possible (SECURITY.md §6.2).</summary>
+    public const string SessionLocked = "Auth.SessionLocked";
+
+    /// <summary>The user must replace the temporary password before anything else (SECURITY.md §5.3).</summary>
+    public const string PasswordChangeRequired = "Auth.PasswordChangeRequired";
     public const string LicenseRestricted = "License.Restricted";
     public const string LicenseFailure = "License.Failure";
     public const string DatabaseUnavailable = "Database.Unavailable";

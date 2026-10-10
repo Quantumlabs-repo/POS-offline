@@ -1,0 +1,49 @@
+<UserControl x:Class="YourPOS.Desktop.Identity.UnlockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:beh="clr-namespace:YourPOS.Desktop.Behaviors"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             Focusable="False">
+  <!-- Lock screen (DESIGN-SYSTEM §8.7): the sign-in card with the locked user preselected; no language toggle (the session keeps its language). -->
+  <Grid>
+    <Border Style="{StaticResource Card.Login}" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel>
+        <c:Icon Kind="Lock" Size="{StaticResource Size.Icon.24}" HorizontalAlignment="Left" Margin="{StaticResource Thickness.Gap.Stack}" />
+        <TextBlock Style="{StaticResource Type.Title}" Text="{loc:Tr Unlock.Title}" Margin="{StaticResource Thickness.Gap.Stack}" />
+        <TextBlock Style="{StaticResource Type.BodyLarge.Strong}"
+                   Text="{Binding DisplayName}"
+                   TextWrapping="Wrap"
+                   c:InputAssist.Direction="Auto" />
+        <TextBlock Style="{StaticResource Type.Body}"
+                   Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{Binding Username}"
+                   Margin="{StaticResource Thickness.Gap.Section}"
+                   c:InputAssist.Direction="Ltr" />
+        <TextBlock x:Name="PasswordLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Login.Password.Label}" />
+        <PasswordBox Style="{StaticResource PasswordBox.Large}"
+                     beh:PasswordAssist.Secret="{Binding Password, Mode=TwoWay}"
+                     beh:FocusAssist.IsInitialFocus="True"
+                     c:InputAssist.Direction="Ltr"
+                     AutomationProperties.LabeledBy="{Binding ElementName=PasswordLabel}"
+                     Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}"
+                   Text="{loc:TrBinding Error}"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding Error, Converter={x:Static svc:ViewConverters.NotNull}}"
+                   AutomationProperties.LiveSetting="Assertive" />
+        <Button Style="{StaticResource Button.Primary.Large}"
+                Content="{loc:Tr Unlock.Button}"
+                Command="{Binding UnlockCommand}"
+                c:ButtonAssist.IsBusy="{Binding IsBusy}"
+                IsDefault="True"
+                Margin="{StaticResource Thickness.Gap.Section}" />
+        <Button Style="{StaticResource Button.Ghost}"
+                Content="{loc:Tr Unlock.Switch.Button}"
+                Command="{Binding SwitchUserCommand}"
+                HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -192,7 +192,7 @@ public sealed class ShellViewModelTests
         await shell.ShowShortcutsCommand.ExecuteAsync(null);
 
         h.DialogHost.WaitingCount.ShouldBe(0);
-        sheet.Groups.Single().Entries.Select(e => e.Keys).ShouldBe(["F1", "Ctrl+R", "Ctrl+B", "Ctrl+1–9", "Esc"]);
+        sheet.Groups.Single().Entries.Select(e => e.Keys).ShouldBe(["F1", "Ctrl+R", "Ctrl+B", "Ctrl+L", "Ctrl+1–9", "Esc"]);
         sheet.CloseSheetCommand.Execute(null);
     }
 

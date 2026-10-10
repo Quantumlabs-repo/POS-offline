@@ -1,0 +1,236 @@
+<UserControl x:Class="YourPOS.Desktop.Identity.FirstRunWizardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:beh="clr-namespace:YourPOS.Desktop.Behaviors"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             xmlns:shell="clr-namespace:YourPOS.Presentation.Shell;assembly=YourPOS.Presentation"
+             xmlns:settings="clr-namespace:YourPOS.Application.Abstractions.Settings;assembly=YourPOS.Application"
+             Focusable="False">
+  <!--
+    First-run wizard (DEPLOYMENT.md §7): one column on the canvas, no cards. Header row: product name with "Step n of 4" and
+    the same language toggle as the sign-in screen. Steps: store, currency, Owner account (primary action creates everything
+    in one transaction), then the recovery code shown once with an "I have saved it" confirmation.
+  -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel HorizontalAlignment="Center" Width="{StaticResource Size.Measure.Prose}" Margin="{StaticResource Thickness.Pad.Page.Wide}">
+      <Grid Margin="{StaticResource Thickness.Gap.Section}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <TextBlock Style="{StaticResource Type.TitleLarge}" Text="{loc:Tr FirstRun.Title}" />
+          <TextBlock Style="{StaticResource Type.Body}"
+                     Foreground="{DynamicResource Brush.Text.Secondary}"
+                     Text="{loc:TrBinding StepLabel}" />
+        </StackPanel>
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding Languages}" IsTabStop="False" VerticalAlignment="Top"
+                      AutomationProperties.Name="{loc:Tr Login.Language.A11yName}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type shell:LanguageOption}">
+              <Button x:Name="Segment"
+                      Style="{StaticResource Button.Secondary}"
+                      Content="{loc:TrBinding Name}"
+                      Command="{Binding DataContext.SetLanguageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                      CommandParameter="{Binding Code}"
+                      MinWidth="{StaticResource Size.Segment.MinWidth}"
+                      Margin="{StaticResource Thickness.Gap.Inline.Tight}" />
+              <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                  <Setter TargetName="Segment" Property="Style" Value="{StaticResource Button.Primary}" />
+                </DataTrigger>
+              </DataTemplate.Triggers>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Grid>
+
+      <!-- Step 1: store -->
+      <StackPanel Visibility="{Binding IsStoreStep, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr FirstRun.Store.Heading}" />
+        <TextBlock Style="{StaticResource Type.Body}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{loc:Tr FirstRun.Store.Intro}" TextWrapping="Wrap" Margin="{StaticResource Thickness.Gap.Section}" />
+        <TextBlock x:Name="StoreNameLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Store.Name.Label}" />
+        <TextBox Style="{StaticResource TextBox.Auto.Large}"
+                 Text="{Binding StoreName, UpdateSourceTrigger=PropertyChanged}"
+                 beh:FocusAssist.IsInitialFocus="True"
+                 AutomationProperties.LabeledBy="{Binding ElementName=StoreNameLabel}"
+                 Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding StoreNameError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding StoreNameError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <TextBlock x:Name="AddressLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Store.Address.Label}" />
+        <TextBox Style="{StaticResource TextBox.Auto.Large}"
+                 Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.LabeledBy="{Binding ElementName=AddressLabel}"
+                 Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock x:Name="PhoneLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Store.Phone.Label}" />
+        <TextBox Style="{StaticResource TextBox.Large}"
+                 Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"
+                 c:InputAssist.Direction="Ltr"
+                 AutomationProperties.LabeledBy="{Binding ElementName=PhoneLabel}"
+                 Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock x:Name="TimeZoneLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Store.TimeZone.Label}" />
+        <ComboBox Style="{StaticResource ComboBox.Large}"
+                  ItemsSource="{Binding TimeZones}"
+                  SelectedItem="{Binding SelectedTimeZone, Mode=TwoWay}"
+                  DisplayMemberPath="DisplayName"
+                  AutomationProperties.LabeledBy="{Binding ElementName=TimeZoneLabel}"
+                  Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding TimeZoneError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding TimeZoneError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+      </StackPanel>
+
+      <!-- Step 2: currency -->
+      <StackPanel Visibility="{Binding IsCurrencyStep, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr FirstRun.Currency.Heading}" />
+        <TextBlock Style="{StaticResource Type.Body}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{loc:Tr FirstRun.Currency.Intro}" TextWrapping="Wrap" Margin="{StaticResource Thickness.Gap.Section}" />
+        <TextBlock x:Name="PresetLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Preset.Label}" />
+        <ComboBox Style="{StaticResource ComboBox.Large}"
+                  ItemsSource="{Binding Presets}"
+                  SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+                  DisplayMemberPath="Code"
+                  c:InputAssist.Direction="Ltr"
+                  AutomationProperties.LabeledBy="{Binding ElementName=PresetLabel}"
+                  Margin="{StaticResource Thickness.Gap.Field}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Margin="{StaticResource Thickness.Gap.Inline}">
+            <TextBlock x:Name="CodeLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Code.Label}" />
+            <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding CurrencyCode, UpdateSourceTrigger=PropertyChanged}"
+                     c:InputAssist.Direction="Ltr" MaxLength="3"
+                     AutomationProperties.LabeledBy="{Binding ElementName=CodeLabel}" Margin="{StaticResource Thickness.Gap.Field}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Inline}">
+            <TextBlock x:Name="SymbolLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Symbol.Label}" />
+            <TextBox Style="{StaticResource TextBox.Auto.Large}" Text="{Binding CurrencySymbol, UpdateSourceTrigger=PropertyChanged}"
+                     MaxLength="8" AutomationProperties.LabeledBy="{Binding ElementName=SymbolLabel}" Margin="{StaticResource Thickness.Gap.Field}" />
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="PositionLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Position.Label}" />
+        <ComboBox Style="{StaticResource ComboBox.Large}"
+                  ItemsSource="{Binding SymbolPositions}"
+                  SelectedItem="{Binding SymbolPosition, Mode=TwoWay}"
+                  AutomationProperties.LabeledBy="{Binding ElementName=PositionLabel}"
+                  Margin="{StaticResource Thickness.Gap.Field}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type settings:CurrencySymbolPosition}">
+              <TextBlock Text="{loc:TrBinding .}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Margin="{StaticResource Thickness.Gap.Inline}">
+            <TextBlock x:Name="MinorLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.MinorUnits.Label}" />
+            <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding MinorUnits, UpdateSourceTrigger=PropertyChanged}"
+                     c:InputAssist.Direction="Ltr" MaxLength="1"
+                     AutomationProperties.LabeledBy="{Binding ElementName=MinorLabel}" Margin="{StaticResource Thickness.Gap.Field}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Inline}">
+            <TextBlock x:Name="DecimalLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Decimal.Label}" />
+            <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding DecimalSeparator, UpdateSourceTrigger=PropertyChanged}"
+                     c:InputAssist.Direction="Ltr" MaxLength="1"
+                     AutomationProperties.LabeledBy="{Binding ElementName=DecimalLabel}" Margin="{StaticResource Thickness.Gap.Field}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Margin="{StaticResource Thickness.Gap.Inline}">
+            <TextBlock x:Name="GroupLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Group.Label}" />
+            <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding GroupSeparator, UpdateSourceTrigger=PropertyChanged}"
+                     c:InputAssist.Direction="Ltr" MaxLength="1"
+                     AutomationProperties.LabeledBy="{Binding ElementName=GroupLabel}" Margin="{StaticResource Thickness.Gap.Field}" />
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="DenomLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Currency.Denominations.Label}" />
+        <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding Denominations, UpdateSourceTrigger=PropertyChanged}"
+                 c:InputAssist.Direction="Ltr"
+                 AutomationProperties.LabeledBy="{Binding ElementName=DenomLabel}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr FirstRun.Currency.Denominations.Helper}" TextWrapping="Wrap" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding CurrencyError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding CurrencyError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+      </StackPanel>
+
+      <!-- Step 3: owner -->
+      <StackPanel Visibility="{Binding IsOwnerStep, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr FirstRun.Owner.Heading}" />
+        <TextBlock Style="{StaticResource Type.Body}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{loc:Tr FirstRun.Owner.Intro}" TextWrapping="Wrap" Margin="{StaticResource Thickness.Gap.Section}" />
+        <TextBlock x:Name="OwnerUserLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Owner.Username.Label}" />
+        <TextBox Style="{StaticResource TextBox.Large}" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                 c:InputAssist.Direction="Ltr" beh:FocusAssist.IsInitialFocus="True"
+                 AutomationProperties.LabeledBy="{Binding ElementName=OwnerUserLabel}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding UsernameError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding UsernameError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <TextBlock x:Name="OwnerNameLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Owner.DisplayName.Label}" />
+        <TextBox Style="{StaticResource TextBox.Auto.Large}" Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.LabeledBy="{Binding ElementName=OwnerNameLabel}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding DisplayNameError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding DisplayNameError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <TextBlock x:Name="OwnerPasswordLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Owner.Password.Label}" />
+        <PasswordBox Style="{StaticResource PasswordBox.Large}" beh:PasswordAssist.Secret="{Binding Password, Mode=TwoWay}"
+                     c:InputAssist.Direction="Ltr"
+                     AutomationProperties.LabeledBy="{Binding ElementName=OwnerPasswordLabel}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Password.Rules.Hint}" TextWrapping="Wrap" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding PasswordError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding PasswordError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <TextBlock x:Name="OwnerConfirmLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr FirstRun.Owner.Confirm.Label}" />
+        <PasswordBox Style="{StaticResource PasswordBox.Large}" beh:PasswordAssist.Secret="{Binding ConfirmPassword, Mode=TwoWay}"
+                     c:InputAssist.Direction="Ltr"
+                     AutomationProperties.LabeledBy="{Binding ElementName=OwnerConfirmLabel}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding ConfirmPasswordError}" TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Field}"
+                   Visibility="{Binding ConfirmPasswordError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+      </StackPanel>
+
+      <!-- Step 4: recovery code, shown once -->
+      <StackPanel Visibility="{Binding IsRecoveryStep, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr FirstRun.Recovery.Heading}" />
+        <TextBlock Style="{StaticResource Type.Body}" Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{loc:Tr FirstRun.Recovery.Instruction}" TextWrapping="Wrap" Margin="{StaticResource Thickness.Gap.Section}" />
+        <TextBox Style="{StaticResource TextBox.Code.Large}" Text="{Binding RecoveryCode, Mode=OneWay}" IsReadOnly="True"
+                 AutomationProperties.Name="{loc:Tr Login.Recover.Code.Label}" Margin="{StaticResource Thickness.Gap.Section}" />
+        <CheckBox Content="{loc:Tr FirstRun.Recovery.Saved.Check}" IsChecked="{Binding HasSavedRecoveryCode, Mode=TwoWay}"
+                  Margin="{StaticResource Thickness.Gap.Section}" />
+      </StackPanel>
+
+      <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding Error}" TextWrapping="Wrap"
+                 Visibility="{Binding Error, Converter={x:Static svc:ViewConverters.NotNull}}"
+                 AutomationProperties.LiveSetting="Assertive" />
+
+      <!-- Actions: Back (secondary), then the step's primary action -->
+      <StackPanel Orientation="Horizontal" Margin="{StaticResource Thickness.Gap.Section}">
+        <Button Style="{StaticResource Button.Secondary.Large}" Content="{loc:Tr FirstRun.Back.Button}"
+                Command="{Binding BackCommand}" Margin="{StaticResource Thickness.Gap.Inline}"
+                Visibility="{Binding CanGoBack, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+        <Button Style="{StaticResource Button.Primary.Large}" Content="{loc:Tr FirstRun.Next.Button}"
+                Command="{Binding NextCommand}" IsDefault="True"
+                Visibility="{Binding Step, Converter={x:Static svc:ViewConverters.EnumIn}, ConverterParameter=Store|Currency}" />
+        <Button Style="{StaticResource Button.Primary.Large}" Content="{loc:Tr FirstRun.Create.Button}"
+                Command="{Binding CreateCommand}" c:ButtonAssist.IsBusy="{Binding IsBusy}" IsDefault="True"
+                Visibility="{Binding Step, Converter={x:Static svc:ViewConverters.EnumIn}, ConverterParameter=Owner}" />
+        <Button Style="{StaticResource Button.Primary.Large}" Content="{loc:Tr FirstRun.Finish.Button}"
+                Command="{Binding FinishCommand}" IsDefault="True"
+                Visibility="{Binding Step, Converter={x:Static svc:ViewConverters.EnumIn}, ConverterParameter=RecoveryCode}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

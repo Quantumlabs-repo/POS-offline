@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using YourPOS.Application.Authorization;
 using YourPOS.Application.Security;
 using YourPOS.Presentation.Dialogs;
+using YourPOS.Presentation.Identity;
 using YourPOS.Presentation.Navigation;
 using YourPOS.Presentation.Threading;
 
@@ -25,6 +26,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly LanguageSwitcher _languages;
     private readonly IUiThread _ui;
     private readonly ILogger<ShellViewModel> _logger;
+    private readonly ISessionCoordinator? _sessions;
     private NavigationDestination? _lastBackOffice;
 
     public ShellViewModel(
@@ -40,7 +42,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         IShortcutCatalog shortcuts,
         LanguageSwitcher languages,
         IUiThread ui,
-        ILogger<ShellViewModel> logger)
+        ILogger<ShellViewModel> logger,
+        ISessionCoordinator? sessions = null)
     {
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(session);
@@ -68,6 +71,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _languages = languages;
         _ui = ui;
         _logger = logger;
+        _sessions = sessions;
 
         _navigation.Navigated += OnNavigated;
         _session.SessionChanged += OnSessionChanged;
@@ -96,7 +100,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// disabled until <see cref="EnterAsync"/> ran.
     /// </summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SwitchToRegisterCommand), nameof(SwitchToBackOfficeCommand), nameof(ShowShortcutsCommand), nameof(ActivateRailItemCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SwitchToRegisterCommand), nameof(SwitchToBackOfficeCommand), nameof(ShowShortcutsCommand), nameof(ActivateRailItemCommand), nameof(LockCommand))]
     private bool _isActive;
 
     [ObservableProperty]
@@ -202,6 +206,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Ctrl+L: locks the session (the lock screen replaces the window content until the user unlocks).</summary>
+    [RelayCommand(CanExecute = nameof(CanLock))]
+    private Task LockAsync() => _sessions!.LockAsync();
+
+    private bool CanLock() => IsActive && _sessions is not null && _session.IsAuthenticated;
+
     /// <summary>Language switch from the user menu (refused while a dialog is open).</summary>
     [RelayCommand]
     private Task SetLanguageAsync(string language) => _languages.SwitchAsync(language);
@@ -248,6 +258,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         RegisterHeader.CanGoToBackOffice = FirstBackOffice() is not null;
         SwitchToRegisterCommand.NotifyCanExecuteChanged();
         SwitchToBackOfficeCommand.NotifyCanExecuteChanged();
+        LockCommand.NotifyCanExecuteChanged();
     });
 
     private void SyncFromNavigation()

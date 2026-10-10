@@ -51,6 +51,36 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Runs the startup sequence; when it completes the shell replaces it and opens its landing page.</summary>
     public Task StartAsync(CancellationToken ct = default) => _startup.RunAsync(ct);
 
+    /// <summary>
+    /// Shows <paramref name="gate"/> full-window (the lock screen) in place of the shell and awaits its result. The shell and
+    /// its current page stay alive; the shell's shortcuts are disabled meanwhile. Call <see cref="ResumeShell"/> afterwards.
+    /// </summary>
+    public Task<TResult?> ShowGateAsync<TResult>(GateViewModel<TResult> gate, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(gate);
+        _shell.IsActive = false;
+        Root = _startup;
+        return _startup.ShowAsync(gate, ct);
+    }
+
+    /// <summary>Returns to the shell after <see cref="ShowGateAsync{TResult}"/> (for example after an unlock).</summary>
+    public void ResumeShell()
+    {
+        Root = _shell;
+        _shell.IsActive = true;
+    }
+
+    /// <summary>
+    /// After the session ended (sign out, switch user): shows the gates from the sign-in step again, then enters the shell
+    /// at its landing page for the new session.
+    /// </summary>
+    public Task ReauthenticateAsync(CancellationToken ct = default)
+    {
+        _shell.IsActive = false;
+        Root = _startup;
+        return _startup.RunGatesAsync(StartupGateOrder.Login, ct);
+    }
+
     private void OnStartupCompleted(object? sender, EventArgs e) => _ui.Post(() => _ = EnterShellAsync());
 
     private async Task EnterShellAsync()

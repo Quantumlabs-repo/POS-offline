@@ -37,3 +37,40 @@ public sealed class CommitsOnFailureAttribute : Attribute;
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class TransactionalAttribute : Attribute;
+
+/// <summary>
+/// High-impact action (SECURITY.md §6.5 step-up table): even a user who holds the <see cref="RequiresPermissionAttribute"/>
+/// permission must re-enter their own password first. The UI obtains a step-up grant with <c>RequestOverrideCommand</c>
+/// (approver = the current user) and re-submits the command with its <see cref="IGrantBearer.GrantId"/>. Only valid on
+/// a command that declares <see cref="RequiresPermissionAttribute"/> and implements <see cref="IGrantBearer"/>
+/// (architecture test).
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class RequiresStepUpAttribute : Attribute;
+
+/// <summary>
+/// Admitted while the user session is locked (SECURITY.md §6.2): UnlockSessionCommand, LogoutCommand,
+/// LockSessionCommand, GetCurrentSessionQuery. Every other non-anonymous request is refused with
+/// <c>Auth.SessionLocked</c> until the session is unlocked.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class AllowedWhileLockedAttribute : Attribute;
+
+/// <summary>
+/// Admitted while the signed-in user must still replace a temporary password (SECURITY.md §5.3, §7.3):
+/// ChangeOwnPasswordCommand, LogoutCommand, LockSessionCommand, UnlockSessionCommand, ChangeOwnLanguageCommand,
+/// GetCurrentSessionQuery. Every other non-anonymous request is refused with <c>Auth.PasswordChangeRequired</c>.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class AllowedBeforePasswordChangeAttribute : Attribute;
+
+/// <summary>
+/// A command that can be admitted by a manager-override or step-up grant (SECURITY.md §6.5 step 4): the UI re-submits
+/// it carrying the <see cref="GrantId"/> returned by <c>RequestOverrideCommand</c>. Required on every command with
+/// <see cref="RequiresStepUpAttribute"/> and on every command whose permission is override-eligible (architecture test).
+/// </summary>
+public interface IGrantBearer
+{
+    /// <summary>The grant to consume, or null on the first submission.</summary>
+    Guid? GrantId { get; }
+}

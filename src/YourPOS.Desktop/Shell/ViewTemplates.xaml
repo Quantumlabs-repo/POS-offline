@@ -8,6 +8,8 @@
                     xmlns:shell="clr-namespace:YourPOS.Presentation.Shell;assembly=YourPOS.Presentation"
                     xmlns:startup="clr-namespace:YourPOS.Presentation.Startup;assembly=YourPOS.Presentation"
                     xmlns:gallery="clr-namespace:YourPOS.Presentation.Gallery;assembly=YourPOS.Presentation"
+                    xmlns:idp="clr-namespace:YourPOS.Presentation.Identity;assembly=YourPOS.Presentation"
+                    xmlns:videntity="clr-namespace:YourPOS.Desktop.Identity"
                     xmlns:vshell="clr-namespace:YourPOS.Desktop.Shell"
                     xmlns:vstartup="clr-namespace:YourPOS.Desktop.Startup"
                     xmlns:vgallery="clr-namespace:YourPOS.Desktop.Gallery">
@@ -38,6 +40,31 @@
 
   <DataTemplate DataType="{x:Type shell:NoAccessViewModel}">
     <vshell:NoAccessView />
+  </DataTemplate>
+
+  <!-- Phase 4: startup gates and the Administration pages -->
+  <DataTemplate DataType="{x:Type idp:LoginViewModel}">
+    <videntity:LoginView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type idp:FirstRunWizardViewModel}">
+    <videntity:FirstRunWizardView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type idp:ForcedPasswordChangeViewModel}">
+    <videntity:ForcedPasswordChangeView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type idp:UnlockViewModel}">
+    <videntity:UnlockView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type idp:UsersViewModel}">
+    <videntity:UsersView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type idp:RolesViewModel}">
+    <videntity:RolesView />
   </DataTemplate>
 
   <DataTemplate DataType="{x:Type gallery:ComponentGalleryViewModel}">

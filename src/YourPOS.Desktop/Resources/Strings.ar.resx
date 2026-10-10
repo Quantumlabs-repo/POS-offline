@@ -951,4 +951,856 @@
   <data name="Gallery.Progress.Label" xml:space="preserve">
     <value>التقدم</value>
   </data>
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>أدخل كلمة المرور مرة أخرى لتأكيد هذا الإجراء.</value>
+  </data>
+  <data name="Error.Auth.SessionLocked" xml:space="preserve">
+    <value>الجلسة مقفلة. افتحها بكلمة المرور للمتابعة.</value>
+  </data>
+  <data name="Error.Auth.PasswordChangeRequired" xml:space="preserve">
+    <value>يجب تغيير كلمة المرور المؤقتة قبل المتابعة.</value>
+  </data>
+  <data name="Error.Identity.InvalidCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.AccountLocked" xml:space="preserve">
+    <value>هذا الحساب مقفل مؤقتًا بعد محاولات فاشلة كثيرة. حاول بعد بضع دقائق أو اطلب من المدير فتحه.</value>
+  </data>
+  <data name="Error.Identity.AccountDisabled" xml:space="preserve">
+    <value>هذا الحساب معطّل. اطلب من المالك أو المدير تفعيله.</value>
+  </data>
+  <data name="Error.Identity.SessionNotLocked" xml:space="preserve">
+    <value>الجلسة غير مقفلة.</value>
+  </data>
+  <data name="Error.Identity.CurrentPasswordIncorrect" xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.SetupAlreadyCompleted" xml:space="preserve">
+    <value>تم إعداد البرنامج مسبقًا. سجّل الدخول بحساب موجود.</value>
+  </data>
+  <data name="Error.Identity.RecoveryCodeInvalid" xml:space="preserve">
+    <value>رمز الاسترداد غير صحيح.</value>
+  </data>
+  <data name="Error.Identity.RecoveryLocked" xml:space="preserve">
+    <value>استرداد كلمة المرور مقفل مؤقتًا بعد محاولات فاشلة كثيرة. حاول بعد بضع دقائق.</value>
+  </data>
+  <data name="Error.Identity.RecoveryTargetInvalid" xml:space="preserve">
+    <value>اسم المستخدم هذا ليس حساب مالك نشطًا.</value>
+  </data>
+  <data name="Error.Identity.RecoveryNotConfigured" xml:space="preserve">
+    <value>لم يتم إعداد رمز استرداد بعد.</value>
+  </data>
+  <data name="Error.Identity.OverrideInvalidCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور للموافِق غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.OverrideApproverNotAuthorized" xml:space="preserve">
+    <value>هذا المستخدم غير مخوّل بالموافقة على هذا الإجراء.</value>
+  </data>
+  <data name="Error.Identity.OverrideNotAllowed" xml:space="preserve">
+    <value>موافقة المدير غير متاحة لهذا الإجراء.</value>
+  </data>
+  <data name="Error.Identity.UserNotFound" xml:space="preserve">
+    <value>لم يتم العثور على حساب المستخدم.</value>
+  </data>
+  <data name="Error.Identity.RoleNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الدور.</value>
+  </data>
+  <data name="Error.Identity.CannotManageSelf" xml:space="preserve">
+    <value>لا يمكنك تنفيذ هذا الإجراء على حسابك الخاص.</value>
+  </data>
+  <data name="Error.Identity.HierarchyViolation" xml:space="preserve">
+    <value>يمكن للمدير إدارة حسابات الكاشير فقط.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyDisabled" xml:space="preserve">
+    <value>هذا الحساب معطّل مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyEnabled" xml:space="preserve">
+    <value>هذا الحساب مفعّل مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.UserNotLockedOut" xml:space="preserve">
+    <value>هذا الحساب غير مقفل.</value>
+  </data>
+  <data name="Error.Identity.UnknownPermission" xml:space="preserve">
+    <value>إحدى الصلاحيات المختارة غير معروفة.</value>
+  </data>
+  <data name="Error.Identity.OwnerReservedPermission" xml:space="preserve">
+    <value>هذه الصلاحية مخصّصة للمالك ولا يمكن منحها لدور آخر.</value>
+  </data>
+  <data name="Error.Identity.OwnerRolePermissionsImmutable" xml:space="preserve">
+    <value>دور المالك يملك كل الصلاحيات دائمًا ولا يمكن تعديله.</value>
+  </data>
+  <data name="Error.Identity.InvalidUsername" xml:space="preserve">
+    <value>يجب أن يتكوّن اسم المستخدم من 3 إلى 32 حرفًا.</value>
+  </data>
+  <data name="Error.Identity.InvalidDisplayName" xml:space="preserve">
+    <value>أدخل اسمًا من 1 إلى 100 حرف.</value>
+  </data>
+  <data name="Error.Identity.UnsupportedLanguage" xml:space="preserve">
+    <value>اختر الإنجليزية أو العربية.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
+    <value>استخدم 8 أحرف على الأقل.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooLong" xml:space="preserve">
+    <value>استخدم 128 حرفًا كحد أقصى.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooCommon" xml:space="preserve">
+    <value>كلمة المرور هذه شائعة جدًا. اختر كلمة أخرى.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsUsername" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم المستخدم.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsStoreName" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم المحل.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsProductName" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم البرنامج.</value>
+  </data>
+  <data name="Error.Identity.PasswordSameAsCurrent" xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور الجديدة عن الحالية.</value>
+  </data>
+  <data name="Error.Identity.InvalidOverrideRequest" xml:space="preserve">
+    <value>طلب الموافقة هذا غير صالح.</value>
+  </data>
+  <data name="Error.Identity.InvalidStoreSetup" xml:space="preserve">
+    <value>راجع بيانات المحل: إحدى القيم غير صالحة.</value>
+  </data>
+  <data name="Audit.user.logged_in" xml:space="preserve">
+    <value>تسجيل دخول</value>
+  </data>
+  <data name="Audit.user.login_failed" xml:space="preserve">
+    <value>فشل تسجيل الدخول</value>
+  </data>
+  <data name="Audit.user.logged_out" xml:space="preserve">
+    <value>تسجيل خروج</value>
+  </data>
+  <data name="Audit.session.locked" xml:space="preserve">
+    <value>قفل الجلسة</value>
+  </data>
+  <data name="Audit.session.unlocked" xml:space="preserve">
+    <value>فتح الجلسة</value>
+  </data>
+  <data name="Audit.user.locked_out" xml:space="preserve">
+    <value>قفل الحساب بعد محاولات فاشلة</value>
+  </data>
+  <data name="Audit.user.unlocked" xml:space="preserve">
+    <value>فتح قفل الحساب</value>
+  </data>
+  <data name="Audit.user.password_changed" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Audit.user.password_reset" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Audit.recovery_code.used" xml:space="preserve">
+    <value>استخدام رمز الاسترداد</value>
+  </data>
+  <data name="Audit.recovery_code.use_failed" xml:space="preserve">
+    <value>رفض رمز الاسترداد</value>
+  </data>
+  <data name="Audit.recovery_code.regenerated" xml:space="preserve">
+    <value>إنشاء رمز استرداد جديد</value>
+  </data>
+  <data name="Audit.user.initial_owner_created" xml:space="preserve">
+    <value>إنشاء حساب المالك عند الإعداد</value>
+  </data>
+  <data name="Audit.user.created" xml:space="preserve">
+    <value>إنشاء مستخدم</value>
+  </data>
+  <data name="Audit.user.updated" xml:space="preserve">
+    <value>تعديل بيانات المستخدم</value>
+  </data>
+  <data name="Audit.user.disabled" xml:space="preserve">
+    <value>تعطيل مستخدم</value>
+  </data>
+  <data name="Audit.user.enabled" xml:space="preserve">
+    <value>تفعيل مستخدم</value>
+  </data>
+  <data name="Audit.user.role_changed" xml:space="preserve">
+    <value>تغيير دور المستخدم</value>
+  </data>
+  <data name="Audit.role.permissions_changed" xml:space="preserve">
+    <value>تغيير صلاحيات الدور</value>
+  </data>
+  <data name="Audit.override.granted" xml:space="preserve">
+    <value>منح الموافقة</value>
+  </data>
+  <data name="Audit.override.denied" xml:space="preserve">
+    <value>رفض الموافقة</value>
+  </data>
+  <data name="Audit.permission.denied" xml:space="preserve">
+    <value>رفض إجراء (بدون صلاحية)</value>
+  </data>
+  <data name="Common.Cancel.Button" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Common.Save.Button" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Common.Retry.Button" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+  </data>
+  <data name="Common.Back.Button" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Role.Owner" xml:space="preserve">
+    <value>المالك</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>مدير</value>
+  </data>
+  <data name="Role.Cashier" xml:space="preserve">
+    <value>أمين صندوق</value>
+  </data>
+  <data name="Role.Custom" xml:space="preserve">
+    <value>{name}</value>
+  </data>
+  <data name="Role.Unknown" xml:space="preserve">
+    <value>دور غير معروف</value>
+  </data>
+  <data name="Shell.Lock.Menu" xml:space="preserve">
+    <value>قفل الشاشة</value>
+  </data>
+  <data name="Shell.SignOut.Menu" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Shell.ChangePassword.Menu" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Shortcuts.Shell.Lock" xml:space="preserve">
+    <value>قفل الشاشة</value>
+  </data>
+  <data name="Password.Current.Label" xml:space="preserve">
+    <value>كلمة المرور الحالية</value>
+  </data>
+  <data name="Password.New.Label" xml:space="preserve">
+    <value>كلمة المرور الجديدة</value>
+  </data>
+  <data name="Password.Confirm.Label" xml:space="preserve">
+    <value>تأكيد كلمة المرور الجديدة</value>
+  </data>
+  <data name="Password.Temporary.Label" xml:space="preserve">
+    <value>كلمة مرور مؤقتة</value>
+  </data>
+  <data name="Password.Temporary.Helper" xml:space="preserve">
+    <value>على المستخدم اختيار كلمة مرور خاصة به عند أول تسجيل دخول.</value>
+  </data>
+  <data name="Password.Current.Required" xml:space="preserve">
+    <value>أدخل كلمة المرور الحالية.</value>
+  </data>
+  <data name="Password.New.Required" xml:space="preserve">
+    <value>أدخل كلمة مرور جديدة.</value>
+  </data>
+  <data name="Password.Temporary.Required" xml:space="preserve">
+    <value>أدخل كلمة مرور مؤقتة.</value>
+  </data>
+  <data name="Password.Confirm.Mismatch" xml:space="preserve">
+    <value>كلمتا المرور غير متطابقتين.</value>
+  </data>
+  <data name="Password.Change.Failed" xml:space="preserve">
+    <value>تعذّر تغيير كلمة المرور. حاول مرة أخرى.</value>
+  </data>
+  <data name="Password.Rules.Hint" xml:space="preserve">
+    <value>8 أحرف على الأقل. تجنّب كلمات المرور الشائعة واسم المستخدم.</value>
+  </data>
+  <data name="ChangePassword.Title" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="ChangePassword.Button" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="ChangePassword.Done" xml:space="preserve">
+    <value>تم تغيير كلمة المرور.</value>
+  </data>
+  <data name="StepUp.Password.Label" xml:space="preserve">
+    <value>كلمة مرورك</value>
+  </data>
+  <data name="StepUp.Password.Helper" xml:space="preserve">
+    <value>أدخل كلمة مرورك لتأكيد هذا الإجراء.</value>
+  </data>
+  <data name="StepUp.Password.Required" xml:space="preserve">
+    <value>أدخل كلمة مرورك للتأكيد.</value>
+  </data>
+  <data name="StepUp.Failed" xml:space="preserve">
+    <value>تعذّر إتمام الإجراء. حاول مرة أخرى.</value>
+  </data>
+  <data name="Authorize.StepUp.Title" xml:space="preserve">
+    <value>التأكيد بكلمة المرور</value>
+  </data>
+  <data name="Authorize.Override.Title" xml:space="preserve">
+    <value>مطلوب موافقة المدير</value>
+  </data>
+  <data name="Authorize.StepUp.Instruction" xml:space="preserve">
+    <value>أدخل كلمة مرورك للمتابعة.</value>
+  </data>
+  <data name="Authorize.Override.Instruction" xml:space="preserve">
+    <value>على المدير تسجيل الدخول للموافقة على هذا الإجراء.</value>
+  </data>
+  <data name="Authorize.Approver.Label" xml:space="preserve">
+    <value>اسم مستخدم المدير</value>
+  </data>
+  <data name="Authorize.Password.Label" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Authorize.Submit.Button" xml:space="preserve">
+    <value>موافقة</value>
+  </data>
+  <data name="Authorize.Required" xml:space="preserve">
+    <value>أدخل اسم المستخدم وكلمة المرور.</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>تسجيل الدخول</value>
+  </data>
+  <data name="Login.Username.Label" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Login.Password.Label" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="Login.SignIn.Button" xml:space="preserve">
+    <value>دخول</value>
+  </data>
+  <data name="Login.Forgot.Button" xml:space="preserve">
+    <value>نسيت كلمة مرور المالك؟</value>
+  </data>
+  <data name="Login.Language.A11yName" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Login.Error.Required" xml:space="preserve">
+    <value>أدخل اسم المستخدم وكلمة المرور.</value>
+  </data>
+  <data name="Login.Recover.Title" xml:space="preserve">
+    <value>إعادة تعيين كلمة مرور المالك</value>
+  </data>
+  <data name="Login.Recover.Instruction" xml:space="preserve">
+    <value>أدخل اسم مستخدم المالك ورمز الاسترداد الذي حفظته عند إعداد المتجر وكلمة مرور جديدة.</value>
+  </data>
+  <data name="Login.Recover.Code.Label" xml:space="preserve">
+    <value>رمز الاسترداد</value>
+  </data>
+  <data name="Login.Recover.Code.Required" xml:space="preserve">
+    <value>أدخل رمز الاسترداد.</value>
+  </data>
+  <data name="Login.Recover.Submit.Button" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Login.Back.Button" xml:space="preserve">
+    <value>العودة إلى تسجيل الدخول</value>
+  </data>
+  <data name="Login.Recover.Issued.Title" xml:space="preserve">
+    <value>احفظ رمز الاسترداد الجديد</value>
+  </data>
+  <data name="Login.Recover.Issued.Instruction" xml:space="preserve">
+    <value>الرمز القديم لم يعد صالحاً. دوّن هذا الرمز واحتفظ به في مكان آمن. يظهر مرة واحدة فقط.</value>
+  </data>
+  <data name="Login.Recover.Saved.Check" xml:space="preserve">
+    <value>لقد حفظت رمز الاسترداد</value>
+  </data>
+  <data name="Login.Recover.Continue.Button" xml:space="preserve">
+    <value>متابعة</value>
+  </data>
+  <data name="Login.Recover.Done" xml:space="preserve">
+    <value>تمت إعادة تعيين كلمة مرور المالك. سجّل الدخول بكلمة المرور الجديدة.</value>
+  </data>
+  <data name="ForcedPassword.Title" xml:space="preserve">
+    <value>اختر كلمة مرور خاصة بك</value>
+  </data>
+  <data name="ForcedPassword.Instruction" xml:space="preserve">
+    <value>سجّلت الدخول بكلمة مرور مؤقتة. اختر كلمة مرور جديدة للمتابعة.</value>
+  </data>
+  <data name="ForcedPassword.Change.Button" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="ForcedPassword.SignOut.Button" xml:space="preserve">
+    <value>تسجيل الخروج</value>
+  </data>
+  <data name="Unlock.Title" xml:space="preserve">
+    <value>الشاشة مقفلة</value>
+  </data>
+  <data name="Unlock.Instruction" xml:space="preserve">
+    <value>أدخل كلمة مرورك للمتابعة.</value>
+  </data>
+  <data name="Unlock.Button" xml:space="preserve">
+    <value>فتح القفل</value>
+  </data>
+  <data name="Unlock.Switch.Button" xml:space="preserve">
+    <value>تسجيل الدخول بحساب آخر</value>
+  </data>
+  <data name="Unlock.Error.Required" xml:space="preserve">
+    <value>أدخل كلمة المرور.</value>
+  </data>
+  <data name="FirstRun.Title" xml:space="preserve">
+    <value>إعداد YourPOS</value>
+  </data>
+  <data name="FirstRun.Step" xml:space="preserve">
+    <value>الخطوة {step} من {count}</value>
+  </data>
+  <data name="FirstRun.Store.Heading" xml:space="preserve">
+    <value>متجرك</value>
+  </data>
+  <data name="FirstRun.Store.Intro" xml:space="preserve">
+    <value>يظهر هذا على الإيصالات وفي شريط العنوان. يمكنك تغييره لاحقاً من الإعدادات.</value>
+  </data>
+  <data name="FirstRun.Store.Name.Label" xml:space="preserve">
+    <value>اسم المتجر</value>
+  </data>
+  <data name="FirstRun.Store.Name.Required" xml:space="preserve">
+    <value>أدخل اسم المتجر.</value>
+  </data>
+  <data name="FirstRun.Store.Address.Label" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="FirstRun.Store.Phone.Label" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="FirstRun.Store.TimeZone.Label" xml:space="preserve">
+    <value>المنطقة الزمنية</value>
+  </data>
+  <data name="FirstRun.Store.TimeZone.Required" xml:space="preserve">
+    <value>اختر المنطقة الزمنية.</value>
+  </data>
+  <data name="FirstRun.Store.Language.Label" xml:space="preserve">
+    <value>اللغة الافتراضية</value>
+  </data>
+  <data name="FirstRun.Currency.Heading" xml:space="preserve">
+    <value>العملة</value>
+  </data>
+  <data name="FirstRun.Currency.Intro" xml:space="preserve">
+    <value>تستخدم الأسعار والمجاميع هذه العملة. اختر نقطة انطلاق وعدّلها عند الحاجة.</value>
+  </data>
+  <data name="FirstRun.Currency.Preset.Label" xml:space="preserve">
+    <value>نقطة الانطلاق</value>
+  </data>
+  <data name="FirstRun.Currency.Code.Label" xml:space="preserve">
+    <value>رمز العملة</value>
+  </data>
+  <data name="FirstRun.Currency.Symbol.Label" xml:space="preserve">
+    <value>الرمز</value>
+  </data>
+  <data name="FirstRun.Currency.Position.Label" xml:space="preserve">
+    <value>موضع الرمز</value>
+  </data>
+  <data name="FirstRun.Currency.MinorUnits.Label" xml:space="preserve">
+    <value>المنازل العشرية</value>
+  </data>
+  <data name="FirstRun.Currency.Decimal.Label" xml:space="preserve">
+    <value>فاصل الكسور</value>
+  </data>
+  <data name="FirstRun.Currency.Group.Label" xml:space="preserve">
+    <value>فاصل الآلاف</value>
+  </data>
+  <data name="FirstRun.Currency.Denominations.Label" xml:space="preserve">
+    <value>فئات النقد</value>
+  </data>
+  <data name="FirstRun.Currency.Denominations.Helper" xml:space="preserve">
+    <value>افصل بينها بفواصل، من الأصغر إلى الأكبر. تُستخدم لأزرار النقد السريعة.</value>
+  </data>
+  <data name="FirstRun.Currency.Invalid" xml:space="preserve">
+    <value>تحقق من العملة: رمز من 3 أحرف، ورمز، و0 إلى 3 منازل عشرية، وفاصلان مختلفان من حرف واحد، وفئات مرتبة تصاعدياً.</value>
+  </data>
+  <data name="Enum.CurrencySymbolPosition.Prefix" xml:space="preserve">
+    <value>قبل المبلغ</value>
+  </data>
+  <data name="Enum.CurrencySymbolPosition.Suffix" xml:space="preserve">
+    <value>بعد المبلغ</value>
+  </data>
+  <data name="FirstRun.Owner.Heading" xml:space="preserve">
+    <value>حساب المالك</value>
+  </data>
+  <data name="FirstRun.Owner.Intro" xml:space="preserve">
+    <value>يستطيع المالك فعل كل شيء بما في ذلك إدارة المستخدمين. استخدم كلمة مرور لا يعرفها غيرك.</value>
+  </data>
+  <data name="FirstRun.Owner.Username.Label" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="FirstRun.Owner.Username.Required" xml:space="preserve">
+    <value>أدخل اسم مستخدم.</value>
+  </data>
+  <data name="FirstRun.Owner.DisplayName.Label" xml:space="preserve">
+    <value>اسمك</value>
+  </data>
+  <data name="FirstRun.Owner.DisplayName.Required" xml:space="preserve">
+    <value>أدخل اسمك.</value>
+  </data>
+  <data name="FirstRun.Owner.Password.Label" xml:space="preserve">
+    <value>كلمة المرور</value>
+  </data>
+  <data name="FirstRun.Owner.Confirm.Label" xml:space="preserve">
+    <value>تأكيد كلمة المرور</value>
+  </data>
+  <data name="FirstRun.Next.Button" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="FirstRun.Back.Button" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="FirstRun.Create.Button" xml:space="preserve">
+    <value>إنشاء المتجر</value>
+  </data>
+  <data name="FirstRun.Recovery.Heading" xml:space="preserve">
+    <value>احفظ رمز الاسترداد</value>
+  </data>
+  <data name="FirstRun.Recovery.Instruction" xml:space="preserve">
+    <value>إذا نسيت كلمة مرور المالك فهذا الرمز هو الطريقة الوحيدة للعودة. دوّنه واحتفظ به في مكان آمن. يظهر مرة واحدة فقط.</value>
+  </data>
+  <data name="FirstRun.Recovery.Saved.Check" xml:space="preserve">
+    <value>لقد حفظت رمز الاسترداد</value>
+  </data>
+  <data name="FirstRun.Finish.Button" xml:space="preserve">
+    <value>المتابعة إلى تسجيل الدخول</value>
+  </data>
+  <data name="FirstRun.Failed" xml:space="preserve">
+    <value>تعذّر إعداد المتجر. لم يُحفظ شيء. حاول مرة أخرى.</value>
+  </data>
+  <data name="Users.Title" xml:space="preserve">
+    <value>المستخدمون</value>
+  </data>
+  <data name="Users.Add.Button" xml:space="preserve">
+    <value>إضافة مستخدم</value>
+  </data>
+  <data name="Users.Edit.Button" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Users.Reset.Button" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Users.Unlock.Button" xml:space="preserve">
+    <value>فتح الحساب</value>
+  </data>
+  <data name="Users.Disable.Button" xml:space="preserve">
+    <value>تعطيل</value>
+  </data>
+  <data name="Users.Enable.Button" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+  <data name="Users.Search.Placeholder" xml:space="preserve">
+    <value>بحث باسم المستخدم أو الاسم</value>
+  </data>
+  <data name="Users.ShowDisabled.Label" xml:space="preserve">
+    <value>عرض المستخدمين المعطّلين</value>
+  </data>
+  <data name="Users.Column.Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Users.Column.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Users.Column.Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Users.Column.Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Users.Column.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Users.Empty.Heading" xml:space="preserve">
+    <value>لا يوجد مستخدمون بعد</value>
+  </data>
+  <data name="Users.Empty.Message" xml:space="preserve">
+    <value>أضف أول مستخدم للبدء.</value>
+  </data>
+  <data name="Users.NoMatches.Heading" xml:space="preserve">
+    <value>لا يوجد مستخدمون مطابقون</value>
+  </data>
+  <data name="Users.NoMatches.Message" xml:space="preserve">
+    <value>جرّب بحثاً مختلفاً أو اعرض المستخدمين المعطّلين.</value>
+  </data>
+  <data name="Users.Load.Failed" xml:space="preserve">
+    <value>تعذّر تحميل المستخدمين.</value>
+  </data>
+  <data name="Users.Language.StoreDefault" xml:space="preserve">
+    <value>الافتراضية للمتجر</value>
+  </data>
+  <data name="Users.Status.Active" xml:space="preserve">
+    <value>فعّال</value>
+  </data>
+  <data name="Users.Status.Disabled" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="Users.Status.Locked" xml:space="preserve">
+    <value>مقفل</value>
+  </data>
+  <data name="Users.Status.MustChangePassword" xml:space="preserve">
+    <value>يجب تغيير كلمة المرور</value>
+  </data>
+  <data name="Users.Create.Title" xml:space="preserve">
+    <value>إضافة مستخدم</value>
+  </data>
+  <data name="Users.Create.Button" xml:space="preserve">
+    <value>إضافة المستخدم</value>
+  </data>
+  <data name="Users.Edit.Title" xml:space="preserve">
+    <value>تعديل المستخدم</value>
+  </data>
+  <data name="Users.Field.Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="Users.Field.DisplayName" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Users.Field.Role" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Users.Field.Language" xml:space="preserve">
+    <value>اللغة المفضلة</value>
+  </data>
+  <data name="Users.Disable.Title" xml:space="preserve">
+    <value>تعطيل هذا المستخدم؟</value>
+  </data>
+  <data name="Users.Disable.Message" xml:space="preserve">
+    <value>لن يتمكن {name} من تسجيل الدخول بعد الآن. يبقى سجلّه محفوظاً ويمكنك تفعيل الحساب مجدداً.</value>
+  </data>
+  <data name="Users.Enable.Title" xml:space="preserve">
+    <value>تفعيل هذا المستخدم؟</value>
+  </data>
+  <data name="Users.Enable.Message" xml:space="preserve">
+    <value>سيتمكن {name} من تسجيل الدخول مجدداً.</value>
+  </data>
+  <data name="Users.Reset.Title" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Users.Reset.Instruction" xml:space="preserve">
+    <value>اختر كلمة مرور مؤقتة لهذا المستخدم. عليه تغييرها عند تسجيل الدخول.</value>
+  </data>
+  <data name="Users.Done.Created" xml:space="preserve">
+    <value>تمت إضافة المستخدم.</value>
+  </data>
+  <data name="Users.Done.Updated" xml:space="preserve">
+    <value>تم تحديث المستخدم.</value>
+  </data>
+  <data name="Users.Done.Disabled" xml:space="preserve">
+    <value>تم تعطيل المستخدم.</value>
+  </data>
+  <data name="Users.Done.Enabled" xml:space="preserve">
+    <value>تم تفعيل المستخدم.</value>
+  </data>
+  <data name="Users.Done.PasswordReset" xml:space="preserve">
+    <value>تم تعيين كلمة المرور المؤقتة.</value>
+  </data>
+  <data name="Users.Done.Unlocked" xml:space="preserve">
+    <value>تم فتح الحساب.</value>
+  </data>
+  <data name="Users.Unlock.Failed" xml:space="preserve">
+    <value>تعذّر فتح الحساب.</value>
+  </data>
+  <data name="Roles.Title" xml:space="preserve">
+    <value>الأدوار</value>
+  </data>
+  <data name="Roles.Role.Label" xml:space="preserve">
+    <value>الدور</value>
+  </data>
+  <data name="Roles.Owner.ReadOnly" xml:space="preserve">
+    <value>يملك دور المالك جميع الصلاحيات دائماً ولا يمكن تغييره.</value>
+  </data>
+  <data name="Roles.Reserved.Note" xml:space="preserve">
+    <value>الصلاحيات الرمادية خاصة بالمالك فقط.</value>
+  </data>
+  <data name="Roles.StepUp.Badge" xml:space="preserve">
+    <value>تطلب كلمة المرور</value>
+  </data>
+  <data name="Roles.Applies.Note" xml:space="preserve">
+    <value>تُطبَّق التغييرات عند تسجيل دخول كل شخص في المرة القادمة.</value>
+  </data>
+  <data name="Roles.Save.Button" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Roles.Revert.Button" xml:space="preserve">
+    <value>تجاهل التغييرات</value>
+  </data>
+  <data name="Roles.Save.Title" xml:space="preserve">
+    <value>حفظ صلاحيات الدور؟</value>
+  </data>
+  <data name="Roles.Save.Message" xml:space="preserve">
+    <value>سيتم تحديث دور {role}. يحصل أصحاب هذا الدور على الصلاحيات الجديدة عند تسجيل دخولهم في المرة القادمة.</value>
+  </data>
+  <data name="Roles.Status.Saved" xml:space="preserve">
+    <value>تم حفظ صلاحيات الدور.</value>
+  </data>
+  <data name="Roles.Load.Failed" xml:space="preserve">
+    <value>تعذّر تحميل الأدوار.</value>
+  </data>
+  <data name="PermissionGroup.sales" xml:space="preserve">
+    <value>المبيعات</value>
+  </data>
+  <data name="PermissionGroup.returns" xml:space="preserve">
+    <value>المرتجعات</value>
+  </data>
+  <data name="PermissionGroup.products" xml:space="preserve">
+    <value>المنتجات</value>
+  </data>
+  <data name="PermissionGroup.categories" xml:space="preserve">
+    <value>الفئات</value>
+  </data>
+  <data name="PermissionGroup.inventory" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="PermissionGroup.suppliers" xml:space="preserve">
+    <value>الموردون</value>
+  </data>
+  <data name="PermissionGroup.purchases" xml:space="preserve">
+    <value>المشتريات</value>
+  </data>
+  <data name="PermissionGroup.customers" xml:space="preserve">
+    <value>الزبائن</value>
+  </data>
+  <data name="PermissionGroup.expenses" xml:space="preserve">
+    <value>المصاريف</value>
+  </data>
+  <data name="PermissionGroup.cash" xml:space="preserve">
+    <value>الصندوق</value>
+  </data>
+  <data name="PermissionGroup.reports" xml:space="preserve">
+    <value>التقارير</value>
+  </data>
+  <data name="PermissionGroup.dashboard" xml:space="preserve">
+    <value>لوحة المعلومات</value>
+  </data>
+  <data name="PermissionGroup.users" xml:space="preserve">
+    <value>المستخدمون</value>
+  </data>
+  <data name="PermissionGroup.roles" xml:space="preserve">
+    <value>الأدوار</value>
+  </data>
+  <data name="PermissionGroup.settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="PermissionGroup.audit" xml:space="preserve">
+    <value>سجل التدقيق</value>
+  </data>
+  <data name="PermissionGroup.backup" xml:space="preserve">
+    <value>النسخ الاحتياطي</value>
+  </data>
+  <data name="PermissionGroup.license" xml:space="preserve">
+    <value>الترخيص</value>
+  </data>
+  <data name="PermissionGroup.data" xml:space="preserve">
+    <value>البيانات</value>
+  </data>
+  <data name="Permission.sales.create" xml:space="preserve">
+    <value>إجراء مبيعات</value>
+  </data>
+  <data name="Permission.sales.discount.apply" xml:space="preserve">
+    <value>تطبيق خصومات</value>
+  </data>
+  <data name="Permission.sales.discount.override" xml:space="preserve">
+    <value>تجاوز حدود الخصم</value>
+  </data>
+  <data name="Permission.sales.receipt.reprint" xml:space="preserve">
+    <value>إعادة طباعة الإيصالات</value>
+  </data>
+  <data name="Permission.sales.view" xml:space="preserve">
+    <value>عرض المبيعات</value>
+  </data>
+  <data name="Permission.sales.draft.void" xml:space="preserve">
+    <value>إلغاء المبيعات قيد التنفيذ</value>
+  </data>
+  <data name="Permission.returns.create" xml:space="preserve">
+    <value>تنفيذ المرتجعات</value>
+  </data>
+  <data name="Permission.returns.view" xml:space="preserve">
+    <value>عرض المرتجعات</value>
+  </data>
+  <data name="Permission.products.view" xml:space="preserve">
+    <value>عرض المنتجات</value>
+  </data>
+  <data name="Permission.products.manage" xml:space="preserve">
+    <value>إدارة المنتجات</value>
+  </data>
+  <data name="Permission.categories.manage" xml:space="preserve">
+    <value>إدارة الفئات</value>
+  </data>
+  <data name="Permission.inventory.view" xml:space="preserve">
+    <value>عرض المخزون</value>
+  </data>
+  <data name="Permission.inventory.adjust" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="Permission.inventory.cost.correct" xml:space="preserve">
+    <value>تصحيح متوسط التكلفة</value>
+  </data>
+  <data name="Permission.inventory.reconcile" xml:space="preserve">
+    <value>إعادة احتساب كميات المخزون</value>
+  </data>
+  <data name="Permission.suppliers.manage" xml:space="preserve">
+    <value>إدارة الموردين</value>
+  </data>
+  <data name="Permission.purchases.create" xml:space="preserve">
+    <value>استلام المشتريات</value>
+  </data>
+  <data name="Permission.purchases.view" xml:space="preserve">
+    <value>عرض المشتريات</value>
+  </data>
+  <data name="Permission.customers.view" xml:space="preserve">
+    <value>عرض الزبائن</value>
+  </data>
+  <data name="Permission.customers.manage" xml:space="preserve">
+    <value>إدارة الزبائن</value>
+  </data>
+  <data name="Permission.expenses.create" xml:space="preserve">
+    <value>تسجيل المصاريف</value>
+  </data>
+  <data name="Permission.expenses.view" xml:space="preserve">
+    <value>عرض المصاريف</value>
+  </data>
+  <data name="Permission.expenses.void" xml:space="preserve">
+    <value>إلغاء المصاريف</value>
+  </data>
+  <data name="Permission.expenses.categories.manage" xml:space="preserve">
+    <value>إدارة فئات المصاريف</value>
+  </data>
+  <data name="Permission.cash.session.open" xml:space="preserve">
+    <value>فتح وردية</value>
+  </data>
+  <data name="Permission.cash.session.close" xml:space="preserve">
+    <value>إغلاق وردية</value>
+  </data>
+  <data name="Permission.cash.movement.create" xml:space="preserve">
+    <value>إضافة نقد أو سحبه</value>
+  </data>
+  <data name="Permission.cash.drawer.open" xml:space="preserve">
+    <value>فتح درج النقد</value>
+  </data>
+  <data name="Permission.cash.session.view" xml:space="preserve">
+    <value>عرض الورديات</value>
+  </data>
+  <data name="Permission.reports.view" xml:space="preserve">
+    <value>عرض التقارير</value>
+  </data>
+  <data name="Permission.reports.profit.view" xml:space="preserve">
+    <value>عرض تقارير الأرباح</value>
+  </data>
+  <data name="Permission.dashboard.view" xml:space="preserve">
+    <value>عرض لوحة المعلومات</value>
+  </data>
+  <data name="Permission.users.manage" xml:space="preserve">
+    <value>إدارة المستخدمين</value>
+  </data>
+  <data name="Permission.roles.manage" xml:space="preserve">
+    <value>إدارة الأدوار</value>
+  </data>
+  <data name="Permission.settings.manage" xml:space="preserve">
+    <value>تغيير إعدادات المتجر</value>
+  </data>
+  <data name="Permission.settings.device.manage" xml:space="preserve">
+    <value>إدارة إعدادات الطابعة والماسح</value>
+  </data>
+  <data name="Permission.audit.view" xml:space="preserve">
+    <value>عرض سجل التدقيق</value>
+  </data>
+  <data name="Permission.backup.create" xml:space="preserve">
+    <value>إنشاء نسخ احتياطية</value>
+  </data>
+  <data name="Permission.backup.restore" xml:space="preserve">
+    <value>استعادة النسخ الاحتياطية</value>
+  </data>
+  <data name="Permission.license.view" xml:space="preserve">
+    <value>عرض الترخيص</value>
+  </data>
+  <data name="Permission.license.manage" xml:space="preserve">
+    <value>إدارة الترخيص</value>
+  </data>
+  <data name="Permission.data.export" xml:space="preserve">
+    <value>تصدير البيانات</value>
+  </data>
 </root>

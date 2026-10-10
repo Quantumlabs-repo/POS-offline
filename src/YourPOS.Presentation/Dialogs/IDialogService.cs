@@ -16,6 +16,9 @@ public interface IDialogService
     /// <summary>Asks for one line of text; <see langword="null"/> on cancel.</summary>
     Task<string?> PromptAsync(PromptRequest request, CancellationToken ct = default);
 
+    /// <summary>Cancels every open and queued dialog (session lock / sign out).</summary>
+    void CancelAll();
+
     /// <summary>Shows a custom dialog and awaits its result (<see langword="default"/> after cancel).</summary>
     Task<TResult?> ShowAsync<TResult>(DialogViewModel<TResult> dialog, CancellationToken ct = default);
 }

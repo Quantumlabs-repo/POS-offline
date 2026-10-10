@@ -170,6 +170,28 @@ public sealed partial class StartupViewModel : ObservableObject, IStartupGateHos
     /// <summary>Runs the whole sequence. A second call while running returns the same task.</summary>
     public Task RunAsync(CancellationToken ct = default) => _run ??= RunCoreAsync(ct);
 
+    /// <summary>
+    /// Runs the gates with <c>Order</c> at or above <paramref name="minimumOrder"/> again (after a sign out or a switch of
+    /// user), then raises <see cref="Completed"/> so the shell is entered once more.
+    /// </summary>
+    public async Task RunGatesAsync(int minimumOrder, CancellationToken ct = default)
+    {
+        try
+        {
+            foreach (var gate in _gates.Where(gate => gate.Order >= minimumOrder))
+            {
+                await gate.RunAsync(this, ct);
+            }
+
+            Stage = StartupStage.Completed;
+            Completed?.Invoke(this, EventArgs.Empty);
+        }
+        catch (OperationCanceledException)
+        {
+            // Shutdown while signing in: nothing to report.
+        }
+    }
+
     public void Dispose()
     {
         _localization.LanguageChanged -= OnLanguageChanged;

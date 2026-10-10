@@ -11,6 +11,8 @@ public sealed class DialogService(DialogHostViewModel host) : IDialogService
     public Task<string?> PromptAsync(PromptRequest request, CancellationToken ct = default)
         => ShowAsync(new PromptDialogViewModel(request), ct);
 
+    public void CancelAll() => host.CancelAll();
+
     public Task<TResult?> ShowAsync<TResult>(DialogViewModel<TResult> dialog, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(dialog);

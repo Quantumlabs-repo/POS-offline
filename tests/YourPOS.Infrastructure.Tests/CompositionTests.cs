@@ -2,7 +2,13 @@ using Microsoft.Extensions.DependencyInjection;
 using YourPOS.Application;
 using YourPOS.Application.Abstractions;
 using YourPOS.Application.Abstractions.Audit;
+using YourPOS.Application.Abstractions.Identity;
 using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Application.Abstractions.Settings;
+using YourPOS.Infrastructure.Persistence.Identity;
+using YourPOS.Infrastructure.Persistence.Repositories;
+using YourPOS.Infrastructure.Persistence.Settings;
+using YourPOS.Infrastructure.Security;
 using YourPOS.Infrastructure.Tests.TestSupport;
 using YourPOS.Infrastructure.Time;
 
@@ -26,12 +32,19 @@ public sealed class CompositionTests
     }
 
     [Fact]
-    public async Task Security_counter_writer_placeholder_fails_clearly_until_phase_4()
+    public void Identity_ports_resolve_to_the_persistence_adapters()
     {
         using var provider = ServiceFactory.Build(ServiceFactory.Config());
-        var entry = new AuditEntry("user.login_failed", "user", null, new Dictionary<string, object?>());
+        using var scope = provider.CreateScope();
+        var services = scope.ServiceProvider;
 
-        (await Should.ThrowAsync<InvalidOperationException>(() => provider.GetRequiredService<ISecurityCounterWriter>()
-            .WriteAsync(new SecurityCounterWrite("login", null, entry), default))).Message.ShouldContain("Phase 4");
+        services.GetRequiredService<ISecurityCounterWriter>().ShouldBeOfType<SecurityCounterWriter>();
+        services.GetRequiredService<IUserRepository>().ShouldBeOfType<UserRepository>();
+        services.GetRequiredService<IRoleRepository>().ShouldBeOfType<RoleRepository>();
+        services.GetRequiredService<IOwnerRecoveryStore>().ShouldBeOfType<OwnerRecoveryStore>();
+        services.GetRequiredService<IFirstRunSetupLock>().ShouldBeOfType<FirstRunSetupLock>();
+        services.GetRequiredService<IIdentityQueries>().ShouldBeOfType<IdentityQueries>();
+        services.GetRequiredService<IBusinessSettingsStore>().ShouldBeOfType<BusinessSettingsStore>();
+        services.GetRequiredService<IPasswordHasher>().ShouldBeOfType<Pbkdf2PasswordHasher>();
     }
 }

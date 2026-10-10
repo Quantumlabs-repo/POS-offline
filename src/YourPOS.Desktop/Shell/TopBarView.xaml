@@ -90,6 +90,10 @@
                       ItemsSource="{Binding Languages}"
                       ItemContainerStyle="{StaticResource MenuItem.Option}"
                       IsEnabled="{Binding IsLanguageSwitchEnabled}" />
+            <Separator />
+            <MenuItem Header="{loc:Tr Shell.ChangePassword.Menu}" Command="{Binding ChangePasswordCommand}" />
+            <MenuItem Header="{loc:Tr Shell.Lock.Menu}" Command="{Binding LockCommand}" InputGestureText="Ctrl+L" />
+            <MenuItem Header="{loc:Tr Shell.SignOut.Menu}" Command="{Binding SignOutCommand}" />
           </ContextMenu>
         </Button.ContextMenu>
       </Button>

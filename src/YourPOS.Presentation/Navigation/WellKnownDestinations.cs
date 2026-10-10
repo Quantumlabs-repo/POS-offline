@@ -10,5 +10,7 @@ public static class WellKnownDestinations
     public const string Dashboard = "dashboard";
     public const string License = "license";
     public const string HardwareSettings = "settings.hardware";
+    public const string Users = "users";
+    public const string Roles = "roles";
     public const string ComponentGallery = "debug.gallery";
 }

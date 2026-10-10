@@ -903,4 +903,856 @@
   <data name="Gallery.Progress.Label" xml:space="preserve">
     <value>Progress</value>
   </data>
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>Enter your password again to confirm this action.</value>
+  </data>
+  <data name="Error.Auth.SessionLocked" xml:space="preserve">
+    <value>The session is locked. Unlock it with your password to continue.</value>
+  </data>
+  <data name="Error.Auth.PasswordChangeRequired" xml:space="preserve">
+    <value>You must change your temporary password before continuing.</value>
+  </data>
+  <data name="Error.Identity.InvalidCredentials" xml:space="preserve">
+    <value>Username or password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.AccountLocked" xml:space="preserve">
+    <value>This account is temporarily locked after too many failed attempts. Try again in a few minutes or ask a manager to unlock it.</value>
+  </data>
+  <data name="Error.Identity.AccountDisabled" xml:space="preserve">
+    <value>This account is disabled. Ask the owner or a manager to enable it.</value>
+  </data>
+  <data name="Error.Identity.SessionNotLocked" xml:space="preserve">
+    <value>The session is not locked.</value>
+  </data>
+  <data name="Error.Identity.CurrentPasswordIncorrect" xml:space="preserve">
+    <value>The current password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.SetupAlreadyCompleted" xml:space="preserve">
+    <value>Setup is already complete. Sign in with an existing account.</value>
+  </data>
+  <data name="Error.Identity.RecoveryCodeInvalid" xml:space="preserve">
+    <value>The recovery code is incorrect.</value>
+  </data>
+  <data name="Error.Identity.RecoveryLocked" xml:space="preserve">
+    <value>Password recovery is temporarily locked after too many failed attempts. Try again in a few minutes.</value>
+  </data>
+  <data name="Error.Identity.RecoveryTargetInvalid" xml:space="preserve">
+    <value>This username is not an active owner account.</value>
+  </data>
+  <data name="Error.Identity.RecoveryNotConfigured" xml:space="preserve">
+    <value>No recovery code has been set up yet.</value>
+  </data>
+  <data name="Error.Identity.OverrideInvalidCredentials" xml:space="preserve">
+    <value>The approver's username or password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.OverrideApproverNotAuthorized" xml:space="preserve">
+    <value>This user is not allowed to approve this action.</value>
+  </data>
+  <data name="Error.Identity.OverrideNotAllowed" xml:space="preserve">
+    <value>Manager approval is not available for this action.</value>
+  </data>
+  <data name="Error.Identity.UserNotFound" xml:space="preserve">
+    <value>The user account was not found.</value>
+  </data>
+  <data name="Error.Identity.RoleNotFound" xml:space="preserve">
+    <value>The role was not found.</value>
+  </data>
+  <data name="Error.Identity.CannotManageSelf" xml:space="preserve">
+    <value>You cannot do this to your own account.</value>
+  </data>
+  <data name="Error.Identity.HierarchyViolation" xml:space="preserve">
+    <value>Managers can manage cashier accounts only.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyDisabled" xml:space="preserve">
+    <value>This account is already disabled.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyEnabled" xml:space="preserve">
+    <value>This account is already enabled.</value>
+  </data>
+  <data name="Error.Identity.UserNotLockedOut" xml:space="preserve">
+    <value>This account is not locked.</value>
+  </data>
+  <data name="Error.Identity.UnknownPermission" xml:space="preserve">
+    <value>One of the selected permissions is not recognized.</value>
+  </data>
+  <data name="Error.Identity.OwnerReservedPermission" xml:space="preserve">
+    <value>This permission is reserved for the owner and cannot be given to another role.</value>
+  </data>
+  <data name="Error.Identity.OwnerRolePermissionsImmutable" xml:space="preserve">
+    <value>The owner role always has every permission and cannot be edited.</value>
+  </data>
+  <data name="Error.Identity.InvalidUsername" xml:space="preserve">
+    <value>Usernames must be 3 to 32 characters.</value>
+  </data>
+  <data name="Error.Identity.InvalidDisplayName" xml:space="preserve">
+    <value>Enter a name of 1 to 100 characters.</value>
+  </data>
+  <data name="Error.Identity.UnsupportedLanguage" xml:space="preserve">
+    <value>Choose English or Arabic.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
+    <value>Use at least 8 characters.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooLong" xml:space="preserve">
+    <value>Use at most 128 characters.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooCommon" xml:space="preserve">
+    <value>This password is too common. Choose another one.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsUsername" xml:space="preserve">
+    <value>The password must not contain the username.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsStoreName" xml:space="preserve">
+    <value>The password must not contain the store name.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsProductName" xml:space="preserve">
+    <value>The password must not contain the program name.</value>
+  </data>
+  <data name="Error.Identity.PasswordSameAsCurrent" xml:space="preserve">
+    <value>The new password must be different from the current one.</value>
+  </data>
+  <data name="Error.Identity.InvalidOverrideRequest" xml:space="preserve">
+    <value>This approval request is not valid.</value>
+  </data>
+  <data name="Error.Identity.InvalidStoreSetup" xml:space="preserve">
+    <value>Check the store details: one of the values is not valid.</value>
+  </data>
+  <data name="Audit.user.logged_in" xml:space="preserve">
+    <value>Signed in</value>
+  </data>
+  <data name="Audit.user.login_failed" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Audit.user.logged_out" xml:space="preserve">
+    <value>Signed out</value>
+  </data>
+  <data name="Audit.session.locked" xml:space="preserve">
+    <value>Session locked</value>
+  </data>
+  <data name="Audit.session.unlocked" xml:space="preserve">
+    <value>Session unlocked</value>
+  </data>
+  <data name="Audit.user.locked_out" xml:space="preserve">
+    <value>Account locked after failed attempts</value>
+  </data>
+  <data name="Audit.user.unlocked" xml:space="preserve">
+    <value>Account unlocked</value>
+  </data>
+  <data name="Audit.user.password_changed" xml:space="preserve">
+    <value>Password changed</value>
+  </data>
+  <data name="Audit.user.password_reset" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Audit.recovery_code.used" xml:space="preserve">
+    <value>Recovery code used</value>
+  </data>
+  <data name="Audit.recovery_code.use_failed" xml:space="preserve">
+    <value>Recovery code rejected</value>
+  </data>
+  <data name="Audit.recovery_code.regenerated" xml:space="preserve">
+    <value>Recovery code regenerated</value>
+  </data>
+  <data name="Audit.user.initial_owner_created" xml:space="preserve">
+    <value>Owner account created at setup</value>
+  </data>
+  <data name="Audit.user.created" xml:space="preserve">
+    <value>User created</value>
+  </data>
+  <data name="Audit.user.updated" xml:space="preserve">
+    <value>User details changed</value>
+  </data>
+  <data name="Audit.user.disabled" xml:space="preserve">
+    <value>User disabled</value>
+  </data>
+  <data name="Audit.user.enabled" xml:space="preserve">
+    <value>User enabled</value>
+  </data>
+  <data name="Audit.user.role_changed" xml:space="preserve">
+    <value>User role changed</value>
+  </data>
+  <data name="Audit.role.permissions_changed" xml:space="preserve">
+    <value>Role permissions changed</value>
+  </data>
+  <data name="Audit.override.granted" xml:space="preserve">
+    <value>Approval granted</value>
+  </data>
+  <data name="Audit.override.denied" xml:space="preserve">
+    <value>Approval denied</value>
+  </data>
+  <data name="Audit.permission.denied" xml:space="preserve">
+    <value>Action denied (no permission)</value>
+  </data>
+  <data name="Common.Cancel.Button" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Save.Button" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Retry.Button" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Common.Back.Button" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Role.Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="Role.Cashier" xml:space="preserve">
+    <value>Cashier</value>
+  </data>
+  <data name="Role.Custom" xml:space="preserve">
+    <value>{name}</value>
+  </data>
+  <data name="Role.Unknown" xml:space="preserve">
+    <value>Unknown role</value>
+  </data>
+  <data name="Shell.Lock.Menu" xml:space="preserve">
+    <value>Lock</value>
+  </data>
+  <data name="Shell.SignOut.Menu" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Shell.ChangePassword.Menu" xml:space="preserve">
+    <value>Change my password</value>
+  </data>
+  <data name="Shortcuts.Shell.Lock" xml:space="preserve">
+    <value>Lock the screen</value>
+  </data>
+  <data name="Password.Current.Label" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="Password.New.Label" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="Password.Confirm.Label" xml:space="preserve">
+    <value>Confirm new password</value>
+  </data>
+  <data name="Password.Temporary.Label" xml:space="preserve">
+    <value>Temporary password</value>
+  </data>
+  <data name="Password.Temporary.Helper" xml:space="preserve">
+    <value>The person must choose their own password the first time they sign in.</value>
+  </data>
+  <data name="Password.Current.Required" xml:space="preserve">
+    <value>Enter your current password.</value>
+  </data>
+  <data name="Password.New.Required" xml:space="preserve">
+    <value>Enter a new password.</value>
+  </data>
+  <data name="Password.Temporary.Required" xml:space="preserve">
+    <value>Enter a temporary password.</value>
+  </data>
+  <data name="Password.Confirm.Mismatch" xml:space="preserve">
+    <value>The two passwords do not match.</value>
+  </data>
+  <data name="Password.Change.Failed" xml:space="preserve">
+    <value>The password could not be changed. Try again.</value>
+  </data>
+  <data name="Password.Rules.Hint" xml:space="preserve">
+    <value>At least 8 characters. Avoid common passwords and your username.</value>
+  </data>
+  <data name="ChangePassword.Title" xml:space="preserve">
+    <value>Change my password</value>
+  </data>
+  <data name="ChangePassword.Button" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="ChangePassword.Done" xml:space="preserve">
+    <value>Your password was changed.</value>
+  </data>
+  <data name="StepUp.Password.Label" xml:space="preserve">
+    <value>Your password</value>
+  </data>
+  <data name="StepUp.Password.Helper" xml:space="preserve">
+    <value>Enter your own password to confirm this action.</value>
+  </data>
+  <data name="StepUp.Password.Required" xml:space="preserve">
+    <value>Enter your password to confirm.</value>
+  </data>
+  <data name="StepUp.Failed" xml:space="preserve">
+    <value>The action could not be completed. Try again.</value>
+  </data>
+  <data name="Authorize.StepUp.Title" xml:space="preserve">
+    <value>Confirm with your password</value>
+  </data>
+  <data name="Authorize.Override.Title" xml:space="preserve">
+    <value>Manager approval needed</value>
+  </data>
+  <data name="Authorize.StepUp.Instruction" xml:space="preserve">
+    <value>Enter your password to continue.</value>
+  </data>
+  <data name="Authorize.Override.Instruction" xml:space="preserve">
+    <value>A manager must sign in to approve this action.</value>
+  </data>
+  <data name="Authorize.Approver.Label" xml:space="preserve">
+    <value>Manager username</value>
+  </data>
+  <data name="Authorize.Password.Label" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Authorize.Submit.Button" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Authorize.Required" xml:space="preserve">
+    <value>Enter the username and password.</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.Username.Label" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Login.Password.Label" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login.SignIn.Button" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.Forgot.Button" xml:space="preserve">
+    <value>Forgot the Owner password?</value>
+  </data>
+  <data name="Login.Language.A11yName" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Login.Error.Required" xml:space="preserve">
+    <value>Enter your username and password.</value>
+  </data>
+  <data name="Login.Recover.Title" xml:space="preserve">
+    <value>Reset the Owner password</value>
+  </data>
+  <data name="Login.Recover.Instruction" xml:space="preserve">
+    <value>Enter the Owner username, the recovery code you saved when the store was set up, and a new password.</value>
+  </data>
+  <data name="Login.Recover.Code.Label" xml:space="preserve">
+    <value>Recovery code</value>
+  </data>
+  <data name="Login.Recover.Code.Required" xml:space="preserve">
+    <value>Enter the recovery code.</value>
+  </data>
+  <data name="Login.Recover.Submit.Button" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Login.Back.Button" xml:space="preserve">
+    <value>Back to sign in</value>
+  </data>
+  <data name="Login.Recover.Issued.Title" xml:space="preserve">
+    <value>Save your new recovery code</value>
+  </data>
+  <data name="Login.Recover.Issued.Instruction" xml:space="preserve">
+    <value>The old code no longer works. Write this one down and keep it somewhere safe. It is shown only once.</value>
+  </data>
+  <data name="Login.Recover.Saved.Check" xml:space="preserve">
+    <value>I have saved the recovery code</value>
+  </data>
+  <data name="Login.Recover.Continue.Button" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Login.Recover.Done" xml:space="preserve">
+    <value>The Owner password was reset. Sign in with the new password.</value>
+  </data>
+  <data name="ForcedPassword.Title" xml:space="preserve">
+    <value>Choose your own password</value>
+  </data>
+  <data name="ForcedPassword.Instruction" xml:space="preserve">
+    <value>You signed in with a temporary password. Choose a new password to continue.</value>
+  </data>
+  <data name="ForcedPassword.Change.Button" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="ForcedPassword.SignOut.Button" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Unlock.Title" xml:space="preserve">
+    <value>Screen locked</value>
+  </data>
+  <data name="Unlock.Instruction" xml:space="preserve">
+    <value>Enter your password to continue.</value>
+  </data>
+  <data name="Unlock.Button" xml:space="preserve">
+    <value>Unlock</value>
+  </data>
+  <data name="Unlock.Switch.Button" xml:space="preserve">
+    <value>Sign in as someone else</value>
+  </data>
+  <data name="Unlock.Error.Required" xml:space="preserve">
+    <value>Enter your password.</value>
+  </data>
+  <data name="FirstRun.Title" xml:space="preserve">
+    <value>Set up YourPOS</value>
+  </data>
+  <data name="FirstRun.Step" xml:space="preserve">
+    <value>Step {step} of {count}</value>
+  </data>
+  <data name="FirstRun.Store.Heading" xml:space="preserve">
+    <value>Your store</value>
+  </data>
+  <data name="FirstRun.Store.Intro" xml:space="preserve">
+    <value>This appears on receipts and in the title bar. You can change it later in Settings.</value>
+  </data>
+  <data name="FirstRun.Store.Name.Label" xml:space="preserve">
+    <value>Store name</value>
+  </data>
+  <data name="FirstRun.Store.Name.Required" xml:space="preserve">
+    <value>Enter the store name.</value>
+  </data>
+  <data name="FirstRun.Store.Address.Label" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="FirstRun.Store.Phone.Label" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="FirstRun.Store.TimeZone.Label" xml:space="preserve">
+    <value>Time zone</value>
+  </data>
+  <data name="FirstRun.Store.TimeZone.Required" xml:space="preserve">
+    <value>Choose a time zone.</value>
+  </data>
+  <data name="FirstRun.Store.Language.Label" xml:space="preserve">
+    <value>Default language</value>
+  </data>
+  <data name="FirstRun.Currency.Heading" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="FirstRun.Currency.Intro" xml:space="preserve">
+    <value>Prices and totals use this currency. Pick a starting point and adjust it if needed.</value>
+  </data>
+  <data name="FirstRun.Currency.Preset.Label" xml:space="preserve">
+    <value>Starting point</value>
+  </data>
+  <data name="FirstRun.Currency.Code.Label" xml:space="preserve">
+    <value>Currency code</value>
+  </data>
+  <data name="FirstRun.Currency.Symbol.Label" xml:space="preserve">
+    <value>Symbol</value>
+  </data>
+  <data name="FirstRun.Currency.Position.Label" xml:space="preserve">
+    <value>Symbol position</value>
+  </data>
+  <data name="FirstRun.Currency.MinorUnits.Label" xml:space="preserve">
+    <value>Decimal places</value>
+  </data>
+  <data name="FirstRun.Currency.Decimal.Label" xml:space="preserve">
+    <value>Decimal separator</value>
+  </data>
+  <data name="FirstRun.Currency.Group.Label" xml:space="preserve">
+    <value>Thousands separator</value>
+  </data>
+  <data name="FirstRun.Currency.Denominations.Label" xml:space="preserve">
+    <value>Cash denominations</value>
+  </data>
+  <data name="FirstRun.Currency.Denominations.Helper" xml:space="preserve">
+    <value>Separate with commas, smallest first. Used for quick cash buttons.</value>
+  </data>
+  <data name="FirstRun.Currency.Invalid" xml:space="preserve">
+    <value>Check the currency: a 3-letter code, a symbol, 0 to 3 decimal places, two different one-character separators and ascending denominations.</value>
+  </data>
+  <data name="Enum.CurrencySymbolPosition.Prefix" xml:space="preserve">
+    <value>Before the amount</value>
+  </data>
+  <data name="Enum.CurrencySymbolPosition.Suffix" xml:space="preserve">
+    <value>After the amount</value>
+  </data>
+  <data name="FirstRun.Owner.Heading" xml:space="preserve">
+    <value>Owner account</value>
+  </data>
+  <data name="FirstRun.Owner.Intro" xml:space="preserve">
+    <value>The Owner can do everything, including managing users. Use a password only you know.</value>
+  </data>
+  <data name="FirstRun.Owner.Username.Label" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="FirstRun.Owner.Username.Required" xml:space="preserve">
+    <value>Enter a username.</value>
+  </data>
+  <data name="FirstRun.Owner.DisplayName.Label" xml:space="preserve">
+    <value>Your name</value>
+  </data>
+  <data name="FirstRun.Owner.DisplayName.Required" xml:space="preserve">
+    <value>Enter your name.</value>
+  </data>
+  <data name="FirstRun.Owner.Password.Label" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="FirstRun.Owner.Confirm.Label" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="FirstRun.Next.Button" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="FirstRun.Back.Button" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="FirstRun.Create.Button" xml:space="preserve">
+    <value>Create store</value>
+  </data>
+  <data name="FirstRun.Recovery.Heading" xml:space="preserve">
+    <value>Save your recovery code</value>
+  </data>
+  <data name="FirstRun.Recovery.Instruction" xml:space="preserve">
+    <value>If you ever forget the Owner password, this code is the only way back in. Write it down and keep it somewhere safe. It is shown only once.</value>
+  </data>
+  <data name="FirstRun.Recovery.Saved.Check" xml:space="preserve">
+    <value>I have saved the recovery code</value>
+  </data>
+  <data name="FirstRun.Finish.Button" xml:space="preserve">
+    <value>Continue to sign in</value>
+  </data>
+  <data name="FirstRun.Failed" xml:space="preserve">
+    <value>The store could not be set up. Nothing was saved. Try again.</value>
+  </data>
+  <data name="Users.Title" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Users.Add.Button" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="Users.Edit.Button" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Users.Reset.Button" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Users.Unlock.Button" xml:space="preserve">
+    <value>Unlock account</value>
+  </data>
+  <data name="Users.Disable.Button" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Users.Enable.Button" xml:space="preserve">
+    <value>Enable</value>
+  </data>
+  <data name="Users.Search.Placeholder" xml:space="preserve">
+    <value>Search by username or name</value>
+  </data>
+  <data name="Users.ShowDisabled.Label" xml:space="preserve">
+    <value>Show disabled users</value>
+  </data>
+  <data name="Users.Column.Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Users.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Users.Column.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Users.Column.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Users.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Users.Empty.Heading" xml:space="preserve">
+    <value>No users yet</value>
+  </data>
+  <data name="Users.Empty.Message" xml:space="preserve">
+    <value>Add the first user to get started.</value>
+  </data>
+  <data name="Users.NoMatches.Heading" xml:space="preserve">
+    <value>No users match</value>
+  </data>
+  <data name="Users.NoMatches.Message" xml:space="preserve">
+    <value>Try a different search or show disabled users.</value>
+  </data>
+  <data name="Users.Load.Failed" xml:space="preserve">
+    <value>The users could not be loaded.</value>
+  </data>
+  <data name="Users.Language.StoreDefault" xml:space="preserve">
+    <value>Store default</value>
+  </data>
+  <data name="Users.Status.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Users.Status.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Users.Status.Locked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="Users.Status.MustChangePassword" xml:space="preserve">
+    <value>Must change password</value>
+  </data>
+  <data name="Users.Create.Title" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="Users.Create.Button" xml:space="preserve">
+    <value>Add user</value>
+  </data>
+  <data name="Users.Edit.Title" xml:space="preserve">
+    <value>Edit user</value>
+  </data>
+  <data name="Users.Field.Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Users.Field.DisplayName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Users.Field.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Users.Field.Language" xml:space="preserve">
+    <value>Preferred language</value>
+  </data>
+  <data name="Users.Disable.Title" xml:space="preserve">
+    <value>Disable this user?</value>
+  </data>
+  <data name="Users.Disable.Message" xml:space="preserve">
+    <value>{name} will no longer be able to sign in. Their history is kept and you can enable the account again.</value>
+  </data>
+  <data name="Users.Enable.Title" xml:space="preserve">
+    <value>Enable this user?</value>
+  </data>
+  <data name="Users.Enable.Message" xml:space="preserve">
+    <value>{name} will be able to sign in again.</value>
+  </data>
+  <data name="Users.Reset.Title" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Users.Reset.Instruction" xml:space="preserve">
+    <value>Choose a temporary password for this user. They must change it when they sign in.</value>
+  </data>
+  <data name="Users.Done.Created" xml:space="preserve">
+    <value>User added.</value>
+  </data>
+  <data name="Users.Done.Updated" xml:space="preserve">
+    <value>User updated.</value>
+  </data>
+  <data name="Users.Done.Disabled" xml:space="preserve">
+    <value>User disabled.</value>
+  </data>
+  <data name="Users.Done.Enabled" xml:space="preserve">
+    <value>User enabled.</value>
+  </data>
+  <data name="Users.Done.PasswordReset" xml:space="preserve">
+    <value>Temporary password set.</value>
+  </data>
+  <data name="Users.Done.Unlocked" xml:space="preserve">
+    <value>Account unlocked.</value>
+  </data>
+  <data name="Users.Unlock.Failed" xml:space="preserve">
+    <value>The account could not be unlocked.</value>
+  </data>
+  <data name="Roles.Title" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Roles.Role.Label" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Roles.Owner.ReadOnly" xml:space="preserve">
+    <value>The Owner role always has every permission and cannot be changed.</value>
+  </data>
+  <data name="Roles.Reserved.Note" xml:space="preserve">
+    <value>Greyed permissions belong to the Owner only.</value>
+  </data>
+  <data name="Roles.StepUp.Badge" xml:space="preserve">
+    <value>Asks for password</value>
+  </data>
+  <data name="Roles.Applies.Note" xml:space="preserve">
+    <value>Changes apply the next time each person signs in.</value>
+  </data>
+  <data name="Roles.Save.Button" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Roles.Revert.Button" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Roles.Save.Title" xml:space="preserve">
+    <value>Save role permissions?</value>
+  </data>
+  <data name="Roles.Save.Message" xml:space="preserve">
+    <value>The {role} role will be updated. People with this role get the new permissions the next time they sign in.</value>
+  </data>
+  <data name="Roles.Status.Saved" xml:space="preserve">
+    <value>Role permissions saved.</value>
+  </data>
+  <data name="Roles.Load.Failed" xml:space="preserve">
+    <value>The roles could not be loaded.</value>
+  </data>
+  <data name="PermissionGroup.sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="PermissionGroup.returns" xml:space="preserve">
+    <value>Returns</value>
+  </data>
+  <data name="PermissionGroup.products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="PermissionGroup.categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="PermissionGroup.inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="PermissionGroup.suppliers" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="PermissionGroup.purchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="PermissionGroup.customers" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="PermissionGroup.expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
+  <data name="PermissionGroup.cash" xml:space="preserve">
+    <value>Cash register</value>
+  </data>
+  <data name="PermissionGroup.reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="PermissionGroup.dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="PermissionGroup.users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="PermissionGroup.roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="PermissionGroup.settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="PermissionGroup.audit" xml:space="preserve">
+    <value>Audit log</value>
+  </data>
+  <data name="PermissionGroup.backup" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="PermissionGroup.license" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="PermissionGroup.data" xml:space="preserve">
+    <value>Data</value>
+  </data>
+  <data name="Permission.sales.create" xml:space="preserve">
+    <value>Make sales</value>
+  </data>
+  <data name="Permission.sales.discount.apply" xml:space="preserve">
+    <value>Apply discounts</value>
+  </data>
+  <data name="Permission.sales.discount.override" xml:space="preserve">
+    <value>Override discount limits</value>
+  </data>
+  <data name="Permission.sales.receipt.reprint" xml:space="preserve">
+    <value>Reprint receipts</value>
+  </data>
+  <data name="Permission.sales.view" xml:space="preserve">
+    <value>View sales</value>
+  </data>
+  <data name="Permission.sales.draft.void" xml:space="preserve">
+    <value>Cancel sales in progress</value>
+  </data>
+  <data name="Permission.returns.create" xml:space="preserve">
+    <value>Process returns</value>
+  </data>
+  <data name="Permission.returns.view" xml:space="preserve">
+    <value>View returns</value>
+  </data>
+  <data name="Permission.products.view" xml:space="preserve">
+    <value>View products</value>
+  </data>
+  <data name="Permission.products.manage" xml:space="preserve">
+    <value>Manage products</value>
+  </data>
+  <data name="Permission.categories.manage" xml:space="preserve">
+    <value>Manage categories</value>
+  </data>
+  <data name="Permission.inventory.view" xml:space="preserve">
+    <value>View inventory</value>
+  </data>
+  <data name="Permission.inventory.adjust" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Permission.inventory.cost.correct" xml:space="preserve">
+    <value>Correct average cost</value>
+  </data>
+  <data name="Permission.inventory.reconcile" xml:space="preserve">
+    <value>Rebuild stock quantities</value>
+  </data>
+  <data name="Permission.suppliers.manage" xml:space="preserve">
+    <value>Manage suppliers</value>
+  </data>
+  <data name="Permission.purchases.create" xml:space="preserve">
+    <value>Receive purchases</value>
+  </data>
+  <data name="Permission.purchases.view" xml:space="preserve">
+    <value>View purchases</value>
+  </data>
+  <data name="Permission.customers.view" xml:space="preserve">
+    <value>View customers</value>
+  </data>
+  <data name="Permission.customers.manage" xml:space="preserve">
+    <value>Manage customers</value>
+  </data>
+  <data name="Permission.expenses.create" xml:space="preserve">
+    <value>Record expenses</value>
+  </data>
+  <data name="Permission.expenses.view" xml:space="preserve">
+    <value>View expenses</value>
+  </data>
+  <data name="Permission.expenses.void" xml:space="preserve">
+    <value>Cancel expenses</value>
+  </data>
+  <data name="Permission.expenses.categories.manage" xml:space="preserve">
+    <value>Manage expense categories</value>
+  </data>
+  <data name="Permission.cash.session.open" xml:space="preserve">
+    <value>Open a shift</value>
+  </data>
+  <data name="Permission.cash.session.close" xml:space="preserve">
+    <value>Close a shift</value>
+  </data>
+  <data name="Permission.cash.movement.create" xml:space="preserve">
+    <value>Add or remove cash</value>
+  </data>
+  <data name="Permission.cash.drawer.open" xml:space="preserve">
+    <value>Open the cash drawer</value>
+  </data>
+  <data name="Permission.cash.session.view" xml:space="preserve">
+    <value>View shifts</value>
+  </data>
+  <data name="Permission.reports.view" xml:space="preserve">
+    <value>View reports</value>
+  </data>
+  <data name="Permission.reports.profit.view" xml:space="preserve">
+    <value>View profit reports</value>
+  </data>
+  <data name="Permission.dashboard.view" xml:space="preserve">
+    <value>View the dashboard</value>
+  </data>
+  <data name="Permission.users.manage" xml:space="preserve">
+    <value>Manage users</value>
+  </data>
+  <data name="Permission.roles.manage" xml:space="preserve">
+    <value>Manage roles</value>
+  </data>
+  <data name="Permission.settings.manage" xml:space="preserve">
+    <value>Change store settings</value>
+  </data>
+  <data name="Permission.settings.device.manage" xml:space="preserve">
+    <value>Manage printer and scanner settings</value>
+  </data>
+  <data name="Permission.audit.view" xml:space="preserve">
+    <value>View the audit log</value>
+  </data>
+  <data name="Permission.backup.create" xml:space="preserve">
+    <value>Create backups</value>
+  </data>
+  <data name="Permission.backup.restore" xml:space="preserve">
+    <value>Restore backups</value>
+  </data>
+  <data name="Permission.license.view" xml:space="preserve">
+    <value>View the license</value>
+  </data>
+  <data name="Permission.license.manage" xml:space="preserve">
+    <value>Manage the license</value>
+  </data>
+  <data name="Permission.data.export" xml:space="preserve">
+    <value>Export data</value>
+  </data>
 </root>

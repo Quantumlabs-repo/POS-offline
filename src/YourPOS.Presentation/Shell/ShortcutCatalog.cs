@@ -37,6 +37,7 @@ public sealed class ShortcutCatalog(IEnumerable<ShortcutEntry> entries, IHardwar
         new("Shortcuts.Group.Global", "F1", LocalizedText.Of("Shortcuts.Shell.Help")),
         new("Shortcuts.Group.Global", "Ctrl+R", LocalizedText.Of("Shortcuts.Shell.Register")),
         new("Shortcuts.Group.Global", "Ctrl+B", LocalizedText.Of("Shortcuts.Shell.BackOffice")),
+        new("Shortcuts.Group.Global", "Ctrl+L", LocalizedText.Of("Shortcuts.Shell.Lock")),
         new("Shortcuts.Group.Global", "Ctrl+1–9", LocalizedText.Of("Shortcuts.Shell.RailItem")),
         new("Shortcuts.Group.Global", "Esc", LocalizedText.Of("Shortcuts.Shell.Close")),
     ];
