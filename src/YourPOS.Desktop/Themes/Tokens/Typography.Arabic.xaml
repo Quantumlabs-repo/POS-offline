@@ -1,0 +1,15 @@
+<!--
+  Arabic UI line-height overrides (DESIGN-SYSTEM §13.3). Merged LAST into the application resources by
+  ThemeResources.ApplyLanguage(..., rightToLeft: true) and removed for English; the Type.* styles pick the values up
+  through DynamicResource. Font sizes do not change (the composite font scales Arabic glyphs x1.08); control and row
+  heights do not change. Money/Code/numeric line heights are script-invariant and are not overridden.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+  <sys:Double x:Key="LineHeight.Caption">20</sys:Double>
+  <sys:Double x:Key="LineHeight.Body">24</sys:Double>
+  <sys:Double x:Key="LineHeight.BodyLarge">28</sys:Double>
+  <sys:Double x:Key="LineHeight.Title">32</sys:Double>
+  <sys:Double x:Key="LineHeight.TitleLarge">36</sys:Double>
+</ResourceDictionary>

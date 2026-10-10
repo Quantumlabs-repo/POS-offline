@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 using Serilog;
+using YourPOS.Application;
 using YourPOS.Application.Abstractions;
 using YourPOS.Application.Abstractions.Audit;
 using YourPOS.Application.Abstractions.Errors;
@@ -87,6 +88,9 @@ public static class DependencyInjection
         AddErrorTranslation(services);
         AddDatabaseAccess(services, isDevelopment);
         AddPersistence(services);
+
+        // Query handlers whose data source is Infrastructure (display settings): the dispatcher resolves them by contract.
+        services.AddApplicationHandlersFrom(typeof(DependencyInjection).Assembly);
 
         return services;
     }

@@ -1,3 +1,5 @@
+using YourPOS.Presentation.Localization;
+
 namespace YourPOS.Desktop.Localization;
 
 /// <summary>

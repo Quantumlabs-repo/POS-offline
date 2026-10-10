@@ -1,5 +1,6 @@
 using System.Windows.Data;
 using System.Windows.Markup;
+using YourPOS.Presentation.Localization;
 
 namespace YourPOS.Desktop.Localization;
 

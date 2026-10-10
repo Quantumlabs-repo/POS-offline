@@ -1,43 +1,41 @@
 <!--
-  Phase 1 placeholder: a plain, unstyled error notice for the global handlers and startup failures.
-  Phase 3 (Taste + Impeccable) replaces it with the design-system dialog. No literal text: every string is a key.
+  Error notice (DESIGN-SYSTEM §11, ARCHITECTURE §13.3): a separate OS window only because it can appear before or without the
+  shell (startup failure, global exception handler). Same visual language as the in-window dialogs: Window.Notice base,
+  Type.Title heading, BodyLarge sentence, the support reference as a selectable left-to-right value, one Close button.
+  No literal text: every string is a key.
 -->
 <Window x:Class="YourPOS.Desktop.ErrorHandling.ErrorNoticeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
         xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+        Style="{StaticResource Window.Notice}"
         loc:LocalizationRoot.IsEnabled="True"
         Title="{loc:TrBinding Title}"
-        Width="520"
+        Width="{StaticResource Size.Dialog.Form}"
         SizeToContent="Height"
-        ResizeMode="NoResize"
-        ShowInTaskbar="True"
         WindowStartupLocation="CenterScreen">
-  <Window.Resources>
-    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-  </Window.Resources>
-  <StackPanel Margin="24">
-    <TextBlock Text="{loc:TrBinding Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
-    <TextBlock Text="{loc:TrBinding Message}" Margin="0,12,0,0" TextWrapping="Wrap" />
-    <StackPanel Margin="0,16,0,0" Visibility="{Binding HasReference, Converter={StaticResource BoolToVisibility}}">
-      <TextBlock Text="{loc:TrBinding ReferenceLabel}" FontWeight="SemiBold" />
-      <!-- Technical value (correlation id / setting name): always an isolated left-to-right run. -->
-      <TextBox Text="{Binding Reference, Mode=OneWay}"
-               FlowDirection="LeftToRight"
-               IsReadOnly="True"
-               TextWrapping="Wrap"
-               BorderThickness="0"
-               Background="Transparent"
-               Margin="0,4,0,0"
-               AutomationProperties.Name="{loc:TrBinding ReferenceLabel}" />
+  <Border Background="{DynamicResource Brush.Surface.Base}" Padding="{StaticResource Thickness.Pad.Dialog}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Dialog.Title}" Text="{loc:TrBinding Title}" />
+      <TextBlock Style="{StaticResource Dialog.Body}" Text="{loc:TrBinding Message}" />
+      <StackPanel Margin="{StaticResource Thickness.Gap.Section}"
+                  Visibility="{Binding HasReference, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding ReferenceLabel}" />
+        <!-- Technical value (correlation id / setting name): always an isolated left-to-right run. -->
+        <TextBox Style="{StaticResource TextBox.Code}"
+                 Text="{Binding Reference, Mode=OneWay}"
+                 IsReadOnly="True"
+                 TextWrapping="Wrap"
+                 AutomationProperties.Name="{loc:TrBinding ReferenceLabel}" />
+      </StackPanel>
+      <StackPanel Style="{StaticResource Dialog.Actions}">
+        <Button Style="{StaticResource Button.Primary}"
+                Content="{loc:Tr Common.Close.Button}"
+                IsDefault="True"
+                IsCancel="True"
+                Click="OnCloseClick" />
+      </StackPanel>
     </StackPanel>
-    <Button Content="{loc:Tr Common.Close.Button}"
-            HorizontalAlignment="Right"
-            MinWidth="96"
-            Padding="12,6"
-            Margin="0,24,0,0"
-            IsDefault="True"
-            IsCancel="True"
-            Click="OnCloseClick" />
-  </StackPanel>
+  </Border>
 </Window>

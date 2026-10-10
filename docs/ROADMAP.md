@@ -150,7 +150,7 @@ These apply to every phase in addition to the phase's own criteria:
 - **Primary:** UI Foundation Agent. **Mandatory skills:** Taste, Impeccable. **Subagents:** Visual Direction, Navigation, WPF Component, Accessibility, Design QA.
 - **Deliverables:**
   - WPF resource dictionaries (tokens, typography, spacing, controls: buttons, inputs, tables, dialogs, badges, alerts).
-  - The shell (nav rail, status bar, content region), `INavigationService`, `IDialogService`, and `ErrorPresenter`.
+  - The shell (nav rail, status bar, content region), `INavigationService`, `IDialogService`, and `IErrorPresenter`/`ErrorText`.
   - Loading, empty, and error state templates.
   - The DB-unavailable screen and the splash/startup sequence.
   - Mirrored (RTL) shell layout and the in-shell language switch; direction-aware icons (DESIGN-SYSTEM §13).
@@ -159,6 +159,9 @@ These apply to every phase in addition to the phase's own criteria:
   - `DESIGN-SYSTEM.md` is updated to match the implemented resources.
   - No per-screen ad-hoc styles.
   - Keyboard focus visuals are verified **[Win]**.
+
+- **Status (2026-10-10): In review.** Implemented and tested structurally on Linux, NOT visually verified. Presentation project split (P3-D1..D8: localization, formatting, errors, navigation, dialogs, status, shell, startup, gallery), design system resources and 24 control templates, Noto Sans Arabic UI bundled with OFL, Desktop views (shell, Register header, startup screens, dialog host, component gallery in Debug, restyled error notice), anonymous startup queries, automated design gates. Deferred with reasons: fallback log sink before host build (Phase 18), Interface size setting (Phase 16, the root scale hook is in place), Register F1 entries (Phase 7).
+- **[Win] backlog (requires Windows visual validation):** screenshot review of the component gallery at 100/125/150 % in EN and AR (LTR/RTL); XAML load at run time (StaticResource order, template bindings, popups); focus rings and focus order, F6 region cycling, dialog focus trap and restore; context-menu and combo popup placement and `Language` in RTL; Arabic line heights and clipping (28 DIP status bar, rail with long labels); Narrator announcements (status live region, dialog title); high-contrast brush swap; client-area animation off; input-language chip; Noto font resolution through the composite font; DPI scaling of 1 px lines; scan-box focus is Phase 7.
 
 ## Phase 4 — Authentication, Users, and Permissions
 

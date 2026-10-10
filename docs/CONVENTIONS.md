@@ -20,7 +20,8 @@ Every project gets:
   - Domain: BCL only, no package or project references.
   - Application: Domain + `Microsoft.Extensions.DependencyInjection.Abstractions` + `Microsoft.Extensions.Logging.Abstractions`.
   - Licensing: BCL, `System.Security.Cryptography.ProtectedData`, `BouncyCastle.Cryptography` (verify only); no YourPOS project (D4).
-  - Desktop: Application + Infrastructure (Infrastructure types only in `App.xaml.cs` / `CompositionRoot.cs`).
+  - Presentation: Application (+ Domain transitively) + `CommunityToolkit.Mvvm` + the DI/Logging abstractions; never Infrastructure, Licensing, Desktop, EF Core, Npgsql, Serilog or WPF assemblies.
+  - Desktop: Application + Presentation + Infrastructure (Infrastructure types only in `App.xaml.cs` / `CompositionRoot.cs`).
   - LicenseManager: Licensing only.
 - NuGet restore needs network access. Restore once (`dotnet restore YourPOS.sln`), then build and test with `--no-restore`.
 
@@ -42,10 +43,12 @@ Every project gets:
 - Every new command is added to `RestrictedModePolicy` **and** the `LICENSING.md` §6.2 table in the same change.
 - Money and quantities are `decimal` (fixed-precision `numeric` in PostgreSQL). No `float`/`double` in Domain or Application.
 - Time comes from `IClock` (Domain receives `now` as an argument); never `DateTime.Now`.
-- **`ConfigureAwait(false)`** on every `await` in Application, Infrastructure and Licensing (CA2007 is a warning, therefore an error, in those projects). Desktop ViewModels do **not** use it, so continuations return to the UI thread. Never block with `.Result` or `.Wait()`.
+- **`ConfigureAwait(false)`** on every `await` in Application, Infrastructure and Licensing (CA2007 is a warning, therefore an error, in those projects). Presentation (ViewModels and presentation services) and Desktop do **not** use it, so continuations return to the UI thread; CA2007 stays off for both in `.editorconfig`. Never block with `.Result` or `.Wait()`.
 
-## 5. Desktop (WPF, MVVM)
+## 5. Presentation and Desktop (MVVM)
 
+- **Where code goes.** ViewModels, presentation-service contracts and implementations, localization logic (`LocalizationService`, `LocalizedText`, plural rules), formatting/parsing (`MoneyFormatter`, `NumericInputParser`) and error text (`ErrorText`) live in `YourPOS.Presentation` (net10.0, WPF-free, unit-tested in `YourPOS.Presentation.Tests`). `YourPOS.Desktop` holds only views/XAML, resource dictionaries, WPF adapters (markup extensions, converters, attached properties, windows, `ResxStringTable`) and the composition root. If a class does not need a WPF type, it belongs in Presentation.
+- Presentation never uses `System.Windows`, `MessageBox`, Infrastructure or `DbContext` (source scan + assembly-reference tests).
 - ViewModels call only `IDispatcher`, `INavigationService`, `IDialogService` and presentation services. No `DbContext`, repositories, EF Core or Infrastructure types (tested by source scan).
 - **No business logic in code-behind.** Code-behind is limited to focus, scanner listener attachment and animations.
 - No `MessageBox` in ViewModels; dialogs go through `IDialogService`.
@@ -57,8 +60,9 @@ Every project gets:
 - XAML uses `{loc:Tr Key}` (or a binding) for every text-bearing property. No literal text, no `x:Static`/`StaticResource` for text. Glyph-only values (icon font characters, separators) are allowed.
 - Keys are stable and area-scoped: `Checkout.Pay`, `Error.{Code}`, `Enum.{EnumName}.{Member}`, `Audit.{event_type}`.
 - Every key exists in both files with a non-empty value and the same `{n}` placeholders. Every error code and every displayed enum value has a key.
-- ViewModel messages are `LocalizedText` (key + args), formatted at render time.
-- Money, numbers and dates use Western digits and the app-built formatting culture, never the Windows culture.
+- ViewModel messages are `LocalizedText` (key + args), formatted at render time. Counts in sentences use `LocalizedText.Plural(baseKey, count)` with a `<Key>.<cldr-category>` family (en: one/other; ar: zero/one/two/few/many/other).
+- Money uses `MoneyFormatter` with the store `CurrencyFormat`; quantities use `QuantityFormatter`; typed numbers go through `NumericInputParser`. Numbers and dates use Western digits and the app-built formatting culture, never the Windows culture; no `StringFormat` for money/quantities/dates in bindings.
+- Debug builds can switch to the pseudo-locales `qps-ploc` / `qps-plocm` for truncation and mirroring review; they never ship in Release.
 
 ## 7. Logging
 
@@ -71,8 +75,9 @@ Every project gets:
 - Test names: `Method_State_Expected` (for example `Classify_UnknownCommand_ReturnsBlocked`). Test classes are `public sealed`.
 - Layout:
   - `YourPOS.Domain.Tests` — domain rules (money, rounding, pricing, stock, returns, cash).
-  - `YourPOS.Application.Tests` — handler and pipeline tests with in-memory fakes; `Architecture/` (layer rules, use-case contracts, R9 policy table, money types, Desktop source scans); `Localization/` (§11.6 gates 1–3); `TestSupport/` (repository-root lookup, resx and LICENSING.md parsers).
+  - `YourPOS.Application.Tests` — handler and pipeline tests with in-memory fakes; `Architecture/` (layer rules incl. Presentation, use-case contracts, R9 policy table, money types, Desktop and Presentation source scans); `Localization/` (§11.6 gates 1–3); `TestSupport/` (repository-root lookup, resx and LICENSING.md parsers).
   - `YourPOS.Infrastructure.Tests` — adapters that need no database.
+  - `YourPOS.Presentation.Tests` — ViewModels, localization service/templates/plurals/pseudo-locales, formatting and parsing, error text (Linux; fakes for `IStringTable` and loggers).
   - `YourPOS.IntegrationTests` — PostgreSQL through Testcontainers (Docker; dev/test only).
   - `YourPOS.Licensing.Tests` — licensing library, including the no-signing-code and no-YourPOS-reference checks.
 - File-based tests find the repository root by walking up to `YourPOS.sln` (`TestSupport/RepositoryPaths`); never hard-code absolute paths.

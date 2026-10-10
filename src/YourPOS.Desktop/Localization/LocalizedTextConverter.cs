@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
-using YourPOS.Application.Common;
-using YourPOS.Desktop.ErrorHandling;
+using YourPOS.Presentation.Localization;
 
 namespace YourPOS.Desktop.Localization;
 
 /// <summary>
-/// Converts <see cref="LocalizedText"/>, <see cref="Error"/> and enum values to display text in the current UI language.
+/// Converts <see cref="LocalizedText"/>, <c>Error</c> and enum values to display text in the current UI language: a thin
+/// WPF adapter over <see cref="ILocalizationService.Render(object?)"/> (P3-D1).
 /// As a multi-value converter, the first value is the item and any further values (the current language) only trigger
 /// re-evaluation. Plain strings pass through unchanged (already user data, for example a product name).
 /// </summary>
@@ -28,17 +28,20 @@ public sealed class LocalizedTextConverter : IValueConverter, IMultiValueConvert
 
     private static object Render(object? value)
     {
-        var source = LocalizationSource.Instance;
-        return value switch
+        if (value == DependencyProperty.UnsetValue)
         {
-            null => string.Empty,
-            _ when value == DependencyProperty.UnsetValue => string.Empty,
-            string text => text,
-            LocalizedText text when source is not null => source.Format(text),
-            Error error when source is not null => source.Format(ErrorPresenter.ToText(error)),
-            Enum enumValue when source is not null => source[LocalizedText.EnumKey(enumValue)],
-            LocalizedText text => "[" + text.Key + "]",
-            _ => System.Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
-        };
+            return string.Empty;
+        }
+
+        var source = LocalizationSource.Instance;
+        return source is not null
+            ? source.Render(value)
+            : value switch
+            {
+                null => string.Empty,
+                string text => text,
+                LocalizedText text => "[" + text.Key + "]",
+                _ => System.Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
+            };
     }
 }

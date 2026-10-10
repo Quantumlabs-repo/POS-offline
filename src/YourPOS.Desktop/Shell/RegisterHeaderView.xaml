@@ -1,0 +1,95 @@
+<UserControl x:Class="YourPOS.Desktop.Shell.RegisterHeaderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             xmlns:vshell="clr-namespace:YourPOS.Desktop.Shell"
+             Focusable="False">
+  <!--
+    Register header (DESIGN-SYSTEM §8.3, 44 DIP): store name | "Register" | shift | user menu | license chip | keyboard
+    input-language chip (only with several Windows input languages) | clock HH:mm | "Back office Ctrl+B" ghost button
+    (only when the user may leave the Register). Order runs from the start edge and mirrors in RTL.
+  -->
+  <Border Style="{StaticResource RegisterHeader.Region}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <TextBlock Grid.Column="0"
+                 Style="{StaticResource Type.Body.Strong}"
+                 Text="{Binding StoreName}"
+                 TextTrimming="CharacterEllipsis"
+                 MaxWidth="{StaticResource Size.Field.MinWidth}"
+                 Margin="{StaticResource Thickness.Gap.Group}"
+                 VerticalAlignment="Center"
+                 c:InputAssist.Direction="Auto" />
+
+      <c:Badge Grid.Column="1"
+               Variant="Info"
+               Text="{loc:Tr Shell.Register.Name}"
+               Margin="{StaticResource Thickness.Gap.Group}" />
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <c:Badge Variant="Neutral"
+                 IconKind="Clock"
+                 Text="{loc:TrBinding ShiftText}"
+                 Margin="{StaticResource Thickness.Gap.Inline}"
+                 Visibility="{Binding ShiftText, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <Button x:Name="UserMenuButton"
+                Style="{StaticResource Button.Ghost.Compact}"
+                c:ButtonAssist.IconKind="Person"
+                Click="OnUserMenuClick"
+                Margin="{StaticResource Thickness.Gap.Inline}"
+                AutomationProperties.Name="{loc:Tr Shell.UserMenu.A11yName}"
+                ToolTip="{loc:Tr Shell.UserMenu.A11yName}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding UserName}"
+                       Margin="{StaticResource Thickness.Gap.Inline.Tight}"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding IsSignedIn, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                       c:InputAssist.Direction="Auto" />
+            <c:Icon Kind="ChevronDown" Size="{StaticResource Size.Icon.16}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.ContextMenu>
+            <ContextMenu Placement="Bottom"
+                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+              <MenuItem Header="{loc:Tr Shell.Language.Label}"
+                        ItemsSource="{Binding Languages}"
+                        ItemContainerStyle="{StaticResource MenuItem.Option}"
+                        IsEnabled="{Binding IsLanguageSwitchEnabled}" />
+            </ContextMenu>
+          </Button.ContextMenu>
+        </Button>
+        <c:Badge Variant="{Binding LicenseChipTone, Converter={x:Static svc:ViewConverters.ToneToVariant}}"
+                 Text="{loc:TrBinding LicenseChipText}"
+                 Margin="{StaticResource Thickness.Gap.Inline}"
+                 Visibility="{Binding HasLicenseChip, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+        <c:Badge Variant="Neutral"
+                 IconKind="Keyboard"
+                 Text="{Binding InputLanguageTag}"
+                 Margin="{StaticResource Thickness.Gap.Inline}"
+                 Visibility="{Binding ShowInputLanguage, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                 AutomationProperties.Name="{loc:Tr Shell.InputLanguage.A11yName}" />
+      </StackPanel>
+
+      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource Type.Code}"
+                   Text="{loc:TrBinding Clock}"
+                   Margin="{StaticResource Thickness.Gap.Group}"
+                   AutomationProperties.Name="{loc:Tr Shell.Clock.A11yName}" />
+        <Button Style="{StaticResource Button.Ghost.Compact}"
+                Content="{loc:Tr Shell.BackOffice.Button}"
+                Command="{Binding DataContext.SwitchToBackOfficeCommand, RelativeSource={RelativeSource AncestorType=vshell:ShellView}}"
+                c:ButtonAssist.KeyHint="B"
+                c:ButtonAssist.KeyHintModifiers="Control"
+                AutomationProperties.AcceleratorKey="Ctrl+B"
+                Visibility="{Binding CanGoToBackOffice, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

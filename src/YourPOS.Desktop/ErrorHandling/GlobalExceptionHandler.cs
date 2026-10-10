@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using Microsoft.Extensions.Logging;
+using YourPOS.Presentation.Errors;
 
 namespace YourPOS.Desktop.ErrorHandling;
 

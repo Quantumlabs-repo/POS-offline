@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  YourPOS UI composite font (DESIGN-SYSTEM §3.1, §13.2). The only FontFamily the styles reference (resource Font.UI).
+
+  Reference syntax (Themes/Tokens/Typography.xaml):
+    FontFamily = "pack://application:,,,/YourPOS;component/Fonts/#YourPOS UI"
+  WPF enumerates the font resources of the /Fonts/ folder of the YourPOS assembly (TTF and .CompositeFont files are
+  all <Resource> items, see YourPOS.Desktop.csproj) and picks the family named "YourPOS UI" below.
+  The Arabic map targets the embedded Noto files by a location relative to THIS file: "./#Noto Sans Arabic UI" resolves
+  against this file's base URI to pack://application:,,,/YourPOS;component/Fonts/#Noto Sans Arabic UI, i.e. the three
+  NotoSansArabicUI-*.ttf next to it (Regular 400, SemiBold 600 [typographic family "Noto Sans Arabic UI"], Bold 700).
+  Fallback decided in §13.2 if the embedded target does not resolve on Windows ([Win] check): the installer installs
+  the OFL font per machine and the Arabic map targets it by family name ("Noto Sans Arabic UI", no location).
+
+  Line metrics: a composite font supplies its own Baseline/LineSpacing (in em). They match Segoe UI (hhea ascent 2210,
+  descent 514, 2048 upm), so controls without an explicit LineHeight lay out exactly like Segoe UI.
+
+  Digits (U+0030-0039), punctuation and currency signs fall in the default map, so numbers are always Segoe UI and
+  keep tabular figures in both UI languages (§3.4). Scale 1.08 on Arabic glyphs only (§13.3; tune 1.00-1.12 after the
+  Phase 3 render sheet).
+
+  Provenance of the bundled Arabic font: Noto Sans Arabic UI, Version 2.011 (ttfautohint v1.8.4.7), hinted static TTF
+  from https://github.com/notofonts/notofonts.github.io (fonts/NotoSansArabicUI/hinted/ttf); license SIL Open Font
+  License 1.1 (OFL.txt in this folder, from https://github.com/notofonts/arabic). SHA-256:
+    NotoSansArabicUI-Regular.ttf  c56275c744ded6ff6df13de04963e6174632f0405a54a83f44d0fe5395f45ae6
+    NotoSansArabicUI-SemiBold.ttf 87e65473f3cd9ad7d39bc06efa13cf3aad3ae5cd9d75c13d60de3cfa5328c490
+    NotoSansArabicUI-Bold.ttf     ba511a9cf3712cc801203f5fcaf5b35221830f975ec0fc91678e9a4ed07a1f6a
+  Unmodified; the font is redistributed with the application only, never sold by itself.
+-->
+<FontFamily xmlns="http://schemas.microsoft.com/winfx/2006/xaml/composite-font"
+            xmlns:System="clr-namespace:System;assembly=mscorlib"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            Baseline="1.0791"
+            LineSpacing="1.3301">
+  <FontFamily.FamilyNames>
+    <System:String x:Key="en-US">YourPOS UI</System:String>
+  </FontFamily.FamilyNames>
+  <FontFamily.FamilyMaps>
+    <!-- Arabic, Arabic Supplement, Arabic Extended-A, Arabic Presentation Forms-A and -B. -->
+    <FontFamilyMap Unicode="0600-06FF, 0750-077F, 08A0-08FF, FB50-FDFF, FE70-FEFF"
+                   Target="./#Noto Sans Arabic UI, Segoe UI, Tahoma"
+                   Scale="1.08" />
+    <!-- Everything else, including all digits. -->
+    <FontFamilyMap Target="Segoe UI, Tahoma, Arial"
+                   Scale="1.0" />
+  </FontFamily.FamilyMaps>
+</FontFamily>

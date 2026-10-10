@@ -1,0 +1,35 @@
+<!--
+  Elevation (DESIGN-SYSTEM §4.5). Only floating layers (dialogs, popups, menus, tooltips) are elevated, and only through
+  a separate, EMPTY shadow-host Border placed behind the content: an Effect on an element that contains text disables
+  ClearType for its subtree, so these effects must never be applied to a text container.
+  The scrim brush is Brush.Scrim (Brushes.xaml).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+                    mc:Ignorable="po">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Colors.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- #1A2433 at 18%, blur 12, offset Y 4. -->
+  <DropShadowEffect x:Key="Elevation.Popup"
+                    Color="{StaticResource Color.Shadow}"
+                    Opacity="0.18"
+                    BlurRadius="12"
+                    ShadowDepth="4"
+                    Direction="270"
+                    RenderingBias="Performance"
+                    po:Freeze="True" />
+
+  <!-- #1A2433 at 24%, blur 24, offset Y 8 (plus Brush.Scrim behind the dialog). -->
+  <DropShadowEffect x:Key="Elevation.Dialog"
+                    Color="{StaticResource Color.Shadow}"
+                    Opacity="0.24"
+                    BlurRadius="24"
+                    ShadowDepth="8"
+                    Direction="270"
+                    RenderingBias="Performance"
+                    po:Freeze="True" />
+</ResourceDictionary>

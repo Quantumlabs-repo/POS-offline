@@ -1,0 +1,117 @@
+<!--
+  NavRail (DESIGN-SYSTEM §7.13, §8.2): the back-office navigation rail. A ListBox (arrow keys move, Enter/Space/click
+  navigate, Ctrl+1..9 handled at window level) with Surface.Panel fill, 216 wide, 1 px Border.Subtle at the content edge.
+  Items are 40 high: 20 px icon + Type.Body label (+ optional badge). Active item: Surface.Selected fill, Accent icon,
+  Type.Body.Strong label. A keyboard-focused item gets the 1 px inset outline (FocusVisual.Item look), so selection is
+  never conveyed by the fill alone. Groups (Operations / Administration) are separated by a 1 px divider drawn above the
+  first item of a group (item property StartsGroup). No collapse-to-icons mode in V1.
+  Item DataContext contract (Presentation NavigationItemViewModel): IconKind (string, catalog name), StartsGroup (bool),
+  IsEnabled via the container, and the content is the item's label (bound by the view's ItemTemplate: one TextBlock).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:YourPOS.Desktop.Controls">
+
+  <ControlTemplate x:Key="NavRail.Item.Template" TargetType="ListBoxItem">
+    <StackPanel SnapsToDevicePixels="True">
+      <Border x:Name="GroupDivider"
+              Height="{StaticResource Size.Divider}"
+              Background="{DynamicResource Brush.Border.Subtle}"
+              Margin="12,8"
+              Visibility="{Binding StartsGroup, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}, FallbackValue=Collapsed}" />
+      <Border x:Name="Row"
+              Height="{StaticResource Size.Rail.Item}"
+              Background="Transparent"
+              Padding="{StaticResource Thickness.Pad.MenuItem}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <c:Icon x:Name="Glyph"
+                  Kind="{Binding IconKind}"
+                  Size="{StaticResource Size.Icon.20}"
+                  Foreground="{DynamicResource Brush.Text.Secondary}"
+                  Margin="{StaticResource Thickness.Gap.Group}"
+                  VerticalAlignment="Center" />
+          <ContentPresenter x:Name="Label"
+                            Grid.Column="1"
+                            TextElement.FontWeight="Normal"
+                            VerticalAlignment="Center" />
+          <Border x:Name="FocusRing"
+                  Grid.ColumnSpan="3"
+                  Margin="-12,0"
+                  BorderThickness="{StaticResource Thickness.Border.Hairline}"
+                  BorderBrush="{DynamicResource Brush.Focus}"
+                  IsHitTestVisible="False"
+                  Visibility="Collapsed" />
+        </Grid>
+      </Border>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.Surface.Hover}" />
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter TargetName="Row" Property="Background" Value="{DynamicResource Brush.Surface.Selected}" />
+        <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+        <Setter TargetName="Label" Property="TextElement.FontWeight" Value="SemiBold" />
+        <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.OnSelected}" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+        <Setter TargetName="Label" Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style x:Key="NavRail.Item" TargetType="ListBoxItem">
+    <Setter Property="Template" Value="{StaticResource NavRail.Item.Template}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style x:Key="NavRail" TargetType="ListBox">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.End}" />
+    <Setter Property="Width" Value="{StaticResource Size.Rail.Width}" />
+    <Setter Property="Padding" Value="0,8" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="ItemContainerStyle" Value="{StaticResource NavRail.Item}" />
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  SnapsToDevicePixels="True">
+            <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}">
+              <ItemsPresenter />
+            </ScrollViewer>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Compact layout (width < 1200 DIP): 184 wide. -->
+  <Style x:Key="NavRail.Compact" TargetType="ListBox" BasedOn="{StaticResource NavRail}">
+    <Setter Property="Width" Value="{StaticResource Size.Rail.Width.Compact}" />
+  </Style>
+</ResourceDictionary>

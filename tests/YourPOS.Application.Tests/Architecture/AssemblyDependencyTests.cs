@@ -58,14 +58,77 @@ public sealed class AssemblyDependencyTests
     public void Infrastructure_DoesNotReference_DesktopOrLicenseManager()
     {
         // The Desktop assembly is named "YourPOS" (AssemblyName in YourPOS.Desktop.csproj).
-        string[] forbidden = ["YourPOS", "YourPOS.Desktop", "YourPOS.LicenseManager", "PresentationFramework", "PresentationCore", "WindowsBase"];
+        string[] forbidden =
+        [
+            "YourPOS", "YourPOS.Desktop", "YourPOS.LicenseManager", "YourPOS.Presentation",
+            "PresentationFramework", "PresentationCore", "WindowsBase",
+        ];
 
         var violations = References(SourceAssemblies.Infrastructure)
             .Where(name => forbidden.Contains(name, StringComparer.Ordinal))
             .ToList();
 
-        violations.ShouldBeEmpty("YourPOS.Infrastructure must not reference Desktop, LicenseManager or WPF.");
+        violations.ShouldBeEmpty("YourPOS.Infrastructure must not reference Desktop, Presentation, LicenseManager or WPF.");
     }
+
+    /// <summary>
+    /// Presentation is WPF-free and infrastructure-free (ARCHITECTURE §2.2, ML-1): it is unit-tested on Linux and holds
+    /// ViewModels that may talk only to Application abstractions.
+    /// </summary>
+    [Fact]
+    public void Presentation_References_NoInfrastructureLicensingDesktopDataAccessOrWpf()
+    {
+        var violations = References(SourceAssemblies.Presentation)
+            .Where(name => MatchesAny(name, PresentationForbidden))
+            .ToList();
+
+        violations.ShouldBeEmpty("YourPOS.Presentation must not reference Infrastructure, Licensing, Desktop, EF Core, Npgsql, WPF or Serilog.");
+    }
+
+    [Fact]
+    public void Presentation_References_OnlyApplicationDomainAllowedPackagesAndBcl()
+    {
+        string[] allowed =
+        [
+            "YourPOS.Application",
+            "YourPOS.Domain",
+            "CommunityToolkit.Mvvm",
+            "Microsoft.Extensions.DependencyInjection.Abstractions",
+            "Microsoft.Extensions.Logging.Abstractions",
+        ];
+
+        var violations = References(SourceAssemblies.Presentation)
+            .Where(name => !allowed.Contains(name, StringComparer.Ordinal) && (!IsBaseClassLibrary(name) || IsWindowsOnlyBcl(name)))
+            .ToList();
+
+        violations.ShouldBeEmpty("YourPOS.Presentation may reference only Application (+Domain), CommunityToolkit.Mvvm, the DI/Logging abstractions and the portable BCL.");
+    }
+
+    [Fact]
+    public void ForbiddenPatternMatching_DetectsExactNamesAndPrefixes()
+    {
+        MatchesAny("PresentationFramework", PresentationForbidden).ShouldBeTrue();
+        MatchesAny("YourPOS", PresentationForbidden).ShouldBeTrue();
+        MatchesAny("Microsoft.EntityFrameworkCore.Relational", PresentationForbidden).ShouldBeTrue();
+        MatchesAny("Npgsql.EntityFrameworkCore.PostgreSQL", PresentationForbidden).ShouldBeTrue();
+        MatchesAny("Serilog.Sinks.File", PresentationForbidden).ShouldBeTrue();
+        MatchesAny("YourPOS.Application", PresentationForbidden).ShouldBeFalse();
+        MatchesAny("CommunityToolkit.Mvvm", PresentationForbidden).ShouldBeFalse();
+        MatchesAny("System.Runtime", PresentationForbidden).ShouldBeFalse();
+    }
+
+    /// <summary>Exact assembly names, or prefixes when ending in '*'.</summary>
+    private static readonly string[] PresentationForbidden =
+    [
+        "YourPOS", "YourPOS.Desktop", "YourPOS.Infrastructure", "YourPOS.Licensing", "YourPOS.LicenseManager",
+        "Microsoft.EntityFrameworkCore*", "Npgsql*", "Serilog*",
+        "PresentationFramework*", "PresentationCore", "WindowsBase", "System.Xaml",
+    ];
+
+    private static bool MatchesAny(string name, IEnumerable<string> patterns)
+        => patterns.Any(pattern => pattern.EndsWith('*')
+            ? name.StartsWith(pattern[..^1], StringComparison.Ordinal)
+            : name == pattern);
 
     [Fact]
     public void BaseClassLibraryDetection_RecognisesFrameworkAndRejectsPackages()

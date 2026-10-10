@@ -1,0 +1,44 @@
+<!--
+  The design-system entry point (DESIGN-SYSTEM §14.2): App.xaml merges ONLY this dictionary. Order matters, because
+  tokens use StaticResource: Tokens first (colors, brushes, typography, spacing, sizes, elevation, icons), then the
+  control styles, each file only referencing tokens and files merged before it. Runtime swap overlays
+  (Tokens/Brushes.HighContrast.xaml, Tokens/Typography.Arabic.xaml) are NOT merged here: ThemeResources merges them
+  last into the application resources when needed.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens/Colors.xaml" />
+    <ResourceDictionary Source="Tokens/Brushes.xaml" />
+    <ResourceDictionary Source="Tokens/Typography.xaml" />
+    <ResourceDictionary Source="Tokens/Spacing.xaml" />
+    <ResourceDictionary Source="Tokens/Sizes.xaml" />
+    <ResourceDictionary Source="Tokens/Elevation.xaml" />
+    <ResourceDictionary Source="Tokens/Icons.xaml" />
+
+    <ResourceDictionary Source="Controls/FocusVisual.xaml" />
+    <ResourceDictionary Source="Controls/Button.xaml" />
+    <ResourceDictionary Source="Controls/TextBox.xaml" />
+    <ResourceDictionary Source="Controls/MoneyBox.xaml" />
+    <ResourceDictionary Source="Controls/QuantityBox.xaml" />
+    <ResourceDictionary Source="Controls/SearchBox.xaml" />
+    <ResourceDictionary Source="Controls/ComboBox.xaml" />
+    <ResourceDictionary Source="Controls/CheckBox.xaml" />
+    <ResourceDictionary Source="Controls/RadioButton.xaml" />
+    <ResourceDictionary Source="Controls/ScrollBar.xaml" />
+    <ResourceDictionary Source="Controls/ToolTip.xaml" />
+    <ResourceDictionary Source="Controls/Menu.xaml" />
+    <ResourceDictionary Source="Controls/ProgressBar.xaml" />
+    <ResourceDictionary Source="Controls/DataGrid.xaml" />
+    <ResourceDictionary Source="Controls/Badge.xaml" />
+    <ResourceDictionary Source="Controls/KeyHint.xaml" />
+    <ResourceDictionary Source="Controls/InlineAlert.xaml" />
+    <ResourceDictionary Source="Controls/Banner.xaml" />
+    <ResourceDictionary Source="Controls/EmptyState.xaml" />
+    <ResourceDictionary Source="Controls/BlockingState.xaml" />
+    <ResourceDictionary Source="Controls/NavRail.xaml" />
+    <ResourceDictionary Source="Controls/StatusBar.xaml" />
+    <ResourceDictionary Source="Controls/Shell.xaml" />
+    <ResourceDictionary Source="Controls/Dialog.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

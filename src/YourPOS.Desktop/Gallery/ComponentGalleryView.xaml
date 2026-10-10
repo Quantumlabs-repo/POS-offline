@@ -1,0 +1,310 @@
+<UserControl x:Class="YourPOS.Desktop.Gallery.ComponentGalleryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             xmlns:gallery="clr-namespace:YourPOS.Presentation.Gallery;assembly=YourPOS.Presentation"
+             xmlns:status="clr-namespace:YourPOS.Presentation.Status;assembly=YourPOS.Presentation"
+             xmlns:shell="clr-namespace:YourPOS.Presentation.Shell;assembly=YourPOS.Presentation"
+             Focusable="False">
+  <!--
+    Component gallery (Debug builds only, DESIGN-SYSTEM §14): every control and state of the design system on one scrollable
+    page with SAMPLE data, in English and Arabic (language switch under "Language" or the user menu). It is the artefact for
+    the Windows visual review at 100 / 125 / 150 % scale and for LTR / RTL comparison. It uses only theme styles.
+  -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="{StaticResource Thickness.Pad.Page}">
+      <TextBlock Style="{StaticResource Page.Title}" Text="{loc:TrBinding Title}" Margin="{StaticResource Thickness.Gap.Stack}" />
+      <TextBlock Style="{StaticResource Type.BodyLarge}"
+                 Foreground="{DynamicResource Brush.Text.Secondary}"
+                 Text="{loc:TrBinding Intro}"
+                 TextWrapping="Wrap"
+                 MaxWidth="{StaticResource Size.Measure.Prose}"
+                 HorizontalAlignment="Left"
+                 Margin="{StaticResource Thickness.Gap.Section}" />
+
+      <!-- Language -->
+      <StackPanel Orientation="Horizontal" Margin="{StaticResource Thickness.Gap.Section}">
+        <TextBlock Style="{StaticResource Field.Label}"
+                   Text="{loc:TrBinding LanguageLabel}"
+                   Margin="{StaticResource Thickness.Gap.Group}"
+                   VerticalAlignment="Center" />
+        <Button Style="{StaticResource Button.Secondary}"
+                Content="{loc:Tr Language.English}"
+                Command="{Binding SetLanguageCommand}"
+                CommandParameter="en"
+                Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}"
+                Content="{loc:Tr Language.Arabic}"
+                Command="{Binding SetLanguageCommand}"
+                CommandParameter="ar" />
+      </StackPanel>
+
+      <!-- Buttons -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Buttons}" />
+      <WrapPanel Margin="{StaticResource Thickness.Gap.Section}">
+        <Button Style="{StaticResource Button.Primary}" Content="{loc:TrBinding PrimaryLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding SecondaryLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Danger}" Content="{loc:TrBinding DangerLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Ghost}" Content="{loc:TrBinding GhostLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding DisabledLabel}" IsEnabled="False" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Primary}"
+                Content="{loc:TrBinding BusyLabel}"
+                Command="{Binding ToggleBusyCommand}"
+                c:ButtonAssist.IsBusy="{Binding IsBusy}"
+                Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Primary}"
+                Content="{loc:TrBinding PrimaryLabel}"
+                c:ButtonAssist.IconKind="Save"
+                c:ButtonAssist.KeyHint="S"
+                c:ButtonAssist.KeyHintModifiers="Control"
+                Margin="{StaticResource Thickness.Gap.Inline}" />
+      </WrapPanel>
+      <WrapPanel Margin="{StaticResource Thickness.Gap.Section}">
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding SecondaryLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Primary.Large}" Content="{loc:TrBinding PrimaryLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Primary.XL}" Content="{loc:TrBinding PrimaryLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Function}" Content="{loc:TrBinding GhostLabel}" Margin="{StaticResource Thickness.Gap.Inline}" />
+      </WrapPanel>
+
+      <!-- Inputs -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Inputs}" />
+      <StackPanel MaxWidth="{StaticResource Size.Measure.Prose}" HorizontalAlignment="Left" Margin="{StaticResource Thickness.Gap.Section}">
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding InputLabel}" />
+        <TextBox Style="{StaticResource TextBox.Auto}"
+                 Text="{Binding SampleText, UpdateSourceTrigger=PropertyChanged}"
+                 c:InputAssist.Placeholder="{loc:TrBinding PlaceholderText}"
+                 Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding ErrorLabel}" />
+        <TextBox Style="{StaticResource TextBox.Auto}" Text="{Binding FilledValue, Mode=OneWay}" Margin="{StaticResource Thickness.Gap.Helper}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding FieldError}" Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding DisabledInputLabel}" />
+        <TextBox Style="{StaticResource TextBox.Auto}" Text="{Binding FilledValue, Mode=OneWay}" IsEnabled="False" Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding ReadOnlyInputLabel}" />
+        <TextBox Style="{StaticResource TextBox.Code}" Text="{Binding ReadOnlyValue, Mode=OneWay}" IsReadOnly="True" Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:TrBinding CodeInputLabel}" />
+        <TextBox Style="{StaticResource TextBox.Code}" Text="{Binding BarcodeValue, Mode=OneWay}" Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:Tr Gallery.Search.Label}" />
+        <c:SearchBox DebouncedText="{Binding SearchText, Mode=TwoWay}"
+                     c:InputAssist.Placeholder="{loc:TrBinding SearchPlaceholder}"
+                     Margin="{StaticResource Thickness.Gap.Field}" />
+        <TextBlock Style="{StaticResource Field.Label}" Text="{loc:Tr Gallery.Combo.Label}" />
+        <ComboBox SelectedIndex="0" Margin="{StaticResource Thickness.Gap.Field}">
+          <ComboBoxItem Content="{loc:Tr Gallery.Combo.Item1}" />
+          <ComboBoxItem Content="{loc:Tr Gallery.Combo.Item2}" />
+          <ComboBoxItem Content="{loc:Tr Gallery.Combo.Item3}" />
+        </ComboBox>
+        <CheckBox Content="{loc:Tr Gallery.Check.Label}" IsChecked="True" Margin="{StaticResource Thickness.Gap.Stack}" />
+        <RadioButton Content="{loc:Tr Gallery.Radio.A}" IsChecked="True" GroupName="GalleryRadio" Margin="{StaticResource Thickness.Gap.Stack}" />
+        <RadioButton Content="{loc:Tr Gallery.Radio.B}" GroupName="GalleryRadio" />
+      </StackPanel>
+
+      <!-- Money and quantities -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Numbers}" />
+      <ItemsControl ItemsSource="{Binding MoneySamples}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Stack}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryMoneySample}">
+            <Grid MaxWidth="{StaticResource Size.Measure.Prose}" HorizontalAlignment="Left" Margin="{StaticResource Thickness.Gap.Stack}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="240" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Type.Body}" Text="{loc:TrBinding Label}" VerticalAlignment="Center" />
+              <c:MoneyBox Grid.Column="1" Value="{Binding Amount, Mode=OneWay}" CurrencyFormat="{Binding Format}" AllowNegative="True" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding QuantitySamples}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryQuantitySample}">
+            <Grid MaxWidth="{StaticResource Size.Measure.Prose}" HorizontalAlignment="Left" Margin="{StaticResource Thickness.Gap.Stack}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200" />
+                <ColumnDefinition Width="240" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Type.Body}" Text="{loc:TrBinding Label}" VerticalAlignment="Center" />
+              <c:QuantityBox Grid.Column="1" Value="{Binding Quantity, Mode=OneWay}" MaxDecimals="{Binding Decimals}" AllowNegative="True" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Mixed-script names -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Names}" />
+      <ItemsControl ItemsSource="{Binding SampleProductNames}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Style="{StaticResource Type.Body}"
+                       Text="{Binding}"
+                       TextWrapping="Wrap"
+                       MaxWidth="{StaticResource Size.Measure.Prose}"
+                       HorizontalAlignment="Left"
+                       Margin="{StaticResource Thickness.Gap.Stack}"
+                       c:InputAssist.Direction="Auto" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Table and its states -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Grid}" />
+      <WrapPanel Margin="{StaticResource Thickness.Gap.Stack}">
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Gallery.State.Populated}" Command="{Binding ShowStateCommand}" CommandParameter="{x:Static gallery:GalleryDataState.Populated}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Gallery.State.Loading}" Command="{Binding ShowStateCommand}" CommandParameter="{x:Static gallery:GalleryDataState.Loading}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Gallery.State.Empty}" Command="{Binding ShowStateCommand}" CommandParameter="{x:Static gallery:GalleryDataState.Empty}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Gallery.State.Error}" Command="{Binding ShowStateCommand}" CommandParameter="{x:Static gallery:GalleryDataState.Error}" />
+      </WrapPanel>
+      <Border Background="{DynamicResource Brush.Surface.Base}"
+              BorderBrush="{DynamicResource Brush.Border.Subtle}"
+              BorderThickness="{StaticResource Thickness.Border.Hairline}"
+              Margin="{StaticResource Thickness.Gap.Section}">
+        <Grid>
+          <DataGrid ItemsSource="{Binding Rows}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    Visibility="{Binding IsPopulated, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                    AutomationProperties.Name="{loc:Tr Gallery.Section.Grid}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="{loc:Tr Gallery.Column.Name}" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Grid.Cell.Text}" />
+              <DataGridTextColumn Header="{loc:Tr Gallery.Column.Sku}" Binding="{Binding Sku}" Width="160" ElementStyle="{StaticResource Type.Code}" />
+              <DataGridTextColumn Header="{loc:Tr Gallery.Column.Quantity}"
+                                  Binding="{Binding Quantity, Converter={x:Static svc:ViewConverters.Quantity}, ConverterParameter=2}"
+                                  Width="120"
+                                  CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                  HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                  ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+              <DataGridTextColumn Header="{loc:Tr Gallery.Column.Price}"
+                                  Binding="{Binding UnitPrice, Converter={x:Static svc:ViewConverters.Money}}"
+                                  Width="140"
+                                  CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                  HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                  ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+              <DataGridTextColumn Header="{loc:Tr Gallery.Column.Total}"
+                                  Binding="{Binding LineTotal, Converter={x:Static svc:ViewConverters.Money}}"
+                                  Width="160"
+                                  CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                  HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                  ElementStyle="{StaticResource Grid.Cell.Numeric.Strong}" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <c:SkeletonRows RowCount="5"
+                          ColumnWeights="4,2,1,1,1"
+                          Visibility="{Binding IsLoading, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+          <c:EmptyState IconKind="Box"
+                        Heading="{loc:TrBinding EmptyTitle}"
+                        Message="{loc:TrBinding EmptyMessage}"
+                        Visibility="{Binding IsEmpty, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+          <c:InlineAlert Severity="Danger"
+                         Message="{loc:TrBinding ErrorMessage}"
+                         Visibility="{Binding IsError, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+            <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding RetryLabel}" />
+          </c:InlineAlert>
+        </Grid>
+      </Border>
+
+      <!-- States -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.States}" />
+      <Border Background="{DynamicResource Brush.Surface.Base}" Margin="{StaticResource Thickness.Gap.Section}">
+        <c:BlockingState IconKind="Lock" Heading="{loc:TrBinding BlockingTitle}" Message="{loc:TrBinding BlockingMessage}">
+          <Button Style="{StaticResource Button.Primary.Large}" Content="{loc:TrBinding PrimaryLabel}" />
+        </c:BlockingState>
+      </Border>
+      <ProgressBar IsIndeterminate="True" MaxWidth="{StaticResource Size.Measure.Prose}" HorizontalAlignment="Left"
+                   Margin="{StaticResource Thickness.Gap.Section}"
+                   AutomationProperties.Name="{loc:Tr Gallery.Progress.Label}" />
+
+      <!-- Badges -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Badges}" />
+      <ItemsControl ItemsSource="{Binding Badges}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryBadgeSample}">
+            <c:Badge Text="{loc:TrBinding Text}"
+                     Variant="{Binding Tone, Converter={x:Static svc:ViewConverters.ToneToVariant}}"
+                     Margin="{StaticResource Thickness.Gap.Inline}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Alerts -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Alerts}" />
+      <ItemsControl ItemsSource="{Binding Alerts}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryAlertSample}">
+            <c:InlineAlert x:Name="Alert"
+                           Message="{loc:TrBinding Message}"
+                           MaxWidth="{StaticResource Size.Measure.Prose}"
+                           HorizontalAlignment="Left"
+                           Margin="{StaticResource Thickness.Gap.Stack}" />
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Severity}" Value="{x:Static status:StatusSeverity.Success}">
+                <Setter TargetName="Alert" Property="Severity" Value="Success" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Severity}" Value="{x:Static status:StatusSeverity.Warning}">
+                <Setter TargetName="Alert" Property="Severity" Value="Warning" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Severity}" Value="{x:Static status:StatusSeverity.Error}">
+                <Setter TargetName="Alert" Property="Severity" Value="Danger" />
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Banners -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Banners}" />
+      <ItemsControl ItemsSource="{Binding Banners}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryBannerSample}">
+            <c:Banner Severity="{Binding Severity, Converter={x:Static svc:ViewConverters.LicenseToBanner}}"
+                      Message="{loc:TrBinding Message}"
+                      IsDismissible="{Binding IsDismissible}"
+                      Margin="{StaticResource Thickness.Gap.Stack}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Key hints -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Keys}" />
+      <ItemsControl ItemsSource="{Binding KeyHints}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Section}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type gallery:GalleryKeyHintSample}">
+            <StackPanel Orientation="Horizontal" Margin="{StaticResource Thickness.Gap.Stack}">
+              <c:KeyHint Text="{Binding Keys}" Margin="{StaticResource Thickness.Gap.Group}" />
+              <TextBlock Style="{StaticResource Type.Body}" Text="{loc:TrBinding Description}" VerticalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Dialogs -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Dialogs}" />
+      <WrapPanel Margin="{StaticResource Thickness.Gap.Stack}">
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding ConfirmLabel}" Command="{Binding ShowConfirmCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding DestructiveLabel}" Command="{Binding ShowDestructiveCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding PromptLabel}" Command="{Binding ShowPromptCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding CustomLabel}" Command="{Binding ShowCustomCommand}" />
+      </WrapPanel>
+      <TextBlock Style="{StaticResource Type.Body}"
+                 Foreground="{DynamicResource Brush.Text.Secondary}"
+                 Text="{loc:TrBinding LastDialogResult}"
+                 Margin="{StaticResource Thickness.Gap.Section}" />
+
+      <!-- Status bar messages -->
+      <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Gallery.Section.Status}" />
+      <WrapPanel Margin="{StaticResource Thickness.Gap.Section}">
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding PostInfoLabel}" Command="{Binding PostStatusCommand}" CommandParameter="{x:Static status:StatusSeverity.Info}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding PostSuccessLabel}" Command="{Binding PostStatusCommand}" CommandParameter="{x:Static status:StatusSeverity.Success}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding PostWarningLabel}" Command="{Binding PostStatusCommand}" CommandParameter="{x:Static status:StatusSeverity.Warning}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding PostErrorLabel}" Command="{Binding PostStatusCommand}" CommandParameter="{x:Static status:StatusSeverity.Error}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:TrBinding PostUndoLabel}" Command="{Binding PostUndoCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Ghost.Compact}" Content="{loc:TrBinding ClearStatusLabel}" Command="{Binding ClearStatusCommand}" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

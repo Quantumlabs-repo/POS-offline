@@ -4,6 +4,7 @@ using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Tests.Hardware;
 using YourPOS.Application.Common;
 using YourPOS.Infrastructure.Errors;
+using YourPOS.Presentation.Shell;
 
 namespace YourPOS.Application.Tests.Localization;
 
@@ -52,7 +53,7 @@ public sealed class ResourceCoverageTests
 
     /// <summary>
     /// U15: every (device, issue) the evaluator can produce for a device needing attention has a warning text
-    /// (<c>Desktop/Shell/HardwareNotices</c>, key <c>Hardware.Notice.{Device}.{Issue}</c>).
+    /// (<c>Presentation/Shell/HardwareNotices</c>, key <c>Hardware.Notice.{Device}.{Issue}</c>).
     /// </summary>
     [Fact]
     public void HardwareNotices_HaveResourceKeys_InBothLanguages()
@@ -63,12 +64,12 @@ public sealed class ResourceCoverageTests
             var (printer, drawer) = HardwareStateEvaluator.Evaluate(input);
             if (printer.NeedsAttention)
             {
-                keys.Add($"Hardware.Notice.{HardwareDevice.ReceiptPrinter}.{printer.Issue}");
+                keys.Add(HardwareNotices.KeyFor(HardwareDevice.ReceiptPrinter, printer.Issue));
             }
 
             if (drawer.NeedsAttention)
             {
-                keys.Add($"Hardware.Notice.{HardwareDevice.CashDrawer}.{drawer.Issue}");
+                keys.Add(HardwareNotices.KeyFor(HardwareDevice.CashDrawer, drawer.Issue));
             }
         }
 

@@ -1,0 +1,107 @@
+<!--
+  CheckBox (DESIGN-SYSTEM §7.5): 20 px glyph with a Border.Control outline, checked = Accent fill with a white check,
+  indeterminate = Accent fill with a dash; the label is part of the 36 high clickable row (CheckBox.Large: 48 for
+  Register dialogs). The glyph sits at the UI start edge, so it mirrors with RTL. A device switch is a checkbox whose
+  label names the device (no toggle switches). Focus: global ring around the whole row.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:YourPOS.Desktop.Controls">
+
+  <ControlTemplate x:Key="CheckBox.Template" TargetType="CheckBox">
+    <Border x:Name="Row"
+            Background="Transparent"
+            MinHeight="{TemplateBinding MinHeight}"
+            SnapsToDevicePixels="True">
+      <Grid VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid Width="{StaticResource Size.Glyph.Check}" Height="{StaticResource Size.Glyph.Check}" Margin="{StaticResource Thickness.Gap.Inline}" VerticalAlignment="Center">
+          <Border x:Name="Box"
+                  Background="{DynamicResource Brush.Surface.Base}"
+                  BorderBrush="{DynamicResource Brush.Border.Control}"
+                  BorderThickness="{StaticResource Thickness.Border.Hairline}"
+                  CornerRadius="{StaticResource CornerRadius.Control}" />
+          <c:Icon x:Name="CheckGlyph"
+                  Kind="Checkmark"
+                  Size="{StaticResource Size.Icon.16}"
+                  Foreground="{DynamicResource Brush.Text.OnAccent}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Visibility="Collapsed" />
+          <Border x:Name="DashGlyph"
+                  Width="10"
+                  Height="2"
+                  Background="{DynamicResource Brush.Text.OnAccent}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Visibility="Collapsed" />
+        </Grid>
+        <ContentPresenter Grid.Column="1"
+                          VerticalAlignment="Center"
+                          RecognizesAccessKey="True"
+                          Margin="{TemplateBinding Padding}" />
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Border.ControlHover}" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="{x:Null}">
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent}" />
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+        <Setter TargetName="DashGlyph" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsChecked" Value="True" />
+          <Condition Property="IsMouseOver" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Accent.Hover}" />
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Accent.Hover}" />
+      </MultiTrigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Surface.Pressed}" />
+      </Trigger>
+      <Trigger Property="Validation.HasError" Value="True">
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Status.Danger}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+        <Setter TargetName="Box" Property="Background" Value="{DynamicResource Brush.Surface.Disabled}" />
+        <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsEnabled" Value="False" />
+          <Condition Property="IsChecked" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter TargetName="CheckGlyph" Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+      </MultiTrigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style TargetType="CheckBox">
+    <Setter Property="Template" Value="{StaticResource CheckBox.Template}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Regular}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style x:Key="CheckBox.Large" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+</ResourceDictionary>

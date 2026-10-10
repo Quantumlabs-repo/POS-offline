@@ -291,4 +291,616 @@
   <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
     <value>Unexpected error</value>
   </data>
+  <data name="Startup.Status.Starting" xml:space="preserve">
+    <value>Starting YourPOS…</value>
+  </data>
+  <data name="Startup.Status.CheckingDatabase" xml:space="preserve">
+    <value>Checking the database…</value>
+  </data>
+  <data name="Startup.Status.LoadingSettings" xml:space="preserve">
+    <value>Loading settings…</value>
+  </data>
+  <data name="Startup.Status.CheckingLicense" xml:space="preserve">
+    <value>Checking the license…</value>
+  </data>
+  <data name="Startup.Database.Unavailable.Title" xml:space="preserve">
+    <value>Can't reach the YourPOS database</value>
+  </data>
+  <data name="Startup.Database.Unavailable.Message" xml:space="preserve">
+    <value>The database service on this computer isn't responding. It may still be starting.</value>
+  </data>
+  <data name="Startup.Database.LastAttempt" xml:space="preserve">
+    <value>Last attempt: {time:HH:mm:ss}</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.one" xml:space="preserve">
+    <value>Trying again in {count} second.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.other" xml:space="preserve">
+    <value>Trying again in {count} seconds.</value>
+  </data>
+  <data name="Startup.Migrations.Title" xml:space="preserve">
+    <value>The database needs an upgrade</value>
+  </data>
+  <data name="Startup.Migrations.Message" xml:space="preserve">
+    <value>YourPOS can't start until the database is upgraded. Your data is safe.</value>
+  </data>
+  <data name="Startup.Migrations.NoLauncher" xml:space="preserve">
+    <value>Ask the store owner to upgrade the database.</value>
+  </data>
+  <data name="Startup.Problem.Title" xml:space="preserve">
+    <value>The database isn't ready</value>
+  </data>
+  <data name="Startup.Problem.Message" xml:space="preserve">
+    <value>The database can be reached but this version of YourPOS can't use it. Your data is safe. Contact support and share the details below.</value>
+  </data>
+  <data name="Status.Database.Restored" xml:space="preserve">
+    <value>Database connection restored.</value>
+  </data>
+  <data name="Status.Database.Unavailable" xml:space="preserve">
+    <value>Database unavailable</value>
+  </data>
+  <data name="Status.Printer.Ready" xml:space="preserve">
+    <value>Printer ready</value>
+  </data>
+  <data name="Status.Printer.Offline" xml:space="preserve">
+    <value>Printer offline</value>
+  </data>
+  <data name="Hardware.Notice.Action.OpenSettings" xml:space="preserve">
+    <value>Settings → Hardware</value>
+  </data>
+  <data name="Hardware.Notice.AskManager" xml:space="preserve">
+    <value>{notice} Ask a manager to check Settings → Hardware.</value>
+  </data>
+  <data name="Shell.Clock.Time" xml:space="preserve">
+    <value>{time:HH:mm}</value>
+  </data>
+  <data name="Shell.NoAccess.Heading" xml:space="preserve">
+    <value>No pages are available for this account.</value>
+  </data>
+  <data name="Shell.NoAccess.Message" xml:space="preserve">
+    <value>Ask the store owner for access.</value>
+  </data>
+  <data name="Shortcuts.Sheet.Title" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="Shortcuts.Group.Global" xml:space="preserve">
+    <value>Everywhere</value>
+  </data>
+  <data name="Shortcuts.Shell.Help" xml:space="preserve">
+    <value>Show keyboard shortcuts</value>
+  </data>
+  <data name="Shortcuts.Shell.Register" xml:space="preserve">
+    <value>Go to Register</value>
+  </data>
+  <data name="Shortcuts.Shell.BackOffice" xml:space="preserve">
+    <value>Go to Back office</value>
+  </data>
+  <data name="Shortcuts.Shell.RailItem" xml:space="preserve">
+    <value>Open the numbered page in the menu</value>
+  </data>
+  <data name="Shortcuts.Shell.Close" xml:space="preserve">
+    <value>Close a dialog or cancel</value>
+  </data>
+  <data name="License.Chip.Warning.one" xml:space="preserve">
+    <value>Expires in {count} day</value>
+  </data>
+  <data name="License.Chip.Warning.other" xml:space="preserve">
+    <value>Expires in {count} days</value>
+  </data>
+  <data name="License.Chip.Grace.one" xml:space="preserve">
+    <value>Grace: {count} day left</value>
+  </data>
+  <data name="License.Chip.Grace.other" xml:space="preserve">
+    <value>Grace: {count} days left</value>
+  </data>
+  <data name="License.Chip.Restricted" xml:space="preserve">
+    <value>Restricted</value>
+  </data>
+  <data name="License.Chip.Invalid" xml:space="preserve">
+    <value>License problem</value>
+  </data>
+  <data name="License.Banner.Warning" xml:space="preserve">
+    <value>Your license expires on {date:d MMMM yyyy}.</value>
+  </data>
+  <data name="License.Banner.Grace.one" xml:space="preserve">
+    <value>Your license expired on {date:d MMMM yyyy}. Selling continues for {count} more day.</value>
+  </data>
+  <data name="License.Banner.Grace.other" xml:space="preserve">
+    <value>Your license expired on {date:d MMMM yyyy}. Selling continues for {count} more days.</value>
+  </data>
+  <data name="License.Banner.Action.Renew" xml:space="preserve">
+    <value>Renew license</value>
+  </data>
+  <data name="License.Banner.Action.Open" xml:space="preserve">
+    <value>Open license screen</value>
+  </data>
+  <data name="License.Banner.Reason.Expired" xml:space="preserve">
+    <value>License expired. Selling and stock changes are paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.ClockRollback" xml:space="preserve">
+    <value>The system clock looks wrong, so selling is paused. Check the date and time, then restart YourPOS.</value>
+  </data>
+  <data name="License.Banner.Reason.NoLicense" xml:space="preserve">
+    <value>No license is installed, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.Malformed" xml:space="preserve">
+    <value>The license file is damaged, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.BadSignature" xml:space="preserve">
+    <value>The license file isn't valid, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.UnknownOrRevokedKey" xml:space="preserve">
+    <value>This license key is unknown or has been withdrawn, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.UnsupportedFormat" xml:space="preserve">
+    <value>This version of YourPOS can't read the license file format, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.UnsupportedEdition" xml:space="preserve">
+    <value>This license edition isn't supported by this version of YourPOS, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.DeviceMismatch" xml:space="preserve">
+    <value>This license was issued for another computer, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.NotYetValid" xml:space="preserve">
+    <value>The license is not valid yet. Check that this computer's date is correct. Selling is paused.</value>
+  </data>
+  <data name="License.Banner.Reason.StateTampered" xml:space="preserve">
+    <value>The license protection data was changed, so selling is paused. Contact support. Your data is safe and viewable.</value>
+  </data>
+  <data name="License.Banner.Reason.Unknown" xml:space="preserve">
+    <value>There is a problem with the license, so selling is paused. Your data is safe and viewable.</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Connection" xml:space="preserve">
+    <value>Database connection</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Credentials" xml:space="preserve">
+    <value>Database sign-in</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.ServerVersion" xml:space="preserve">
+    <value>Database server version</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Encoding" xml:space="preserve">
+    <value>Database text encoding</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Collation" xml:space="preserve">
+    <value>Database sorting rules</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.ApplicationRole" xml:space="preserve">
+    <value>Application database role</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.SessionTimeZone" xml:space="preserve">
+    <value>Database time zone</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Migrations" xml:space="preserve">
+    <value>Database upgrades</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.TrigramExtension" xml:space="preserve">
+    <value>Search extension</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.OpenCashSessions" xml:space="preserve">
+    <value>Open shifts</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.SchemaRoutines" xml:space="preserve">
+    <value>Database routines</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Privileges" xml:space="preserve">
+    <value>Database permissions</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.MigrationHistoryAccess" xml:space="preserve">
+    <value>Upgrade history access</value>
+  </data>
+  <data name="Gallery.Title" xml:space="preserve">
+    <value>Component gallery</value>
+  </data>
+  <data name="Gallery.Intro" xml:space="preserve">
+    <value>Every control and state of the design system with sample data. Used for the Windows visual review in English and Arabic.</value>
+  </data>
+  <data name="Gallery.Section.Buttons" xml:space="preserve">
+    <value>Buttons</value>
+  </data>
+  <data name="Gallery.Section.Inputs" xml:space="preserve">
+    <value>Inputs</value>
+  </data>
+  <data name="Gallery.Section.Numbers" xml:space="preserve">
+    <value>Money and quantities</value>
+  </data>
+  <data name="Gallery.Section.Names" xml:space="preserve">
+    <value>Mixed-script names</value>
+  </data>
+  <data name="Gallery.Section.Grid" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Gallery.Section.States" xml:space="preserve">
+    <value>Empty, loading and error states</value>
+  </data>
+  <data name="Gallery.Section.Badges" xml:space="preserve">
+    <value>Badges</value>
+  </data>
+  <data name="Gallery.Section.Alerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="Gallery.Section.Banners" xml:space="preserve">
+    <value>Banners</value>
+  </data>
+  <data name="Gallery.Section.Keys" xml:space="preserve">
+    <value>Key hints</value>
+  </data>
+  <data name="Gallery.Section.Dialogs" xml:space="preserve">
+    <value>Dialogs</value>
+  </data>
+  <data name="Gallery.Section.Status" xml:space="preserve">
+    <value>Status bar messages</value>
+  </data>
+  <data name="Gallery.Button.Primary" xml:space="preserve">
+    <value>Primary</value>
+  </data>
+  <data name="Gallery.Button.Secondary" xml:space="preserve">
+    <value>Secondary</value>
+  </data>
+  <data name="Gallery.Button.Danger" xml:space="preserve">
+    <value>Danger</value>
+  </data>
+  <data name="Gallery.Button.Ghost" xml:space="preserve">
+    <value>Ghost</value>
+  </data>
+  <data name="Gallery.Button.Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Gallery.Button.Busy" xml:space="preserve">
+    <value>Busy</value>
+  </data>
+  <data name="Gallery.Input.Label" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Gallery.Input.Placeholder" xml:space="preserve">
+    <value>Type here</value>
+  </data>
+  <data name="Gallery.Input.ErrorLabel" xml:space="preserve">
+    <value>With an error</value>
+  </data>
+  <data name="Gallery.Input.Error" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="Gallery.Input.DisabledLabel" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Gallery.Input.ReadOnlyLabel" xml:space="preserve">
+    <value>Read only</value>
+  </data>
+  <data name="Gallery.Input.CodeLabel" xml:space="preserve">
+    <value>Code (always left to right)</value>
+  </data>
+  <data name="Gallery.Search.Placeholder" xml:space="preserve">
+    <value>Search products</value>
+  </data>
+  <data name="Gallery.Money.Zero" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="Gallery.Money.Typical" xml:space="preserve">
+    <value>Typical</value>
+  </data>
+  <data name="Gallery.Money.Negative" xml:space="preserve">
+    <value>Negative</value>
+  </data>
+  <data name="Gallery.Money.EightDigits" xml:space="preserve">
+    <value>Eight digits</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimals" xml:space="preserve">
+    <value>No decimals</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimalsNegative" xml:space="preserve">
+    <value>No decimals, negative</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimalsEightDigits" xml:space="preserve">
+    <value>No decimals, eight digits</value>
+  </data>
+  <data name="Gallery.Quantity.Whole" xml:space="preserve">
+    <value>Whole</value>
+  </data>
+  <data name="Gallery.Quantity.Weighed" xml:space="preserve">
+    <value>Weighed</value>
+  </data>
+  <data name="Gallery.Quantity.Negative" xml:space="preserve">
+    <value>Negative</value>
+  </data>
+  <data name="Gallery.Quantity.Large" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="Gallery.Column.Name" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Gallery.Column.Sku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Gallery.Column.Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Gallery.Column.Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Gallery.Column.Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Gallery.Empty.Title" xml:space="preserve">
+    <value>No products yet</value>
+  </data>
+  <data name="Gallery.Empty.Message" xml:space="preserve">
+    <value>Products you add will appear here.</value>
+  </data>
+  <data name="Gallery.Error.Title" xml:space="preserve">
+    <value>Products couldn't be loaded</value>
+  </data>
+  <data name="Gallery.Error.Message" xml:space="preserve">
+    <value>Nothing was changed. Try again.</value>
+  </data>
+  <data name="Gallery.Error.Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Gallery.Blocking.Title" xml:space="preserve">
+    <value>New sales are paused</value>
+  </data>
+  <data name="Gallery.Blocking.Message" xml:space="preserve">
+    <value>A blocking state replaces the page content.</value>
+  </data>
+  <data name="Gallery.Badge.Neutral" xml:space="preserve">
+    <value>Neutral</value>
+  </data>
+  <data name="Gallery.Badge.Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Gallery.Badge.Success" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="Gallery.Badge.Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Gallery.Badge.Danger" xml:space="preserve">
+    <value>Danger</value>
+  </data>
+  <data name="Gallery.Alert.Info.Title" xml:space="preserve">
+    <value>Information</value>
+  </data>
+  <data name="Gallery.Alert.Info.Message" xml:space="preserve">
+    <value>This is a neutral note.</value>
+  </data>
+  <data name="Gallery.Alert.Success.Title" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Gallery.Alert.Success.Message" xml:space="preserve">
+    <value>The change was saved.</value>
+  </data>
+  <data name="Gallery.Alert.Warning.Title" xml:space="preserve">
+    <value>Check this</value>
+  </data>
+  <data name="Gallery.Alert.Warning.Message" xml:space="preserve">
+    <value>This may need your attention.</value>
+  </data>
+  <data name="Gallery.Alert.Error.Title" xml:space="preserve">
+    <value>Couldn't save</value>
+  </data>
+  <data name="Gallery.Alert.Error.Message" xml:space="preserve">
+    <value>Nothing was saved. Try again.</value>
+  </data>
+  <data name="Gallery.Banner.Warning" xml:space="preserve">
+    <value>Your license expires soon. This banner can be dismissed for the day.</value>
+  </data>
+  <data name="Gallery.Banner.Grace" xml:space="preserve">
+    <value>Your license expired. Selling continues for a few more days.</value>
+  </data>
+  <data name="Gallery.Banner.Restricted" xml:space="preserve">
+    <value>License expired. Selling is paused. Your data is safe.</value>
+  </data>
+  <data name="Gallery.Key.Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Gallery.Key.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Gallery.Key.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Gallery.Key.Search" xml:space="preserve">
+    <value>Search everywhere</value>
+  </data>
+  <data name="Gallery.Command.Confirm" xml:space="preserve">
+    <value>Confirm dialog</value>
+  </data>
+  <data name="Gallery.Command.Destructive" xml:space="preserve">
+    <value>Destructive dialog</value>
+  </data>
+  <data name="Gallery.Command.Prompt" xml:space="preserve">
+    <value>Input dialog</value>
+  </data>
+  <data name="Gallery.Command.Custom" xml:space="preserve">
+    <value>Custom dialog</value>
+  </data>
+  <data name="Gallery.Command.PostInfo" xml:space="preserve">
+    <value>Info message</value>
+  </data>
+  <data name="Gallery.Command.PostSuccess" xml:space="preserve">
+    <value>Success message</value>
+  </data>
+  <data name="Gallery.Command.PostWarning" xml:space="preserve">
+    <value>Warning message</value>
+  </data>
+  <data name="Gallery.Command.PostError" xml:space="preserve">
+    <value>Error message</value>
+  </data>
+  <data name="Gallery.Command.PostUndo" xml:space="preserve">
+    <value>Message with undo</value>
+  </data>
+  <data name="Gallery.Command.ClearStatus" xml:space="preserve">
+    <value>Clear message</value>
+  </data>
+  <data name="Gallery.Command.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Title" xml:space="preserve">
+    <value>Save these changes?</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Message" xml:space="preserve">
+    <value>The changes apply right away.</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Confirm" xml:space="preserve">
+    <value>Save changes</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Cancel" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Title" xml:space="preserve">
+    <value>Delete this sample?</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Message" xml:space="preserve">
+    <value>This sample will be removed. It cannot be undone.</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Confirm" xml:space="preserve">
+    <value>Delete sample</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Cancel" xml:space="preserve">
+    <value>Keep sample</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Title" xml:space="preserve">
+    <value>Name the sample</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Label" xml:space="preserve">
+    <value>Sample name</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Confirm" xml:space="preserve">
+    <value>Save name</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Required" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Title" xml:space="preserve">
+    <value>Custom dialog</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Message" xml:space="preserve">
+    <value>Form-size dialogs host their own content.</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Gallery.Result.None" xml:space="preserve">
+    <value>No dialog opened yet.</value>
+  </data>
+  <data name="Gallery.Result.Accepted" xml:space="preserve">
+    <value>The last dialog was accepted.</value>
+  </data>
+  <data name="Gallery.Result.Declined" xml:space="preserve">
+    <value>The last dialog was declined.</value>
+  </data>
+  <data name="Gallery.Status.Info" xml:space="preserve">
+    <value>This is an information message.</value>
+  </data>
+  <data name="Gallery.Status.Success" xml:space="preserve">
+    <value>The change was saved.</value>
+  </data>
+  <data name="Gallery.Status.Warning" xml:space="preserve">
+    <value>The printer is offline.</value>
+  </data>
+  <data name="Gallery.Status.Error" xml:space="preserve">
+    <value>Couldn't save. Nothing was changed.</value>
+  </data>
+  <data name="Gallery.Status.Undo" xml:space="preserve">
+    <value>Line removed.</value>
+  </data>
+  <data name="Gallery.Status.Undo.Action" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Search.Clear.Name" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Banner.Dismiss.Name" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Startup.Retry.Button" xml:space="preserve">
+    <value>Retry now</value>
+  </data>
+  <data name="Startup.Details.Toggle.Button" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Startup.Close.Button" xml:space="preserve">
+    <value>Close YourPOS</value>
+  </data>
+  <data name="Startup.Upgrade.Button" xml:space="preserve">
+    <value>Upgrade database</value>
+  </data>
+  <data name="Startup.Details.Category.Label" xml:space="preserve">
+    <value>Problem</value>
+  </data>
+  <data name="Startup.Details.Checks.Label" xml:space="preserve">
+    <value>Checks that failed</value>
+  </data>
+  <data name="Startup.Progress.A11yName" xml:space="preserve">
+    <value>Starting YourPOS</value>
+  </data>
+  <data name="Shell.UserMenu.A11yName" xml:space="preserve">
+    <value>User menu</value>
+  </data>
+  <data name="Shell.BackOffice.Button" xml:space="preserve">
+    <value>Back office</value>
+  </data>
+  <data name="Shell.Register.Name" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Shell.Rail.A11yName" xml:space="preserve">
+    <value>Main navigation</value>
+  </data>
+  <data name="Shell.StatusBar.A11yName" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Shell.Content.A11yName" xml:space="preserve">
+    <value>Page content</value>
+  </data>
+  <data name="Shell.InputLanguage.A11yName" xml:space="preserve">
+    <value>Keyboard language</value>
+  </data>
+  <data name="Shell.Clock.A11yName" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Gallery.Search.Label" xml:space="preserve">
+    <value>Search box</value>
+  </data>
+  <data name="Gallery.Combo.Label" xml:space="preserve">
+    <value>Combo box</value>
+  </data>
+  <data name="Gallery.Combo.Item1" xml:space="preserve">
+    <value>First option</value>
+  </data>
+  <data name="Gallery.Combo.Item2" xml:space="preserve">
+    <value>Second option</value>
+  </data>
+  <data name="Gallery.Combo.Item3" xml:space="preserve">
+    <value>Third option</value>
+  </data>
+  <data name="Gallery.Check.Label" xml:space="preserve">
+    <value>Check box</value>
+  </data>
+  <data name="Gallery.Radio.A" xml:space="preserve">
+    <value>Radio option A</value>
+  </data>
+  <data name="Gallery.Radio.B" xml:space="preserve">
+    <value>Radio option B</value>
+  </data>
+  <data name="Gallery.State.Populated" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="Gallery.State.Loading" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="Gallery.State.Empty" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="Gallery.State.Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Gallery.Progress.Label" xml:space="preserve">
+    <value>Progress</value>
+  </data>
 </root>

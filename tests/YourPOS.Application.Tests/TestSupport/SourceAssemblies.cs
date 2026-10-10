@@ -14,6 +14,9 @@ internal static class SourceAssemblies
 
     public static Assembly Licensing => typeof(YourPOS.Licensing.AssemblyMarker).Assembly;
 
+    /// <summary>net10.0 and WPF-free (ARCHITECTURE §2.2), so it is loaded like the inner layers.</summary>
+    public static Assembly Presentation => typeof(YourPOS.Presentation.AssemblyMarker).Assembly;
+
     /// <summary>Assemblies that may declare commands, queries and handlers.</summary>
     public static IReadOnlyList<Assembly> UseCaseAssemblies => [Domain, Application, Infrastructure];
 

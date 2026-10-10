@@ -1,0 +1,10 @@
+<UserControl x:Class="YourPOS.Desktop.Shell.NoAccessView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization">
+  <!-- Blocking state (DESIGN-SYSTEM §11): the account can open no page. No action: only the store owner can grant access. -->
+  <c:BlockingState IconKind="Lock"
+                   Heading="{loc:TrBinding Heading}"
+                   Message="{loc:TrBinding Message}" />
+</UserControl>

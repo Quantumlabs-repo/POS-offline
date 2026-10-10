@@ -27,12 +27,15 @@ internal static partial class ResxFile
         return entries;
     }
 
-    /// <summary>The composite-format placeholder indexes in <paramref name="value"/> ({0}, {1:N2}, {2,-5}); escaped braces are ignored.</summary>
-    public static IReadOnlySet<int> Placeholders(string value)
+    /// <summary>
+    /// The placeholder names in <paramref name="value"/>: named ({date}, {quantity:0.###}) and positional ({0}, {1:N2}, {2,-5}) alike,
+    /// without their format or alignment; escaped braces are ignored.
+    /// </summary>
+    public static IReadOnlySet<string> Placeholders(string value)
         => Placeholder().Matches(value.Replace("{{", string.Empty, StringComparison.Ordinal).Replace("}}", string.Empty, StringComparison.Ordinal))
-            .Select(match => int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
-            .ToHashSet();
+            .Select(match => match.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
 
-    [GeneratedRegex(@"\{(\d+)(?:,\s*-?\d+)?(?::[^{}]*)?\}")]
+    [GeneratedRegex(@"\{([A-Za-z0-9_]+)(?:,\s*-?\d+)?(?::[^{}]*)?\}")]
     private static partial Regex Placeholder();
 }

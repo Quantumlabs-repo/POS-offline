@@ -1,0 +1,98 @@
+<UserControl x:Class="YourPOS.Desktop.Shell.TopBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             Focusable="False">
+  <!--
+    Back-office top bar (DESIGN-SYSTEM §8.2, 48 DIP): store name, breadcrumb context, shift indicator, license chip, user
+    menu. The only focusable element is the user menu button (everything else is informational), so it stays in the Tab
+    order and is the keyboard path to the language switch. In RTL the whole row mirrors (layout, chevron).
+  -->
+  <Border Style="{StaticResource TopBar.Region}">
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <TextBlock Grid.Column="0"
+                 Style="{StaticResource Type.Body.Strong}"
+                 Text="{Binding StoreName}"
+                 TextTrimming="CharacterEllipsis"
+                 MaxWidth="{StaticResource Size.Field.MinWidth}"
+                 Margin="{StaticResource Thickness.Gap.Group}"
+                 VerticalAlignment="Center"
+                 c:InputAssist.Direction="Auto" />
+
+      <StackPanel Grid.Column="1"
+                  Orientation="Horizontal"
+                  VerticalAlignment="Center"
+                  Visibility="{Binding Breadcrumb, Converter={x:Static svc:ViewConverters.NotNull}}">
+        <c:Icon Kind="ChevronRight"
+                Size="{StaticResource Size.Icon.16}"
+                Foreground="{DynamicResource Brush.Text.Muted}"
+                Margin="{StaticResource Thickness.Gap.Inline.Tight}" />
+        <TextBlock Style="{StaticResource Type.Body}"
+                   Foreground="{DynamicResource Brush.Text.Secondary}"
+                   Text="{loc:TrBinding Breadcrumb}"
+                   Margin="{StaticResource Thickness.Gap.Inline}" />
+        <StackPanel Orientation="Horizontal"
+                    Visibility="{Binding BreadcrumbDetail, Converter={x:Static c:NotEmptyToVisibilityConverter.Instance}}">
+          <c:Icon Kind="ChevronRight"
+                  Size="{StaticResource Size.Icon.16}"
+                  Foreground="{DynamicResource Brush.Text.Muted}"
+                  Margin="{StaticResource Thickness.Gap.Inline.Tight}" />
+          <TextBlock Style="{StaticResource Type.Body}"
+                     Text="{Binding BreadcrumbDetail}"
+                     TextTrimming="CharacterEllipsis"
+                     MaxWidth="{StaticResource Size.Measure.Prose}" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+        <c:Badge Variant="Neutral"
+                 IconKind="Clock"
+                 Text="{loc:TrBinding ShiftText}"
+                 Margin="{StaticResource Thickness.Gap.Inline}"
+                 Visibility="{Binding ShiftText, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        <c:Badge Variant="{Binding LicenseChipTone, Converter={x:Static svc:ViewConverters.ToneToVariant}}"
+                 Text="{loc:TrBinding LicenseChipText}"
+                 Margin="{StaticResource Thickness.Gap.Group}"
+                 Visibility="{Binding HasLicenseChip, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+      </StackPanel>
+
+      <Border Grid.Column="3" Style="{StaticResource Divider.Vertical}" />
+
+      <Button x:Name="UserMenuButton"
+              Grid.Column="4"
+              Style="{StaticResource Button.Ghost}"
+              c:ButtonAssist.IconKind="Person"
+              Click="OnUserMenuClick"
+              AutomationProperties.Name="{loc:Tr Shell.UserMenu.A11yName}"
+              ToolTip="{loc:Tr Shell.UserMenu.A11yName}">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding UserName}"
+                     Margin="{StaticResource Thickness.Gap.Inline.Tight}"
+                     VerticalAlignment="Center"
+                     Visibility="{Binding IsSignedIn, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                     c:InputAssist.Direction="Auto" />
+          <c:Icon Kind="ChevronDown" Size="{StaticResource Size.Icon.16}" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button.ContextMenu>
+          <ContextMenu Placement="Bottom"
+                       DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+            <MenuItem Header="{loc:Tr Shell.Language.Label}"
+                      ItemsSource="{Binding Languages}"
+                      ItemContainerStyle="{StaticResource MenuItem.Option}"
+                      IsEnabled="{Binding IsLanguageSwitchEnabled}" />
+          </ContextMenu>
+        </Button.ContextMenu>
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

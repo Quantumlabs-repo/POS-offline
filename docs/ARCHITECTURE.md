@@ -102,15 +102,22 @@ src/
                                              runner, receipt printer adapter, system clock, file config, license adapter.
   YourPOS.Licensing         net10.0          License file model, signature verification, device fingerprint,
                                              anti-rollback store (DPAPI), license evaluation. No YourPOS references.
-  YourPOS.Desktop           net10.0-windows  WPF shell, Views, ViewModels, navigation, scanner input, composition root,
-                                             localization resources (Strings.resx = en, Strings.ar.resx) and
-                                             ILocalizationService (§11.6).
+  YourPOS.Presentation      net10.0          WPF-free UI logic: ViewModels, presentation-service contracts and
+                                             implementations, ILocalizationService + LocalizationService (§11.6),
+                                             LocalizedText, plural rules, money/quantity formatting and numeric input
+                                             parsing, error-to-text mapping. Unit-tested on Linux (ML-1).
+  YourPOS.Desktop           net10.0-windows  WPF shell, Views/XAML, resource dictionaries, WPF adapters (ResxStringTable,
+                                             {loc:Tr}, LocalizationRoot, converters, error notice window, global
+                                             exception handlers), scanner input, localization resources
+                                             (Strings.resx = en, Strings.ar.resx), composition root.
 tools/
   YourPOS.LicenseManager    net10.0-windows  Owner-only: key management, signing, customer/license records. Never shipped.
 tests/
   YourPOS.Domain.Tests          Unit tests for domain rules (money, rounding, pricing, stock, returns, cash).
   YourPOS.Application.Tests     Handler + pipeline tests with in-memory fakes of ports; architecture tests.
   YourPOS.Infrastructure.Tests  Adapter tests that need no database (config, redaction, receipt rendering, licensing adapter).
+  YourPOS.Presentation.Tests    ViewModel, localization (service, templates, plurals, pseudo-locales), formatting/parsing
+                                and error-text tests; net10.0, so they run on Linux.
   YourPOS.IntegrationTests      PostgreSQL (Testcontainers) tests: mappings, migrations, transactions, concurrency.
 ```
 
@@ -119,9 +126,12 @@ The licensing library has its own tests (signature verification, clock-rollback 
 ### 2.2 Dependency rules
 
 ```text
-            YourPOS.Desktop  (composition root)
-             │          │
-             ▼          ▼
+            YourPOS.Desktop  (views + composition root)
+             │      │          │
+             │      ▼          │
+             │  YourPOS.Presentation (ViewModels, WPF-free)
+             │      │          │
+             ▼      ▼          ▼
    YourPOS.Application ◄──── YourPOS.Infrastructure ───► YourPOS.Licensing
              │                      │                         ▲
              ▼                      ▼                         │
@@ -132,12 +142,15 @@ The licensing library has its own tests (signature verification, clock-rollback 
 |---|---|---|
 | Domain | BCL only | Everything else (no EF, Npgsql, WPF, Windows APIs, printing, Licensing, Microsoft.Extensions.*) |
 | Application | Domain, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` | Infrastructure, Licensing, EF Core, Npgsql, WPF |
-| Infrastructure | Application, Domain, Licensing, EF Core, Npgsql, Serilog | Desktop |
+| Infrastructure | Application, Domain, Licensing, EF Core, Npgsql, Serilog | Desktop, Presentation |
+| Presentation | Application (+ Domain transitively), `CommunityToolkit.Mvvm`, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` | Infrastructure, Licensing, Desktop, EF Core, Npgsql, Serilog, WPF assemblies (`PresentationFramework`, `PresentationCore`, `WindowsBase`, `System.Xaml`), `System.Windows`/`MessageBox` usage |
 | Licensing | BCL, `System.Security.Cryptography.ProtectedData`, `BouncyCastle.Cryptography` (verify only) | Every other YourPOS project (Domain, Application, Infrastructure, Desktop) — D4 |
-| Desktop | Application, Infrastructure (**only** in `App.xaml.cs` / `CompositionRoot` for DI registration), CommunityToolkit.Mvvm | Licensing, Domain behavior, EF Core types, `DbContext` |
+| Desktop | Application, Presentation, Infrastructure (**only** in `App.xaml.cs` / `CompositionRoot` for DI registration), CommunityToolkit.Mvvm | Licensing, Domain behavior, EF Core types, `DbContext` |
 | LicenseManager | Licensing | Every other YourPOS project |
 
-Desktop may use Domain value types that are exposed through Application DTOs, such as `Money` for display formatting. It never calls domain behavior directly. All behavior goes through the dispatcher.
+Presentation is Desktop minus WPF (Retail Core ML-1): everything a screen needs that can run without WPF lives there so it is unit-tested on Linux; Desktop keeps only what needs WPF types (views, templates, markup extensions, converters, windows) plus the composition root. Presentation follows the Desktop async rule (no `ConfigureAwait(false)`; CA2007 stays off for it in `.editorconfig`), because ViewModel continuations must return to the UI thread.
+
+Desktop and Presentation may use Domain value types that are exposed through Application DTOs, such as `Money` for display formatting. It never calls domain behavior directly. All behavior goes through the dispatcher.
 
 **Licensing placement:**
 
@@ -158,6 +171,8 @@ Desktop may use Domain value types that are exposed through Application DTOs, su
 - **Every command is classified** in `RestrictedModePolicy` as `AllowedInRestricted` or `BlockedInRestricted`, and the classification set equals the command list in `LICENSING.md` §6.2 (no command missing, no stale name).
 - `[SystemOperation]` appears only on commands that also carry `[RequiresPermission]`, and `[CommitsOnFailure]` only on `LoginCommand`, `UnlockSessionCommand`, `RequestOverrideCommand` and `RecoverOwnerPasswordCommand` (§9.2).
 - Every command handler that changes financial or stock data is registered as transactional.
+
+- **Presentation** (`AssemblyDependencyTests`, `ProjectFileTests`, `PresentationSourceTests`): project references only Application; packages only CommunityToolkit.Mvvm and the DI/Logging abstractions; net10.0 without `UseWPF`; the compiled assembly references none of Infrastructure, Licensing, Desktop (`YourPOS`), EF Core, Npgsql, Serilog, `PresentationFramework`, `PresentationCore`, `WindowsBase`, `System.Xaml`; sources contain no `System.Windows`, `MessageBox`, `YourPOS.Infrastructure` or `DbContext`. Infrastructure must not reference Presentation. Desktop's project references are exactly Application, Presentation and Infrastructure.
 
 Desktop rules (no `DbContext`, no business logic in code-behind) are checked in code review. A build-time check also fails if Desktop source files reference `Microsoft.EntityFrameworkCore`. The localization gates (no literal user-facing text in XAML, en/ar resource-key parity, every error code and enum value has a resource key) are tests too (§11.6).
 
@@ -747,13 +762,18 @@ Until Phase 15, `ILicenseState` is served by a `DevelopmentLicenseState` (always
 - `INavigationService.NavigateTo<TViewModel>(parameter?)` resolves the ViewModel from DI (transient), calls `INavigationAware.OnNavigatedToAsync`, and swaps the region. Navigation items are hidden when the user lacks the permission. This is only a convenience, because the pipeline still enforces it.
 - Dialogs go through `IDialogService` (confirm, input, and custom dialog ViewModels). No `MessageBox` calls appear in ViewModels.
 
+### 11.1a Phase 3 shell, navigation, dialogs and startup (Presentation)
+
+All WPF-free and unit-tested in `YourPOS.Presentation`: `INavigationService`/`NavigationService` (transient VMs from DI, `INavigationAware` veto and lifecycle, permission refusal as a UI convenience), `NavigationDestination` registered with `AddNavigationDestination<TViewModel>` (Phase 4 to 7 add their own; only the Debug component gallery exists), `NavigationRailViewModel`, `ShellViewModel` (back office and Register modes, landing rules, Ctrl+B/R/1..9/F1, language switch that never re-navigates, `IsActive` gate so shortcuts are inert during startup), `TopBarViewModel`, `RegisterHeaderViewModel`, `LicenseBannerViewModel`, `StatusBarViewModel`, `DialogHostViewModel`/`IDialogService` (one dialog at a time, FIFO), `IStatusMessageService`, `StartupViewModel` with `IStartupGate` (Phase 4: first run order 100, login order 200), and the hook interfaces `IShiftStatusProvider`, `IBackupStatusProvider`, `IInputLanguageMonitor`, `ILanguagePreferenceStore`, `IMaintenanceLauncher`, `IAppLifetime`, `IUiThread`. Two anonymous read-only queries feed startup: `CheckDatabaseHealthQuery` (Application) and `GetDisplaySettingsQuery` (Infrastructure handler). Desktop adds views (implicit DataTemplates), `WpfUiThread`, `WpfAppLifetime`, `WindowsInputLanguageMonitor` and `ThemeWiring`; `CompositionRoot.AddDesktop` calls `AddPresentation()`. The contract list is `tests/YourPOS.Presentation.Tests/Shell/CompositionContractTests`.
+
 ### 11.2 ViewModel responsibilities
 
 - ViewModels hold screen state, commands (`[RelayCommand]` / `AsyncRelayCommand` from CommunityToolkit.Mvvm), and field-level input validation for immediate feedback. They call **only** `IDispatcher`, `INavigationService`, `IDialogService`, and presentation services (formatting, toasts).
 - A ViewModel **never** references `DbContext`, repositories, or Infrastructure types, and never calculates financial values except through Application's `CheckoutCart` (§11.4).
 - Code-behind is limited to view concerns: focus management, the scanner listener attachment, and animations. It contains no business decisions.
 - Each screen gets one ViewModel, and child ViewModels are used for complex parts. `CheckoutViewModel` composes `CartViewModel`, `PaymentViewModel`, and `ProductSearchViewModel` to avoid a giant ViewModel.
-- Every `Result` failure maps to UI state through `ErrorPresenter` (§13.3).
+- ViewModels live in `YourPOS.Presentation` (WPF-free, §2.1) and are unit-tested there; their views live in Desktop.
+- Every `Result` failure maps to UI state through the error presentation in Presentation (`ErrorText` for the key/args mapping, §13.3).
 
 ### 11.3 Async and UI-thread rules
 
@@ -809,23 +829,26 @@ V1 ships **English (LTR)** and **Arabic (RTL)**. Localization is architecture, n
 
 **Where text lives**
 - All UI text is in `.resx` resources in `YourPOS.Desktop`: `Strings.resx` (neutral = English) and `Strings.ar.resx`. Keys are stable and area-scoped (`Checkout.Pay`, `Error.Sale.PriceChanged`, `Enum.PaymentMethod.Cash`, `Audit.sale.completed`). **No literal user-facing text in XAML or ViewModels.**
-- **Application and Domain never produce user-facing text.** They return error **codes** plus parameters (`Error.Code`, `MessageKey`, `Args`; field errors are codes too, §13.1), enum values, and data. Desktop maps codes to strings (`ErrorPresenter`, §13.3). This keeps the `Result<T>` model (ADR-006) language-independent and testable.
+- **Application and Domain never produce user-facing text.** They return error **codes** plus parameters (`Error.Code`, `MessageKey`, `Args`; field errors are codes too, §13.1), enum values, and data. Presentation maps codes to keys (`ErrorText`, §13.3) and the localization service renders them. This keeps the `Result<T>` model (ADR-006) language-independent and testable.
 - **Printed receipts are the one exception outside Desktop:** the receipt renderer in Infrastructure has its own small resource set (`ReceiptStrings.resx` / `ReceiptStrings.ar.resx`) because receipt text is device output in the store's **receipt language**, not UI text (§15).
 - Log files are always English/invariant. Audit rows store language-neutral codes and values (`event_type`, metadata keys, enum codes) and are rendered in the viewer's language by the audit viewer. Enum and lookup display (payment methods, movement types, refund methods, roles, license modes, audit outcomes) is localized from codes; the three system role names are displayed from their fixed role ids, not from `roles.name`.
 
 **Runtime switch without restart**
-- `ILocalizationService` (Desktop, singleton) exposes an indexer `this[string key]`, `Format(key, args)`, `CurrentLanguage` (`en`/`ar`), `FlowDirection`, and change notification (`INotifyPropertyChanged` raising `Item[]`, plus a `LanguageChanged` event).
+- **Where the code lives (P3-D1).** `ILocalizationService` and its implementation `LocalizationService` are WPF-free, in `YourPOS.Presentation.Localization` (singleton), together with `LocalizedText`, `LtrText`/`BidiIsolation`, `SupportedLanguages`, `TemplateFormatter`, `FormattingCultureFactory`, `PluralRules` and `PseudoLocalizer`. The service reads strings through the port `IStringTable`; Desktop implements it as `ResxStringTable` over the `Strings.resx` ResourceManager. Desktop keeps only the WPF adapters: `{loc:Tr}` (`TrExtension`), `{loc:TrBinding}`, `LocalizationSource`, `LocalizedTextConverter` (delegates to `Render`) and `LocalizationRoot` (binds `FlowDirection` from `IsRightToLeft` and `Language` from `CurrentLanguage` through `RightToLeftToFlowDirectionConverter` / `LanguageToXmlLanguageConverter`). Money and numbers are in `YourPOS.Presentation.Formatting` (`CurrencyFormat`, `MoneyFormatter`, `QuantityFormatter`, `NumericInputParser`, the `IDisplaySettings` contract); error text in `YourPOS.Presentation.Errors.ErrorText`.
+- `ILocalizationService` exposes an indexer `this[string key]`, `Format(key, args)`, `Format(LocalizedText)`, `Render(object?)` (LocalizedText / Error / enum / string), `CurrentLanguage` (`en`/`ar`), `IsRightToLeft`, `FormattingCulture`, and change notification (`INotifyPropertyChanged` raising `Item[]`, plus a `LanguageChanged` event).
+- **Plurals:** `LocalizedText.Plural(baseKey, count, args)` keeps the base key and count; the service picks `{baseKey}.{zero|one|two|few|many|other}` with `PluralRules` (CLDR integer rules for en/ar; non-integers → other) for the language current at render time, so a switch re-selects the category. The count is also the `{count}` placeholder. A family missing the selected category falls back to `.other` and logs the missing key once.
+- **Pseudo-localization (Debug only):** `qps-ploc` (accented, ~+40 %, bracketed, placeholders untouched) and `qps-plocm` (same text, right-to-left) derive from English. `SupportedLanguages.All` stays `[en, ar]`; `SetLanguage` accepts the pseudo-locales only when the service is constructed with `allowPseudoLocales: true`, which the composition root passes only in Debug builds.
 - XAML uses the markup extension `{loc:Tr Key}`, which returns a **Binding** to the service indexer, so every label updates live when the language changes. `x:Static` and `StaticResource` are **not** used for text, because they never update at runtime.
 - Text built by ViewModels (status messages, banners, validation) is held as a key plus arguments (a `LocalizedText` value) and formatted by a converter at render time, so it re-renders on a switch too.
-- `SetLanguage(lang)` sets `CultureInfo.CurrentUICulture` (and the default thread UI culture), sets `FlowDirection` (`RightToLeft` for `ar`) on every open window through a binding to the service, and raises the change notification. Open dialogs and the checkout keep their state; a switch never clears the cart.
+- `SetLanguage(lang)` sets `CultureInfo.CurrentUICulture` (and the default thread UI culture), updates `IsRightToLeft` (true for `ar`), which every open window's `FlowDirection` follows through the `LocalizationRoot` binding, and raises the change notification. Open dialogs and the checkout keep their state; a switch never clears the cart.
 
 **Language preference**
 - Per user: `users.preferred_language` (`en` | `ar`, nullable; `DATABASE.md` §3.8). Null means the store default, `store.defaultUiLanguage` (business setting, `settings.manage`).
 - The login screen has a language toggle. Before login the screen shows the store default; the toggle switches instantly for that screen only. After login the user's preferred language (or the store default) applies. Changing the language while logged in switches instantly and stores the preference with `ChangeOwnLanguageCommand` (`[RequiresAuthenticatedUser]`, not audited, Allowed in Restricted mode). Owners and Managers can set a user's language in user management (`UpdateUserCommand`). Logout returns to the store default.
 
 **Numbers, dates and culture**
-- `CurrentUICulture` selects resources only. **Formatting is not taken from the Windows or language culture:** money uses `CurrencySettings` (symbol, position, separators, minor units; `DATABASE.md` §11), and quantities, barcodes, SKUs, document numbers and dates are formatted by a formatting culture the app constructs.
-- **Western digits (0–9) in both languages** for money, quantities, barcodes, receipt/document numbers, and dates (POS and fiscal clarity, scanner consistency). WPF digit substitution is pinned to European digits at the root (`NumberSubstitution.Substitution="European"`), and parsing accepts Western digits only.
+- `CurrentUICulture` selects resources only. **Formatting is not taken from the Windows or language culture:** money uses `CurrencySettings` (symbol, position, separators, minor units; `DATABASE.md` §11) through `MoneyFormatter` (U+2212 minus left of everything, display rounding away from zero, symbol attached or separated by a no-break space), and quantities, barcodes, SKUs, document numbers and dates are formatted by a formatting culture the app constructs.
+- **Western digits (0–9) in both languages** for money, quantities, barcodes, receipt/document numbers, and dates (POS and fiscal clarity, scanner consistency). WPF digit substitution is pinned to European digits at the root (`NumberSubstitution.Substitution="European"`). `NumericInputParser` normalizes typed Arabic-Indic and Extended Arabic-Indic digits (and U+066B/U+066C separators) to Western on commit, and rejects rather than rounds input with too many decimals.
 - **Gregorian calendar in both languages**, with localized month and day names; Arabic uses the **Levantine month names** (كانون الثاني، شباط …), decided for V1 with no month-name setting (U1, `DESIGN-SYSTEM.md` §13.5). The app never uses a culture's default calendar implicitly (for example the Um Al-Qura calendar of `ar-SA`).
 - **Bidi isolation:** numbers, money, codes and Latin product names shown inside Arabic text are isolated as LTR runs (`FlowDirection="LeftToRight"` runs in XAML; Unicode isolates U+2066…U+2069 around arguments in formatted strings), so signs, currency symbols and digits never reorder. `DESIGN-SYSTEM.md` §13 defines which elements are isolated.
 - Keyboard shortcuts are physical keys (F-keys, `Key` enum), so they work under any input language; access keys (`_Save`) are defined per language in the resources. The scanner never depends on the input language (§11.5).
@@ -927,13 +950,13 @@ public enum ErrorCategory
 
 ### 13.3 User message mapping
 
-`ErrorPresenter` in Desktop maps `Error.Code`/`MessageKey` (plus parameters) to a localized resource string in the current UI language (§11.6). Application and Domain never produce user-facing text. Users never see exception text, SQL, or stack traces. Presentation by category:
+`ErrorText` (static mapping, `YourPOS.Presentation.Errors`) maps `Error.Code`/`MessageKey` (plus parameters) to a `LocalizedText` that renders in the current UI language (§11.6); `IErrorPresenter`/`ErrorPresenter` (Presentation) applies the category behavior below through `IDialogService`, `IStatusMessageService` and `IDatabaseStatus`. String arguments that look like codes or ids are isolated as LTR runs. Application and Domain never produce user-facing text. Users never see exception text, SQL, or stack traces. Presentation by category:
 - `Validation`: inline field errors, and focus moves to the first invalid field.
 - `BusinessRule` / `Conflict` / `Forbidden` / `LicenseRestricted`: an inline banner on the screen with the next step (for example "Open a shift to start selling").
 - `PrinterUnavailable`: a non-blocking warning with **Retry print**. The sale stays completed.
 - `CashDrawerUnavailable` (U10): a persistent status-bar warning offering **Open drawer** (F11) or the drawer's manual key. The sale or return stays completed.
 - Disabled or misconfigured devices are not failures (U10): print commands invoked while the printer is disabled return `BusinessRule` code `Hardware.PrinterDisabled`, drawer commands while the drawer is disabled return `Hardware.CashDrawerDisabled`, and `UpdateMachineSettingsCommand` returns `Validation` code `Hardware.DrawerRequiresPrinter`; none has side effects. Device failures (`PrinterUnavailable`, `CashDrawerUnavailable`) are logged at Warning with the correlation id and no secrets.
-- `DatabaseUnavailable`: a full-screen blocking state with Retry. The cart is kept in memory; draft saving pauses and resumes with the connection.
+- `DatabaseUnavailable`: at startup a full-screen blocking state with Retry (auto-retry every 5 s); during use the status-bar indicator turns Danger and `DatabaseStatusMonitor` re-checks every 5 s and announces recovery. Originally specified as a full-screen blocking state with Retry. The cart is kept in memory; draft saving pauses and resumes with the connection.
 - `Unexpected`: a dialog with a short explanation and the correlation ID for support.
 
 ### 13.4 Global handlers

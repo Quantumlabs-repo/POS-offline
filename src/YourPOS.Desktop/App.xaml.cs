@@ -8,14 +8,18 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using YourPOS.Desktop.ErrorHandling;
 using YourPOS.Desktop.Localization;
+using YourPOS.Desktop.Services;
 using YourPOS.Desktop.Shell;
+using YourPOS.Presentation.Errors;
+using YourPOS.Presentation.Formatting;
+using YourPOS.Presentation.Localization;
 
 namespace YourPOS.Desktop;
 
 /// <summary>
 /// Host lifetime (ARCHITECTURE §11.1): build the host (config → logging → Application → Infrastructure → Desktop),
-/// start it (options <c>ValidateOnStart</c> runs here), then show the shell resolved from DI. Later phases insert the
-/// startup sequence (DB health, pending migrations, license, first run, login) between start and shell.
+/// start it (options <c>ValidateOnStart</c> runs here), show the one main window and run the startup sequence in it (splash,
+/// database check, display settings, license read, then the Phase 4 gates: first run and login) before the shell opens.
 /// </summary>
 public partial class App : System.Windows.Application
 {
@@ -29,6 +33,7 @@ public partial class App : System.Windows.Application
 
     private IHost? _host;
     private GlobalExceptionHandler? _exceptionHandler;
+    private ThemeWiring? _themeWiring;
     private int _flushed;
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -56,10 +61,18 @@ public partial class App : System.Windows.Application
         {
             await _host.StartAsync();
 
+            _themeWiring = new ThemeWiring(
+                services.GetRequiredService<ILocalizationService>(),
+                services.GetRequiredService<IDisplaySettings>(),
+                Resources);
             var window = services.GetRequiredService<MainWindow>();
             MainWindow = window;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             window.Show();
+
+            // The startup sequence runs inside the window; it returns when the shell has opened or startup stopped at a
+            // blocking screen (database unavailable is a retry loop and does not return until it recovers).
+            await services.GetRequiredService<YourPOS.Presentation.Shell.MainWindowViewModel>().StartAsync();
         }
 #pragma warning disable CA1031 // See above: e.g. OptionsValidationException from ValidateOnStart, or a shell load failure.
         catch (Exception ex)
@@ -72,6 +85,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _exceptionHandler?.Unregister();
+        _themeWiring?.Dispose();
         FlushLogs();
         base.OnExit(e);
     }
@@ -111,7 +125,7 @@ public partial class App : System.Windows.Application
         var logger = services?.GetService<ILoggerFactory>()?.CreateLogger("YourPOS.Startup");
 
         var localization = services?.GetService<ILocalizationService>()
-            ?? new LocalizationService(NullLogger<LocalizationService>.Instance);
+            ?? new LocalizationService(new ResxStringTable(), NullLogger<LocalizationService>.Instance);
         LocalizationSource.Initialize(localization);
 
         ErrorNoticeViewModel notice;

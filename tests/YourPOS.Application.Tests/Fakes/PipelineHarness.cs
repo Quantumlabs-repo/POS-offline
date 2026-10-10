@@ -59,6 +59,9 @@ public sealed class PipelineHarness : IAsyncDisposable
         services.AddSingleton<FakeSecurityCounterWriter>();
         services.AddSingleton<ISecurityCounterWriter>(sp => sp.GetRequiredService<FakeSecurityCounterWriter>());
 
+        // Application handlers that front an Infrastructure port (startup database check) need the port to build.
+        services.AddSingleton<IDatabaseHealthCheck, UnavailableDatabaseHealthCheck>();
+
         services.AddApplication();
         services.AddApplicationHandlersFrom(typeof(PipelineHarness).Assembly);
         configure?.Invoke(services);
@@ -76,4 +79,11 @@ public sealed class PipelineHarness : IAsyncDisposable
     }
 
     public ValueTask DisposeAsync() => Services.DisposeAsync();
+}
+
+/// <summary>Stand-in for the Infrastructure database check so every Application handler can be constructed.</summary>
+internal sealed class UnavailableDatabaseHealthCheck : IDatabaseHealthCheck
+{
+    public Task<DatabaseHealthReport> CheckAsync(CancellationToken ct)
+        => Task.FromResult(new DatabaseHealthReport(DatabaseHealthStatus.Unavailable, [], [], []));
 }

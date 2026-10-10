@@ -1,0 +1,64 @@
+<UserControl x:Class="YourPOS.Desktop.Shell.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             Focusable="False">
+  <!--
+    The shell (DESIGN-SYSTEM §8): rows are header (top bar or Register header), license banner, body, status bar. The body is
+    the nav rail (back office only) plus the page region. One FlowDirection tree at the window root mirrors all of it in
+    Arabic; nothing here sets a direction. Pages are drawn by implicit DataTemplates (ViewTemplates.xaml).
+  -->
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ContentControl Grid.Row="0"
+                    Content="{Binding TopBar}"
+                    IsTabStop="False"
+                    Visibility="{Binding ShowRail, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+    <ContentControl Grid.Row="0"
+                    Content="{Binding RegisterHeader}"
+                    IsTabStop="False"
+                    Visibility="{Binding IsRegisterMode, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+
+    <ContentControl Grid.Row="1" Content="{Binding LicenseBanner}" IsTabStop="False" />
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <ListBox x:Name="Rail"
+               Grid.Column="0"
+               Style="{StaticResource NavRail}"
+               ItemsSource="{Binding Rail.Items}"
+               SelectedItem="{Binding Rail.SelectedItem, Mode=TwoWay}"
+               Visibility="{Binding ShowRail, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+               AutomationProperties.Name="{loc:Tr Shell.Rail.A11yName}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <TextBlock Text="{loc:TrBinding Label}"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"
+                       ToolTip="{loc:TrBinding Label}" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Border x:Name="ContentRegion"
+              Grid.Column="1"
+              Style="{StaticResource Shell.Content}"
+              AutomationProperties.Name="{loc:Tr Shell.Content.A11yName}">
+        <ContentControl Content="{Binding Content}" IsTabStop="False" />
+      </Border>
+    </Grid>
+
+    <ContentControl Grid.Row="3" Content="{Binding StatusBar}" IsTabStop="False" />
+  </Grid>
+</UserControl>

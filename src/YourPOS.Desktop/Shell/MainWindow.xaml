@@ -1,54 +1,66 @@
 <!--
-  Phase 1 placeholder shell window: deliberately plain and unstyled. It only proves host startup, DI, localization and
-  the runtime English/Arabic (LTR/RTL) switch. Phase 3 replaces it with the designed shell (Taste + Impeccable,
-  DESIGN-SYSTEM.md). No literal UI text: every string comes from {loc:Tr} or a binding.
+  The one main window (DESIGN-SYSTEM §8.1, §14.4): startup screens and the shell are both content of MainWindowViewModel.Root,
+  chosen by implicit DataTemplates (ViewTemplates.xaml). The dialog host overlays everything. Window-level key bindings are
+  virtual keys (F1, Ctrl+B, Ctrl+R, Ctrl+1..9, §10.1, §13.9); F10, Alt alone, Ctrl+W and Ctrl+Q are never bound.
+  No literal UI text: every string is {loc:Tr} or a binding.
 -->
 <Window x:Class="YourPOS.Desktop.Shell.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+        xmlns:dlg="clr-namespace:YourPOS.Desktop.Dialogs"
+        Style="{StaticResource Window.Root}"
         loc:LocalizationRoot.IsEnabled="True"
         Title="{loc:Tr App.Title}"
-        Width="1024"
-        Height="640"
-        MinWidth="800"
-        MinHeight="500"
+        WindowState="Maximized"
         WindowStartupLocation="CenterScreen">
-  <Grid Margin="32">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
-    <!-- Optional hardware warnings (U15): the POS keeps working; Phase 3 moves these to the designed status bar. -->
-    <ItemsControl Grid.Row="0"
-                  ItemsSource="{Binding HardwareNotices}"
-                  AutomationProperties.LiveSetting="Polite"
-                  Focusable="False">
-      <ItemsControl.ItemTemplate>
-        <DataTemplate>
-          <!-- Colors are the DESIGN-SYSTEM Warning status pair (fg #8A5300 on #FFF0D2, 5.62:1) until Phase 3 tokens exist. -->
-          <Border Background="#FFF0D2" BorderBrush="#8A5300" BorderThickness="1" Padding="12,8" Margin="0,0,0,8">
-            <TextBlock Text="{loc:TrBinding .}" TextWrapping="Wrap" Foreground="#8A5300" />
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
-      <TextBlock Text="{loc:Tr App.Title}" FontSize="28" FontWeight="SemiBold" />
-      <TextBlock Text="{loc:Tr Shell.Foundation.Message}" Margin="0,8,0,0" TextWrapping="Wrap" />
-      <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-        <TextBlock Text="{loc:Tr Shell.Language.Label}" FontWeight="SemiBold" />
-        <TextBlock Text="{loc:Tr Language.Current}" Margin="8,0,0,0" />
-      </StackPanel>
-      <TextBlock Text="{loc:TrBinding Status}" Margin="0,8,0,0" />
-      <Button Content="{loc:Tr Language.SwitchTo}"
-              Command="{Binding ToggleLanguageCommand}"
-              ToolTip="{loc:Tr Language.Switch}"
-              AutomationProperties.Name="{loc:Tr Language.Switch}"
-              HorizontalAlignment="Left"
-              MinWidth="120"
-              Padding="16,8"
-              Margin="0,24,0,0" />
-    </StackPanel>
+  <Window.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ViewTemplates.xaml" />
+        <ResourceDictionary Source="../Dialogs/DialogTemplates.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Window.Resources>
+  <Window.InputBindings>
+    <KeyBinding Key="F1" Command="{Binding Shell.ShowShortcutsCommand}" />
+    <KeyBinding Key="B" Modifiers="Control" Command="{Binding Shell.SwitchToBackOfficeCommand}" />
+    <KeyBinding Key="R" Modifiers="Control" Command="{Binding Shell.SwitchToRegisterCommand}" />
+    <KeyBinding Key="D1" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>0</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D2" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>1</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D3" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>2</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D4" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>3</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D5" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>4</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D6" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>5</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D7" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>6</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D8" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>7</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+    <KeyBinding Key="D9" Modifiers="Control" Command="{Binding Shell.ActivateRailItemCommand}">
+      <KeyBinding.CommandParameter><sys:Int32>8</sys:Int32></KeyBinding.CommandParameter>
+    </KeyBinding>
+  </Window.InputBindings>
+  <Grid>
+    <!-- Interface size hook (Phase 16 machine setting: 100 / 115 / 130 %); 1.0 until then. -->
+    <Grid.LayoutTransform>
+      <ScaleTransform ScaleX="1" ScaleY="1" />
+    </Grid.LayoutTransform>
+    <ContentControl Content="{Binding Root}" IsTabStop="False" />
+    <dlg:DialogHostView DataContext="{Binding DialogHost}" />
   </Grid>
 </Window>

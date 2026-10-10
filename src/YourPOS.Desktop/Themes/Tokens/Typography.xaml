@@ -1,0 +1,162 @@
+<!--
+  Typography tokens and text styles (DESIGN-SYSTEM §3, §13.2, §13.3, §14.2).
+  - Font.UI is the composite font (Fonts/YourPOS.CompositeFont): Arabic script in the bundled Noto Sans Arabic UI
+    (x1.08), everything else, including every digit, in Segoe UI.
+  - FontSize.* are the same in both languages (StaticResource). LineHeight.* are the English values; the Arabic UI
+    overrides them with Typography.Arabic.xaml (ThemeResources.ApplyLanguage), so the Type.* styles reference them with
+    DynamicResource.
+  - Type.* styles set size, weight, line height and rendering only, never Foreground (color is a separate token choice).
+  - No italic, no character spacing, no justify anywhere (§3.2).
+  - There is deliberately NO implicit TextBlock style: in WPF an application-level implicit TextBlock style also applies
+    to the TextBlocks that ContentPresenters generate inside control templates and would override the inherited
+    Foreground/FontSize of button and badge labels. The Type.Body + Text.Primary default comes from the window root
+    (Window.Root style: FontFamily, FontSize.Body, Brush.Text.Primary, Display formatting), which every TextBlock inherits.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- The only FontFamily any style references. Embedded composite font, see Fonts/YourPOS.CompositeFont. -->
+  <FontFamily x:Key="Font.UI">pack://application:,,,/YourPOS;component/Fonts/#YourPOS UI</FontFamily>
+
+  <!-- Font sizes (DIP), §3.2. -->
+  <sys:Double x:Key="FontSize.Caption">12</sys:Double>
+  <sys:Double x:Key="FontSize.Body">14</sys:Double>
+  <sys:Double x:Key="FontSize.BodyLarge">16</sys:Double>
+  <sys:Double x:Key="FontSize.Title">20</sys:Double>
+  <sys:Double x:Key="FontSize.TitleLarge">24</sys:Double>
+  <sys:Double x:Key="FontSize.Money.Medium">20</sys:Double>
+  <sys:Double x:Key="FontSize.Money.Large">32</sys:Double>
+  <sys:Double x:Key="FontSize.Money.Total">56</sys:Double>
+  <!-- Auto-shrink floor of the amount due (§9.3). -->
+  <sys:Double x:Key="FontSize.Money.Total.Min">40</sys:Double>
+  <sys:Double x:Key="FontSize.Code">12</sys:Double>
+
+  <!-- Line heights, English (Latin) values (§3.2). Arabic overrides: Typography.Arabic.xaml (§13.3). -->
+  <sys:Double x:Key="LineHeight.Caption">16</sys:Double>
+  <sys:Double x:Key="LineHeight.Body">20</sys:Double>
+  <sys:Double x:Key="LineHeight.BodyLarge">22</sys:Double>
+  <sys:Double x:Key="LineHeight.Title">28</sys:Double>
+  <sys:Double x:Key="LineHeight.TitleLarge">32</sys:Double>
+  <!-- Script-invariant roles (digits / Latin codes): never overridden. -->
+  <sys:Double x:Key="LineHeight.Money.Medium">28</sys:Double>
+  <sys:Double x:Key="LineHeight.Money.Large">40</sys:Double>
+  <sys:Double x:Key="LineHeight.Money.Total">64</sys:Double>
+  <sys:Double x:Key="LineHeight.Code">16</sys:Double>
+
+  <!-- Base of every Type.* style. -->
+  <Style x:Key="Type.Base" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="FontStyle" Value="Normal" />
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+  </Style>
+
+  <Style x:Key="Type.Caption" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeight.Caption}" />
+  </Style>
+  <Style x:Key="Type.Caption.Strong" TargetType="TextBlock" BasedOn="{StaticResource Type.Caption}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style x:Key="Type.Body" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeight.Body}" />
+  </Style>
+  <Style x:Key="Type.Body.Strong" TargetType="TextBlock" BasedOn="{StaticResource Type.Body}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style x:Key="Type.BodyLarge" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeight.BodyLarge}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+  <Style x:Key="Type.BodyLarge.Strong" TargetType="TextBlock" BasedOn="{StaticResource Type.BodyLarge}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style x:Key="Type.Title" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeight.Title}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+
+  <Style x:Key="Type.TitleLarge" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.TitleLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="{DynamicResource LineHeight.TitleLarge}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+
+  <!--
+    Numeric base (§3.4, §13.5, §13.6): tabular + lining figures, one LTR run. TextAlignment Right: when the TextBlock
+    stretches across its cell, the figures sit flush at the PHYSICAL right in both UI directions (the element's own
+    FlowDirection is LeftToRight, so its Right is the physical right). Set HorizontalAlignment to size to content.
+  -->
+  <Style x:Key="Type.Numeric.Base" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FlowDirection" Value="LeftToRight" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    <Setter Property="Typography.NumeralStyle" Value="Lining" />
+  </Style>
+
+  <Style x:Key="Type.Money.Medium" TargetType="TextBlock" BasedOn="{StaticResource Type.Numeric.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Money.Medium}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.Money.Medium}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+  <Style x:Key="Type.Money.Large" TargetType="TextBlock" BasedOn="{StaticResource Type.Numeric.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Money.Large}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.Money.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+  <Style x:Key="Type.Money.Total" TargetType="TextBlock" BasedOn="{StaticResource Type.Numeric.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Money.Total}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.Money.Total}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+
+  <!--
+    Codes (SKU, barcode, receipt numbers, key names): always LTR, tabular, script-invariant. HorizontalAlignment Left is
+    interpreted by the parent, so the code sits at the UI START edge (physical right in Arabic) with its characters in
+    LTR order.
+  -->
+  <Style x:Key="Type.Code" TargetType="TextBlock" BasedOn="{StaticResource Type.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Code}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.Code}" />
+    <Setter Property="FlowDirection" Value="LeftToRight" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    <Setter Property="Typography.NumeralStyle" Value="Lining" />
+  </Style>
+
+  <!-- Numeric grid cell / totals-row value (§7.6, §13.6): Type.Body figures, LTR, physically right in both directions. -->
+  <Style x:Key="Grid.Cell.Numeric" TargetType="TextBlock" BasedOn="{StaticResource Type.Numeric.Base}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.Body}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Grid.Cell.Numeric.Strong" TargetType="TextBlock" BasedOn="{StaticResource Grid.Cell.Numeric}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <!-- Cart cells (Register) use BodyLarge figures. -->
+  <Style x:Key="Grid.Cell.Numeric.Large" TargetType="TextBlock" BasedOn="{StaticResource Grid.Cell.Numeric}">
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="LineHeight" Value="{StaticResource LineHeight.BodyLarge}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+  </Style>
+</ResourceDictionary>

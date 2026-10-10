@@ -1,0 +1,118 @@
+<!--
+  Color tokens (Color.*). Views never reference these; they use Brush.* (DESIGN-SYSTEM §5.3).
+  GENERATED from one token table (DESIGN-SYSTEM §5.2); keep Colors.xaml, Brushes.xaml and Brushes.HighContrast.xaml
+  in step: same keys, same order. Alpha colors are #AARRGGBB.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Window and page background -->
+  <Color x:Key="Color.Surface.Canvas">#F3F5F8</Color>
+  <!-- Grids, inputs, forms, dialogs, cart -->
+  <Color x:Key="Color.Surface.Base">#FFFFFF</Color>
+  <!-- Nav rail, grid headers, toolbars, status bar, hint bar -->
+  <Color x:Key="Color.Surface.Panel">#E8ECF1</Color>
+  <!-- Row hover, secondary/ghost button hover -->
+  <Color x:Key="Color.Surface.Hover">#EEF1F5</Color>
+  <!-- Secondary button pressed -->
+  <Color x:Key="Color.Surface.Pressed">#E2E7ED</Color>
+  <!-- Selected row, active nav item fill -->
+  <Color x:Key="Color.Surface.Selected">#DBE5FB</Color>
+  <!-- Disabled input and button fill -->
+  <Color x:Key="Color.Surface.Disabled">#EEF1F5</Color>
+  <!-- Total slab and payment summary (the only dark surface) -->
+  <Color x:Key="Color.Surface.Slab">#141A23</Color>
+  <!-- Behind dialogs: #141A23 at 40% -->
+  <Color x:Key="Color.Scrim">#66141A23</Color>
+  <!-- Last-added cart row (fades out) -->
+  <Color x:Key="Color.Highlight.Added">#FFF0D2</Color>
+  <!-- 17.48:1 on Base -->
+  <Color x:Key="Color.Text.Primary">#151A21</Color>
+  <!-- 8.03:1 on Base -->
+  <Color x:Key="Color.Text.Secondary">#475160</Color>
+  <!-- Placeholders and helper text, 5.91:1 on Base -->
+  <Color x:Key="Color.Text.Muted">#5B6573</Color>
+  <!-- Disabled text (WCAG-exempt) -->
+  <Color x:Key="Color.Text.Disabled">#8C95A2</Color>
+  <!-- Text on Accent fills -->
+  <Color x:Key="Color.Text.OnAccent">#FFFFFF</Color>
+  <!-- Text on Danger fills -->
+  <Color x:Key="Color.Text.OnDanger">#FFFFFF</Color>
+  <!-- Text on Surface.Selected rows/items (= Text.Primary; HighlightText in High Contrast) -->
+  <Color x:Key="Color.Text.OnSelected">#151A21</Color>
+  <!-- Text on the slab -->
+  <Color x:Key="Color.Text.OnSlab">#FFFFFF</Color>
+  <!-- Secondary text on the slab, 8.71:1 -->
+  <Color x:Key="Color.Text.OnSlab.Secondary">#AEB8C5</Color>
+  <!-- Row/region dividers (decorative, never the only control boundary) -->
+  <Color x:Key="Color.Border.Subtle">#D4DAE2</Color>
+  <!-- Input/combo/secondary button borders, 3.63:1 on Base -->
+  <Color x:Key="Color.Border.Control">#7D8796</Color>
+  <!-- Input hover border -->
+  <Color x:Key="Color.Border.ControlHover">#475160</Color>
+  <!-- Primary action, selection, active nav; as text 7.58:1 on Base -->
+  <Color x:Key="Color.Accent">#2046C8</Color>
+  <!-- Primary hover -->
+  <Color x:Key="Color.Accent.Hover">#1A3AAB</Color>
+  <!-- Primary pressed -->
+  <Color x:Key="Color.Accent.Pressed">#15308C</Color>
+  <!-- Ghost hover -->
+  <Color x:Key="Color.Accent.Subtle">#E6ECFB</Color>
+  <!-- Ghost pressed -->
+  <Color x:Key="Color.Accent.SubtlePressed">#D5DFF8</Color>
+  <!-- Accent used as text: ghost buttons, links (= Accent; HotTrack in High Contrast) -->
+  <Color x:Key="Color.Link">#2046C8</Color>
+  <!-- Focus ring and focused-row outline, 11.45:1 on Base -->
+  <Color x:Key="Color.Focus">#15308C</Color>
+  <!-- Success foreground, 6.17:1 on Base -->
+  <Color x:Key="Color.Status.Success">#12703A</Color>
+  <!-- Success subtle background -->
+  <Color x:Key="Color.Status.Success.Subtle">#E2F3E8</Color>
+  <!-- Inline alert border: Success fg at 30% -->
+  <Color x:Key="Color.Status.Success.Border">#4D12703A</Color>
+  <!-- Success solid fill (white text 6.17:1) -->
+  <Color x:Key="Color.Status.Success.Fill">#12703A</Color>
+  <!-- Warning foreground, 6.33:1 on Base -->
+  <Color x:Key="Color.Status.Warning">#8A5300</Color>
+  <!-- Warning subtle background -->
+  <Color x:Key="Color.Status.Warning.Subtle">#FFF0D2</Color>
+  <!-- Inline alert border: Warning fg at 30% -->
+  <Color x:Key="Color.Status.Warning.Border">#4D8A5300</Color>
+  <!-- Warning solid fill (grace banner) -->
+  <Color x:Key="Color.Status.Warning.Fill">#F2B13A</Color>
+  <!-- Text on Warning fill, 8.70:1 -->
+  <Color x:Key="Color.Status.Warning.OnFill">#2B1D00</Color>
+  <!-- Danger foreground, 6.57:1 on Base -->
+  <Color x:Key="Color.Status.Danger">#B42318</Color>
+  <!-- Danger subtle background -->
+  <Color x:Key="Color.Status.Danger.Subtle">#FCE8E6</Color>
+  <!-- Inline alert border: Danger fg at 30% -->
+  <Color x:Key="Color.Status.Danger.Border">#4DB42318</Color>
+  <!-- Danger button fill (white text 6.57:1) -->
+  <Color x:Key="Color.Status.Danger.Fill">#B42318</Color>
+  <!-- Danger hover (8.35:1) -->
+  <Color x:Key="Color.Status.Danger.Fill.Hover">#962015</Color>
+  <!-- Danger pressed -->
+  <Color x:Key="Color.Status.Danger.Fill.Pressed">#7C1A11</Color>
+  <!-- Info foreground, 6.73:1 on Base -->
+  <Color x:Key="Color.Status.Info">#1F5BA8</Color>
+  <!-- Info subtle background -->
+  <Color x:Key="Color.Status.Info.Subtle">#E3EDFA</Color>
+  <!-- Inline alert border: Info fg at 30% -->
+  <Color x:Key="Color.Status.Info.Border">#4D1F5BA8</Color>
+  <!-- Ordinary amounts (= Text.Primary) -->
+  <Color x:Key="Color.Money.Default">#151A21</Color>
+  <!-- Negative money (= Danger fg), always with U+2212 -->
+  <Color x:Key="Color.Money.Negative">#B42318</Color>
+  <!-- Meaningful positive (= Success fg) -->
+  <Color x:Key="Color.Money.Positive">#12703A</Color>
+  <!-- Change due on the slab, 10.04:1 -->
+  <Color x:Key="Color.Money.Change.OnSlab">#6FD99A</Color>
+  <!-- Remaining/owing on the slab, 8.66:1 -->
+  <Color x:Key="Color.Money.Negative.OnSlab">#FF9C8F</Color>
+  <!-- Restricted license banner (white text 8.92:1) -->
+  <Color x:Key="Color.Banner.Restricted">#8F1D14</Color>
+  <!-- Text on the restricted banner -->
+  <Color x:Key="Color.Text.OnBanner.Restricted">#FFFFFF</Color>
+  <!-- Elevation shadow color (opacity per Elevation.*) -->
+  <Color x:Key="Color.Shadow">#1A2433</Color>
+</ResourceDictionary>

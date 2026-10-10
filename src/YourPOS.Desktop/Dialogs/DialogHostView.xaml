@@ -1,0 +1,26 @@
+<UserControl x:Class="YourPOS.Desktop.Dialogs.DialogHostView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             Focusable="False"
+             Visibility="{Binding IsDialogOpen, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+  <!--
+    In-window dialog overlay (DESIGN-SYSTEM §7.8): a scrim over the whole window and the current dialog centered above it.
+    Focus is trapped inside (Tab / Ctrl+Tab / arrows cycle), restored to the invoking element on close; Esc cancels (the
+    dialog decides what cancel means: the safe option). The overlay root carries the dialog title as its automation name.
+    The window below stays visible but cannot be reached with the pointer (the scrim swallows it) or the keyboard.
+  -->
+  <Grid x:Name="Overlay"
+        KeyboardNavigation.TabNavigation="Cycle"
+        KeyboardNavigation.ControlTabNavigation="Cycle"
+        KeyboardNavigation.DirectionalNavigation="Cycle"
+        AutomationProperties.Name="{loc:TrBinding Current.Title}">
+    <Border Style="{StaticResource Dialog.Scrim}" />
+    <ContentControl x:Name="Presenter"
+                    Content="{Binding Current}"
+                    IsTabStop="False"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+  </Grid>
+</UserControl>

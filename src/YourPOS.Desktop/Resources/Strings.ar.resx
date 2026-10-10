@@ -291,4 +291,664 @@
   <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
     <value>خطأ غير متوقع</value>
   </data>
+  <data name="Startup.Status.Starting" xml:space="preserve">
+    <value>جارٍ تشغيل YourPOS…</value>
+  </data>
+  <data name="Startup.Status.CheckingDatabase" xml:space="preserve">
+    <value>جارٍ فحص قاعدة البيانات…</value>
+  </data>
+  <data name="Startup.Status.LoadingSettings" xml:space="preserve">
+    <value>جارٍ تحميل الإعدادات…</value>
+  </data>
+  <data name="Startup.Status.CheckingLicense" xml:space="preserve">
+    <value>جارٍ فحص الترخيص…</value>
+  </data>
+  <data name="Startup.Database.Unavailable.Title" xml:space="preserve">
+    <value>تعذّر الوصول إلى قاعدة بيانات YourPOS</value>
+  </data>
+  <data name="Startup.Database.Unavailable.Message" xml:space="preserve">
+    <value>خدمة قاعدة البيانات على هذا الجهاز لا تستجيب. قد تكون لا تزال قيد التشغيل.</value>
+  </data>
+  <data name="Startup.Database.LastAttempt" xml:space="preserve">
+    <value>آخر محاولة: {time:HH:mm:ss}</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.one" xml:space="preserve">
+    <value>إعادة المحاولة بعد ثانية واحدة.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.other" xml:space="preserve">
+    <value>إعادة المحاولة بعد {count} ثانية.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.zero" xml:space="preserve">
+    <value>جارٍ إعادة المحاولة الآن.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.two" xml:space="preserve">
+    <value>إعادة المحاولة بعد ثانيتين.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.few" xml:space="preserve">
+    <value>إعادة المحاولة بعد {count} ثوانٍ.</value>
+  </data>
+  <data name="Startup.Database.Retry.Countdown.many" xml:space="preserve">
+    <value>إعادة المحاولة بعد {count} ثانية.</value>
+  </data>
+  <data name="Startup.Migrations.Title" xml:space="preserve">
+    <value>قاعدة البيانات تحتاج إلى ترقية</value>
+  </data>
+  <data name="Startup.Migrations.Message" xml:space="preserve">
+    <value>لا يمكن تشغيل YourPOS قبل ترقية قاعدة البيانات. بياناتك في أمان.</value>
+  </data>
+  <data name="Startup.Migrations.NoLauncher" xml:space="preserve">
+    <value>يُرجى طلب ترقية قاعدة البيانات من مالك المتجر.</value>
+  </data>
+  <data name="Startup.Problem.Title" xml:space="preserve">
+    <value>قاعدة البيانات غير جاهزة</value>
+  </data>
+  <data name="Startup.Problem.Message" xml:space="preserve">
+    <value>يمكن الوصول إلى قاعدة البيانات لكن هذه النسخة من YourPOS لا تستطيع استخدامها. بياناتك في أمان. يُرجى التواصل مع الدعم ومشاركة التفاصيل أدناه.</value>
+  </data>
+  <data name="Status.Database.Restored" xml:space="preserve">
+    <value>تمت استعادة الاتصال بقاعدة البيانات.</value>
+  </data>
+  <data name="Status.Database.Unavailable" xml:space="preserve">
+    <value>قاعدة البيانات غير متاحة</value>
+  </data>
+  <data name="Status.Printer.Ready" xml:space="preserve">
+    <value>الطابعة جاهزة</value>
+  </data>
+  <data name="Status.Printer.Offline" xml:space="preserve">
+    <value>الطابعة غير متصلة</value>
+  </data>
+  <data name="Hardware.Notice.Action.OpenSettings" xml:space="preserve">
+    <value>الإعدادات ← الأجهزة</value>
+  </data>
+  <data name="Hardware.Notice.AskManager" xml:space="preserve">
+    <value>{notice} يُرجى طلب فحص الإعدادات ← الأجهزة من المدير.</value>
+  </data>
+  <data name="Shell.Clock.Time" xml:space="preserve">
+    <value>{time:HH:mm}</value>
+  </data>
+  <data name="Shell.NoAccess.Heading" xml:space="preserve">
+    <value>لا توجد صفحات متاحة لهذا الحساب.</value>
+  </data>
+  <data name="Shell.NoAccess.Message" xml:space="preserve">
+    <value>يُرجى طلب الصلاحية من مالك المتجر.</value>
+  </data>
+  <data name="Shortcuts.Sheet.Title" xml:space="preserve">
+    <value>اختصارات لوحة المفاتيح</value>
+  </data>
+  <data name="Shortcuts.Group.Global" xml:space="preserve">
+    <value>في كل مكان</value>
+  </data>
+  <data name="Shortcuts.Shell.Help" xml:space="preserve">
+    <value>عرض اختصارات لوحة المفاتيح</value>
+  </data>
+  <data name="Shortcuts.Shell.Register" xml:space="preserve">
+    <value>الانتقال إلى نقطة البيع</value>
+  </data>
+  <data name="Shortcuts.Shell.BackOffice" xml:space="preserve">
+    <value>الانتقال إلى الإدارة</value>
+  </data>
+  <data name="Shortcuts.Shell.RailItem" xml:space="preserve">
+    <value>فتح الصفحة المرقّمة في القائمة</value>
+  </data>
+  <data name="Shortcuts.Shell.Close" xml:space="preserve">
+    <value>إغلاق النافذة أو الإلغاء</value>
+  </data>
+  <data name="License.Chip.Warning.one" xml:space="preserve">
+    <value>ينتهي خلال يوم</value>
+  </data>
+  <data name="License.Chip.Warning.other" xml:space="preserve">
+    <value>ينتهي خلال {count} يوم</value>
+  </data>
+  <data name="License.Chip.Warning.zero" xml:space="preserve">
+    <value>ينتهي اليوم</value>
+  </data>
+  <data name="License.Chip.Warning.two" xml:space="preserve">
+    <value>ينتهي خلال يومين</value>
+  </data>
+  <data name="License.Chip.Warning.few" xml:space="preserve">
+    <value>ينتهي خلال {count} أيام</value>
+  </data>
+  <data name="License.Chip.Warning.many" xml:space="preserve">
+    <value>ينتهي خلال {count} يومًا</value>
+  </data>
+  <data name="License.Chip.Grace.one" xml:space="preserve">
+    <value>السماح: بقي يوم</value>
+  </data>
+  <data name="License.Chip.Grace.other" xml:space="preserve">
+    <value>السماح: بقي {count} يوم</value>
+  </data>
+  <data name="License.Chip.Grace.zero" xml:space="preserve">
+    <value>السماح: ينتهي اليوم</value>
+  </data>
+  <data name="License.Chip.Grace.two" xml:space="preserve">
+    <value>السماح: بقي يومان</value>
+  </data>
+  <data name="License.Chip.Grace.few" xml:space="preserve">
+    <value>السماح: بقيت {count} أيام</value>
+  </data>
+  <data name="License.Chip.Grace.many" xml:space="preserve">
+    <value>السماح: بقي {count} يومًا</value>
+  </data>
+  <data name="License.Chip.Restricted" xml:space="preserve">
+    <value>مقيّد</value>
+  </data>
+  <data name="License.Chip.Invalid" xml:space="preserve">
+    <value>مشكلة في الترخيص</value>
+  </data>
+  <data name="License.Banner.Warning" xml:space="preserve">
+    <value>ينتهي ترخيصك بتاريخ {date:d MMMM yyyy}.</value>
+  </data>
+  <data name="License.Banner.Grace.one" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. يستمر البيع ليوم واحد إضافي.</value>
+  </data>
+  <data name="License.Banner.Grace.other" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. يستمر البيع لمدة {count} يوم إضافي.</value>
+  </data>
+  <data name="License.Banner.Grace.zero" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. ينتهي السماح بالبيع اليوم.</value>
+  </data>
+  <data name="License.Banner.Grace.two" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. يستمر البيع ليومين إضافيين.</value>
+  </data>
+  <data name="License.Banner.Grace.few" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. يستمر البيع لمدة {count} أيام إضافية.</value>
+  </data>
+  <data name="License.Banner.Grace.many" xml:space="preserve">
+    <value>انتهى ترخيصك بتاريخ {date:d MMMM yyyy}. يستمر البيع لمدة {count} يومًا إضافيًا.</value>
+  </data>
+  <data name="License.Banner.Action.Renew" xml:space="preserve">
+    <value>تجديد الترخيص</value>
+  </data>
+  <data name="License.Banner.Action.Open" xml:space="preserve">
+    <value>فتح شاشة الترخيص</value>
+  </data>
+  <data name="License.Banner.Reason.Expired" xml:space="preserve">
+    <value>انتهى الترخيص. تم إيقاف البيع وتعديل المخزون مؤقتًا. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.ClockRollback" xml:space="preserve">
+    <value>يبدو أن ساعة النظام غير صحيحة، لذا تم إيقاف البيع. يُرجى التحقق من التاريخ والوقت ثم إعادة تشغيل YourPOS.</value>
+  </data>
+  <data name="License.Banner.Reason.NoLicense" xml:space="preserve">
+    <value>لا يوجد ترخيص مثبّت، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.Malformed" xml:space="preserve">
+    <value>ملف الترخيص تالف، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.BadSignature" xml:space="preserve">
+    <value>ملف الترخيص غير صالح، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.UnknownOrRevokedKey" xml:space="preserve">
+    <value>مفتاح هذا الترخيص غير معروف أو تم سحبه، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.UnsupportedFormat" xml:space="preserve">
+    <value>لا تستطيع هذه النسخة من YourPOS قراءة صيغة ملف الترخيص، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.UnsupportedEdition" xml:space="preserve">
+    <value>إصدار هذا الترخيص غير مدعوم في هذه النسخة من YourPOS، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.DeviceMismatch" xml:space="preserve">
+    <value>صدر هذا الترخيص لجهاز آخر، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.NotYetValid" xml:space="preserve">
+    <value>الترخيص غير ساري المفعول بعد. يُرجى التحقق من صحة تاريخ هذا الجهاز. تم إيقاف البيع.</value>
+  </data>
+  <data name="License.Banner.Reason.StateTampered" xml:space="preserve">
+    <value>تم تغيير بيانات حماية الترخيص، لذا تم إيقاف البيع. يُرجى التواصل مع الدعم. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="License.Banner.Reason.Unknown" xml:space="preserve">
+    <value>هناك مشكلة في الترخيص، لذا تم إيقاف البيع. بياناتك في أمان ويمكن الاطلاع عليها.</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Connection" xml:space="preserve">
+    <value>الاتصال بقاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Credentials" xml:space="preserve">
+    <value>تسجيل الدخول إلى قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.ServerVersion" xml:space="preserve">
+    <value>إصدار خادم قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Encoding" xml:space="preserve">
+    <value>ترميز النصوص في قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Collation" xml:space="preserve">
+    <value>قواعد الفرز في قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.ApplicationRole" xml:space="preserve">
+    <value>دور التطبيق في قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.SessionTimeZone" xml:space="preserve">
+    <value>المنطقة الزمنية لقاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Migrations" xml:space="preserve">
+    <value>ترقيات قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.TrigramExtension" xml:space="preserve">
+    <value>إضافة البحث</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.OpenCashSessions" xml:space="preserve">
+    <value>الورديات المفتوحة</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.SchemaRoutines" xml:space="preserve">
+    <value>إجراءات قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.Privileges" xml:space="preserve">
+    <value>صلاحيات قاعدة البيانات</value>
+  </data>
+  <data name="Enum.DatabaseHealthCheckKind.MigrationHistoryAccess" xml:space="preserve">
+    <value>الوصول إلى سجل الترقيات</value>
+  </data>
+  <data name="Gallery.Title" xml:space="preserve">
+    <value>معرض المكوّنات</value>
+  </data>
+  <data name="Gallery.Intro" xml:space="preserve">
+    <value>جميع عناصر نظام التصميم وحالاتها ببيانات تجريبية. يُستخدم للمراجعة البصرية على ويندوز بالإنجليزية والعربية.</value>
+  </data>
+  <data name="Gallery.Section.Buttons" xml:space="preserve">
+    <value>الأزرار</value>
+  </data>
+  <data name="Gallery.Section.Inputs" xml:space="preserve">
+    <value>حقول الإدخال</value>
+  </data>
+  <data name="Gallery.Section.Numbers" xml:space="preserve">
+    <value>المبالغ والكميات</value>
+  </data>
+  <data name="Gallery.Section.Names" xml:space="preserve">
+    <value>أسماء بخطوط مختلطة</value>
+  </data>
+  <data name="Gallery.Section.Grid" xml:space="preserve">
+    <value>الجدول</value>
+  </data>
+  <data name="Gallery.Section.States" xml:space="preserve">
+    <value>حالات الفراغ والتحميل والخطأ</value>
+  </data>
+  <data name="Gallery.Section.Badges" xml:space="preserve">
+    <value>الشارات</value>
+  </data>
+  <data name="Gallery.Section.Alerts" xml:space="preserve">
+    <value>التنبيهات</value>
+  </data>
+  <data name="Gallery.Section.Banners" xml:space="preserve">
+    <value>اللافتات</value>
+  </data>
+  <data name="Gallery.Section.Keys" xml:space="preserve">
+    <value>تلميحات المفاتيح</value>
+  </data>
+  <data name="Gallery.Section.Dialogs" xml:space="preserve">
+    <value>النوافذ الحوارية</value>
+  </data>
+  <data name="Gallery.Section.Status" xml:space="preserve">
+    <value>رسائل شريط الحالة</value>
+  </data>
+  <data name="Gallery.Button.Primary" xml:space="preserve">
+    <value>أساسي</value>
+  </data>
+  <data name="Gallery.Button.Secondary" xml:space="preserve">
+    <value>ثانوي</value>
+  </data>
+  <data name="Gallery.Button.Danger" xml:space="preserve">
+    <value>خطر</value>
+  </data>
+  <data name="Gallery.Button.Ghost" xml:space="preserve">
+    <value>شفاف</value>
+  </data>
+  <data name="Gallery.Button.Disabled" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="Gallery.Button.Busy" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="Gallery.Input.Label" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Gallery.Input.Placeholder" xml:space="preserve">
+    <value>اكتب هنا</value>
+  </data>
+  <data name="Gallery.Input.ErrorLabel" xml:space="preserve">
+    <value>مع خطأ</value>
+  </data>
+  <data name="Gallery.Input.Error" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="Gallery.Input.DisabledLabel" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="Gallery.Input.ReadOnlyLabel" xml:space="preserve">
+    <value>للقراءة فقط</value>
+  </data>
+  <data name="Gallery.Input.CodeLabel" xml:space="preserve">
+    <value>رمز (دائمًا من اليسار إلى اليمين)</value>
+  </data>
+  <data name="Gallery.Search.Placeholder" xml:space="preserve">
+    <value>ابحث عن المنتجات</value>
+  </data>
+  <data name="Gallery.Money.Zero" xml:space="preserve">
+    <value>صفر</value>
+  </data>
+  <data name="Gallery.Money.Typical" xml:space="preserve">
+    <value>اعتيادي</value>
+  </data>
+  <data name="Gallery.Money.Negative" xml:space="preserve">
+    <value>سالب</value>
+  </data>
+  <data name="Gallery.Money.EightDigits" xml:space="preserve">
+    <value>ثمانية أرقام</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimals" xml:space="preserve">
+    <value>بلا كسور</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimalsNegative" xml:space="preserve">
+    <value>بلا كسور، سالب</value>
+  </data>
+  <data name="Gallery.Money.ZeroDecimalsEightDigits" xml:space="preserve">
+    <value>بلا كسور، ثمانية أرقام</value>
+  </data>
+  <data name="Gallery.Quantity.Whole" xml:space="preserve">
+    <value>عدد صحيح</value>
+  </data>
+  <data name="Gallery.Quantity.Weighed" xml:space="preserve">
+    <value>بالوزن</value>
+  </data>
+  <data name="Gallery.Quantity.Negative" xml:space="preserve">
+    <value>سالب</value>
+  </data>
+  <data name="Gallery.Quantity.Large" xml:space="preserve">
+    <value>كبير</value>
+  </data>
+  <data name="Gallery.Column.Name" xml:space="preserve">
+    <value>المنتج</value>
+  </data>
+  <data name="Gallery.Column.Sku" xml:space="preserve">
+    <value>رمز الصنف</value>
+  </data>
+  <data name="Gallery.Column.Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Gallery.Column.Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Gallery.Column.Total" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="Gallery.Empty.Title" xml:space="preserve">
+    <value>لا توجد منتجات بعد</value>
+  </data>
+  <data name="Gallery.Empty.Message" xml:space="preserve">
+    <value>ستظهر هنا المنتجات التي تضيفها.</value>
+  </data>
+  <data name="Gallery.Error.Title" xml:space="preserve">
+    <value>تعذّر تحميل المنتجات</value>
+  </data>
+  <data name="Gallery.Error.Message" xml:space="preserve">
+    <value>لم يتغيّر أي شيء. يُرجى المحاولة مجددًا.</value>
+  </data>
+  <data name="Gallery.Error.Retry" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+  </data>
+  <data name="Gallery.Blocking.Title" xml:space="preserve">
+    <value>تم إيقاف البيع الجديد</value>
+  </data>
+  <data name="Gallery.Blocking.Message" xml:space="preserve">
+    <value>تحلّ حالة الحجب محل محتوى الصفحة.</value>
+  </data>
+  <data name="Gallery.Badge.Neutral" xml:space="preserve">
+    <value>محايد</value>
+  </data>
+  <data name="Gallery.Badge.Info" xml:space="preserve">
+    <value>معلومة</value>
+  </data>
+  <data name="Gallery.Badge.Success" xml:space="preserve">
+    <value>نجاح</value>
+  </data>
+  <data name="Gallery.Badge.Warning" xml:space="preserve">
+    <value>تحذير</value>
+  </data>
+  <data name="Gallery.Badge.Danger" xml:space="preserve">
+    <value>خطر</value>
+  </data>
+  <data name="Gallery.Alert.Info.Title" xml:space="preserve">
+    <value>معلومة</value>
+  </data>
+  <data name="Gallery.Alert.Info.Message" xml:space="preserve">
+    <value>هذه ملاحظة عامة.</value>
+  </data>
+  <data name="Gallery.Alert.Success.Title" xml:space="preserve">
+    <value>تم الحفظ</value>
+  </data>
+  <data name="Gallery.Alert.Success.Message" xml:space="preserve">
+    <value>تم حفظ التغيير.</value>
+  </data>
+  <data name="Gallery.Alert.Warning.Title" xml:space="preserve">
+    <value>يُرجى التحقق</value>
+  </data>
+  <data name="Gallery.Alert.Warning.Message" xml:space="preserve">
+    <value>قد يتطلب هذا انتباهك.</value>
+  </data>
+  <data name="Gallery.Alert.Error.Title" xml:space="preserve">
+    <value>تعذّر الحفظ</value>
+  </data>
+  <data name="Gallery.Alert.Error.Message" xml:space="preserve">
+    <value>لم يُحفظ أي شيء. يُرجى المحاولة مجددًا.</value>
+  </data>
+  <data name="Gallery.Banner.Warning" xml:space="preserve">
+    <value>ينتهي ترخيصك قريبًا. يمكن إخفاء هذه اللافتة لبقية اليوم.</value>
+  </data>
+  <data name="Gallery.Banner.Grace" xml:space="preserve">
+    <value>انتهى ترخيصك. يستمر البيع لعدة أيام إضافية.</value>
+  </data>
+  <data name="Gallery.Banner.Restricted" xml:space="preserve">
+    <value>انتهى الترخيص. تم إيقاف البيع. بياناتك في أمان.</value>
+  </data>
+  <data name="Gallery.Key.Help" xml:space="preserve">
+    <value>المساعدة</value>
+  </data>
+  <data name="Gallery.Key.Undo" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Gallery.Key.Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Gallery.Key.Search" xml:space="preserve">
+    <value>بحث شامل</value>
+  </data>
+  <data name="Gallery.Command.Confirm" xml:space="preserve">
+    <value>نافذة تأكيد</value>
+  </data>
+  <data name="Gallery.Command.Destructive" xml:space="preserve">
+    <value>نافذة إجراء خطر</value>
+  </data>
+  <data name="Gallery.Command.Prompt" xml:space="preserve">
+    <value>نافذة إدخال</value>
+  </data>
+  <data name="Gallery.Command.Custom" xml:space="preserve">
+    <value>نافذة مخصصة</value>
+  </data>
+  <data name="Gallery.Command.PostInfo" xml:space="preserve">
+    <value>رسالة معلومة</value>
+  </data>
+  <data name="Gallery.Command.PostSuccess" xml:space="preserve">
+    <value>رسالة نجاح</value>
+  </data>
+  <data name="Gallery.Command.PostWarning" xml:space="preserve">
+    <value>رسالة تحذير</value>
+  </data>
+  <data name="Gallery.Command.PostError" xml:space="preserve">
+    <value>رسالة خطأ</value>
+  </data>
+  <data name="Gallery.Command.PostUndo" xml:space="preserve">
+    <value>رسالة مع تراجع</value>
+  </data>
+  <data name="Gallery.Command.ClearStatus" xml:space="preserve">
+    <value>مسح الرسالة</value>
+  </data>
+  <data name="Gallery.Command.Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Title" xml:space="preserve">
+    <value>حفظ هذه التغييرات؟</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Message" xml:space="preserve">
+    <value>تُطبَّق التغييرات فورًا.</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Confirm" xml:space="preserve">
+    <value>حفظ التغييرات</value>
+  </data>
+  <data name="Gallery.Dialog.Confirm.Cancel" xml:space="preserve">
+    <value>متابعة التعديل</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Title" xml:space="preserve">
+    <value>حذف هذه العينة؟</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Message" xml:space="preserve">
+    <value>ستُحذف هذه العينة ولا يمكن التراجع عن ذلك.</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Confirm" xml:space="preserve">
+    <value>حذف العينة</value>
+  </data>
+  <data name="Gallery.Dialog.Destructive.Cancel" xml:space="preserve">
+    <value>الإبقاء على العينة</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Title" xml:space="preserve">
+    <value>تسمية العينة</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Label" xml:space="preserve">
+    <value>اسم العينة</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Confirm" xml:space="preserve">
+    <value>حفظ الاسم</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Gallery.Dialog.Prompt.Required" xml:space="preserve">
+    <value>يُرجى إدخال اسم.</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Title" xml:space="preserve">
+    <value>نافذة مخصصة</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Message" xml:space="preserve">
+    <value>تستضيف النوافذ بحجم النماذج محتواها الخاص.</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Done" xml:space="preserve">
+    <value>تم</value>
+  </data>
+  <data name="Gallery.Dialog.Custom.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Gallery.Result.None" xml:space="preserve">
+    <value>لم تُفتح أي نافذة بعد.</value>
+  </data>
+  <data name="Gallery.Result.Accepted" xml:space="preserve">
+    <value>تم قبول آخر نافذة.</value>
+  </data>
+  <data name="Gallery.Result.Declined" xml:space="preserve">
+    <value>تم رفض آخر نافذة.</value>
+  </data>
+  <data name="Gallery.Status.Info" xml:space="preserve">
+    <value>هذه رسالة معلومات.</value>
+  </data>
+  <data name="Gallery.Status.Success" xml:space="preserve">
+    <value>تم حفظ التغيير.</value>
+  </data>
+  <data name="Gallery.Status.Warning" xml:space="preserve">
+    <value>الطابعة غير متصلة.</value>
+  </data>
+  <data name="Gallery.Status.Error" xml:space="preserve">
+    <value>تعذّر الحفظ. لم يتغيّر أي شيء.</value>
+  </data>
+  <data name="Gallery.Status.Undo" xml:space="preserve">
+    <value>تمت إزالة السطر.</value>
+  </data>
+  <data name="Gallery.Status.Undo.Action" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Search.Clear.Name" xml:space="preserve">
+    <value>مسح البحث</value>
+  </data>
+  <data name="Banner.Dismiss.Name" xml:space="preserve">
+    <value>إخفاء</value>
+  </data>
+  <data name="Startup.Retry.Button" xml:space="preserve">
+    <value>إعادة المحاولة الآن</value>
+  </data>
+  <data name="Startup.Details.Toggle.Button" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Startup.Close.Button" xml:space="preserve">
+    <value>إغلاق YourPOS</value>
+  </data>
+  <data name="Startup.Upgrade.Button" xml:space="preserve">
+    <value>ترقية قاعدة البيانات</value>
+  </data>
+  <data name="Startup.Details.Category.Label" xml:space="preserve">
+    <value>المشكلة</value>
+  </data>
+  <data name="Startup.Details.Checks.Label" xml:space="preserve">
+    <value>الفحوصات التي فشلت</value>
+  </data>
+  <data name="Startup.Progress.A11yName" xml:space="preserve">
+    <value>جارٍ تشغيل YourPOS</value>
+  </data>
+  <data name="Shell.UserMenu.A11yName" xml:space="preserve">
+    <value>قائمة المستخدم</value>
+  </data>
+  <data name="Shell.BackOffice.Button" xml:space="preserve">
+    <value>الإدارة</value>
+  </data>
+  <data name="Shell.Register.Name" xml:space="preserve">
+    <value>نقطة البيع</value>
+  </data>
+  <data name="Shell.Rail.A11yName" xml:space="preserve">
+    <value>التنقل الرئيسي</value>
+  </data>
+  <data name="Shell.StatusBar.A11yName" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Shell.Content.A11yName" xml:space="preserve">
+    <value>محتوى الصفحة</value>
+  </data>
+  <data name="Shell.InputLanguage.A11yName" xml:space="preserve">
+    <value>لغة لوحة المفاتيح</value>
+  </data>
+  <data name="Shell.Clock.A11yName" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Gallery.Search.Label" xml:space="preserve">
+    <value>مربع البحث</value>
+  </data>
+  <data name="Gallery.Combo.Label" xml:space="preserve">
+    <value>قائمة منسدلة</value>
+  </data>
+  <data name="Gallery.Combo.Item1" xml:space="preserve">
+    <value>الخيار الأول</value>
+  </data>
+  <data name="Gallery.Combo.Item2" xml:space="preserve">
+    <value>الخيار الثاني</value>
+  </data>
+  <data name="Gallery.Combo.Item3" xml:space="preserve">
+    <value>الخيار الثالث</value>
+  </data>
+  <data name="Gallery.Check.Label" xml:space="preserve">
+    <value>مربع اختيار</value>
+  </data>
+  <data name="Gallery.Radio.A" xml:space="preserve">
+    <value>خيار الراديو أ</value>
+  </data>
+  <data name="Gallery.Radio.B" xml:space="preserve">
+    <value>خيار الراديو ب</value>
+  </data>
+  <data name="Gallery.State.Populated" xml:space="preserve">
+    <value>صفوف</value>
+  </data>
+  <data name="Gallery.State.Loading" xml:space="preserve">
+    <value>تحميل</value>
+  </data>
+  <data name="Gallery.State.Empty" xml:space="preserve">
+    <value>فارغ</value>
+  </data>
+  <data name="Gallery.State.Error" xml:space="preserve">
+    <value>خطأ</value>
+  </data>
+  <data name="Gallery.Progress.Label" xml:space="preserve">
+    <value>التقدم</value>
+  </data>
 </root>

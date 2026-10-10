@@ -1,11 +1,19 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using YourPOS.Application;
 using YourPOS.Desktop.ErrorHandling;
 using YourPOS.Desktop.Localization;
+using YourPOS.Desktop.Services;
 using YourPOS.Desktop.Shell;
 using YourPOS.Infrastructure;
+using YourPOS.Presentation;
+using YourPOS.Presentation.Gallery;
+using YourPOS.Presentation.Localization;
+using YourPOS.Presentation.Navigation;
+using YourPOS.Presentation.Shell;
+using YourPOS.Presentation.Threading;
 
 namespace YourPOS.Desktop;
 
@@ -57,20 +65,50 @@ internal static class CompositionRoot
 #endif
     }
 
-    /// <summary>Desktop services: localization, error presentation, global handlers, shell.</summary>
+    /// <summary>
+    /// Debug builds accept the pseudo-locales <c>qps-ploc</c>/<c>qps-plocm</c> for layout review (DESIGN-SYSTEM §13.12);
+    /// Release builds never do.
+    /// </summary>
+#if DEBUG
+    internal const bool AllowPseudoLocales = true;
+#else
+    internal const bool AllowPseudoLocales = false;
+#endif
+
+    /// <summary>
+    /// Desktop services: localization (Presentation service over the Desktop resx adapter), the WPF implementations of the
+    /// Presentation hooks (UI thread, app lifetime, Windows input language), the Presentation shell (navigation, dialogs,
+    /// status, startup, shell ViewModels) and the global error handlers. Page destinations are registered by their own
+    /// phases through <c>AddNavigationDestination</c> (only the Debug component gallery exists in Phase 3).
+    /// </summary>
     public static IServiceCollection AddDesktop(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddSingleton(TimeProvider.System);
 
-        services.AddSingleton<LocalizationService>();
+        services.AddSingleton<IStringTable, ResxStringTable>();
+        services.AddSingleton(sp => new LocalizationService(
+            sp.GetRequiredService<IStringTable>(),
+            sp.GetRequiredService<ILogger<LocalizationService>>(),
+            allowPseudoLocales: AllowPseudoLocales));
         services.AddSingleton<ILocalizationService>(sp => sp.GetRequiredService<LocalizationService>());
 
         services.AddSingleton<ErrorNoticePresenter>();
         services.AddSingleton<GlobalExceptionHandler>();
 
-        services.AddTransient<ShellViewModel>();
+        // The Presentation shell, then what only the desktop can provide (p3-contracts-shell.md).
+        services.AddPresentation();
+        services.AddSingleton<IUiThread, WpfUiThread>();
+        services.AddSingleton<IAppLifetime, WpfAppLifetime>();
+        services.Replace(ServiceDescriptor.Singleton<IInputLanguageMonitor, WindowsInputLanguageMonitor>());
+
+#if DEBUG
+        // The component gallery is the Windows visual-review artefact: Debug builds only, no permission needed.
+        services.AddNavigationDestination<ComponentGalleryViewModel>(
+            WellKnownDestinations.ComponentGallery, "Gallery.Title", "Box", requiredPermission: null, NavigationGroup.Administration, order: 900, isDebugOnly: true);
+#endif
+
         services.AddTransient<MainWindow>();
 
         return services;

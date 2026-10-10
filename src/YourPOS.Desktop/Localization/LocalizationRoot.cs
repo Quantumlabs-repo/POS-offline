@@ -1,12 +1,14 @@
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using YourPOS.Presentation.Localization;
 
 namespace YourPOS.Desktop.Localization;
 
 /// <summary>
 /// Attached property for window roots: <c>loc:LocalizationRoot.IsEnabled="True"</c> binds <c>FlowDirection</c> and
-/// <c>Language</c> (xml:lang) to <see cref="ILocalizationService"/> and pins digit shapes to European
+/// <c>Language</c> (xml:lang) to <see cref="ILocalizationService.IsRightToLeft"/> / <see cref="ILocalizationService.CurrentLanguage"/>
+/// (through <see cref="RightToLeftToFlowDirectionConverter"/> and <see cref="LanguageToXmlLanguageConverter"/>) and pins digit shapes to European
 /// (<see cref="NumberSubstitution"/>), so Windows regional settings can never render Arabic-Indic digits
 /// (DESIGN-SYSTEM §13.1, §13.5). Every window sets it.
 /// </summary>
@@ -45,15 +47,17 @@ public static class LocalizationRoot
             return;
         }
 
-        element.SetBinding(FrameworkElement.FlowDirectionProperty, new Binding(nameof(ILocalizationService.FlowDirection))
+        element.SetBinding(FrameworkElement.FlowDirectionProperty, new Binding(nameof(ILocalizationService.IsRightToLeft))
         {
             Source = source,
             Mode = BindingMode.OneWay,
+            Converter = RightToLeftToFlowDirectionConverter.Instance,
         });
-        element.SetBinding(FrameworkElement.LanguageProperty, new Binding(nameof(ILocalizationService.XmlLanguage))
+        element.SetBinding(FrameworkElement.LanguageProperty, new Binding(nameof(ILocalizationService.CurrentLanguage))
         {
             Source = source,
             Mode = BindingMode.OneWay,
+            Converter = LanguageToXmlLanguageConverter.Instance,
         });
     }
 }

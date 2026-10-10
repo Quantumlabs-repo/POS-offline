@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\src\YourPOS.Domain\YourPOS.Domain.csproj" />
     <ProjectReference Include="..\..\src\YourPOS.Infrastructure\YourPOS.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\YourPOS.Licensing\YourPOS.Licensing.csproj" />
+    <ProjectReference Include="..\..\src\YourPOS.Presentation\YourPOS.Presentation.csproj" />
   </ItemGroup>
 
   <ItemGroup>

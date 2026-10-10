@@ -1,0 +1,108 @@
+<!--
+  ScrollBar (DESIGN-SYSTEM §4.2, §7.6, §13.4): 12 px wide Panel track with a Border.Control thumb (hover: ControlHover;
+  drag: Text.Secondary); no arrow buttons (page regions are transparent). ScrollBar.Touch (16 px) is for Register
+  regions. The vertical scroll bar sits at the UI end edge and so moves to the left under RTL (WPF mirrors the
+  ScrollViewer layout). The implicit style covers both orientations.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style x:Key="ScrollBar.PageButton" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ScrollBar.Thumb" TargetType="Thumb">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="Bar"
+                  Background="{DynamicResource Brush.Border.Control}"
+                  CornerRadius="{StaticResource CornerRadius.Control}"
+                  Margin="2" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brush.Border.ControlHover}" />
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Brush.Text.Secondary}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <ControlTemplate x:Key="ScrollBar.Template.Vertical" TargetType="ScrollBar">
+    <Border Background="{DynamicResource Brush.Surface.Panel}" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Style="{StaticResource ScrollBar.PageButton}" Command="ScrollBar.PageUpCommand" />
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Style="{StaticResource ScrollBar.PageButton}" Command="ScrollBar.PageDownCommand" />
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource ScrollBar.Thumb}" />
+        </Track.Thumb>
+      </Track>
+    </Border>
+  </ControlTemplate>
+
+  <ControlTemplate x:Key="ScrollBar.Template.Horizontal" TargetType="ScrollBar">
+    <Border Background="{DynamicResource Brush.Surface.Panel}" SnapsToDevicePixels="True">
+      <Track x:Name="PART_Track">
+        <Track.DecreaseRepeatButton>
+          <RepeatButton Style="{StaticResource ScrollBar.PageButton}" Command="ScrollBar.PageLeftCommand" />
+        </Track.DecreaseRepeatButton>
+        <Track.IncreaseRepeatButton>
+          <RepeatButton Style="{StaticResource ScrollBar.PageButton}" Command="ScrollBar.PageRightCommand" />
+        </Track.IncreaseRepeatButton>
+        <Track.Thumb>
+          <Thumb Style="{StaticResource ScrollBar.Thumb}" />
+        </Track.Thumb>
+      </Track>
+    </Border>
+  </ControlTemplate>
+
+  <Style TargetType="ScrollBar">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Width" Value="{StaticResource Size.ScrollBar}" />
+    <Setter Property="Height" Value="Auto" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.ScrollBar}" />
+    <Setter Property="Template" Value="{StaticResource ScrollBar.Template.Vertical}" />
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="{StaticResource Size.ScrollBar}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.ScrollBar}" />
+        <Setter Property="Template" Value="{StaticResource ScrollBar.Template.Horizontal}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Register regions (touch): 16 px. Apply to a ScrollViewer through its ScrollBar resources or directly. -->
+  <Style x:Key="ScrollBar.Touch" TargetType="ScrollBar" BasedOn="{StaticResource {x:Type ScrollBar}}">
+    <Setter Property="Width" Value="{StaticResource Size.ScrollBar.Touch}" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.ScrollBar.Touch}" />
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="{StaticResource Size.ScrollBar.Touch}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.ScrollBar.Touch}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

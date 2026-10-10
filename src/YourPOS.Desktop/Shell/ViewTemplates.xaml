@@ -1,0 +1,46 @@
+<!--
+  View-model to view mapping for the window content (ARCHITECTURE §11.2): implicit DataTemplates, never ContentTemplateSelectors
+  or view lookup by name. MainWindow merges this dictionary (App.xaml merges only Themes/Theme.xaml, DESIGN-SYSTEM §14.2).
+  Later phases add their own page dictionaries next to it and merge them in MainWindow.xaml.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:YourPOS.Presentation.Shell;assembly=YourPOS.Presentation"
+                    xmlns:startup="clr-namespace:YourPOS.Presentation.Startup;assembly=YourPOS.Presentation"
+                    xmlns:gallery="clr-namespace:YourPOS.Presentation.Gallery;assembly=YourPOS.Presentation"
+                    xmlns:vshell="clr-namespace:YourPOS.Desktop.Shell"
+                    xmlns:vstartup="clr-namespace:YourPOS.Desktop.Startup"
+                    xmlns:vgallery="clr-namespace:YourPOS.Desktop.Gallery">
+
+  <DataTemplate DataType="{x:Type startup:StartupViewModel}">
+    <vstartup:StartupView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:ShellViewModel}">
+    <vshell:ShellView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:TopBarViewModel}">
+    <vshell:TopBarView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:RegisterHeaderViewModel}">
+    <vshell:RegisterHeaderView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:LicenseBannerViewModel}">
+    <vshell:LicenseBannerView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:StatusBarViewModel}">
+    <vshell:StatusBarView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type shell:NoAccessViewModel}">
+    <vshell:NoAccessView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type gallery:ComponentGalleryViewModel}">
+    <vgallery:ComponentGalleryView />
+  </DataTemplate>
+</ResourceDictionary>

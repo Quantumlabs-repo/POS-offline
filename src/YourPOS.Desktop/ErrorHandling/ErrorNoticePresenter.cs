@@ -1,4 +1,5 @@
 using System.Windows;
+using YourPOS.Presentation.Errors;
 
 namespace YourPOS.Desktop.ErrorHandling;
 

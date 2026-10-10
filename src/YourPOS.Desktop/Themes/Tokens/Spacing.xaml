@@ -1,0 +1,73 @@
+<!--
+  Spacing, thickness and corner-radius tokens (DESIGN-SYSTEM §4.1, §4.4, §14.2).
+  Space.* is the 4-based scale (no other values). Thickness.* are composed ONLY from Space.* values; the comment on each
+  names its components (XAML cannot compose a Thickness from Double resources). Margins written as start,top,end,bottom
+  mirror automatically under FlowDirection RightToLeft (WPF maps Left/Right to start/end).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <sys:Double x:Key="Space.0.5">2</sys:Double>
+  <sys:Double x:Key="Space.1">4</sys:Double>
+  <sys:Double x:Key="Space.2">8</sys:Double>
+  <sys:Double x:Key="Space.3">12</sys:Double>
+  <sys:Double x:Key="Space.4">16</sys:Double>
+  <sys:Double x:Key="Space.5">20</sys:Double>
+  <sys:Double x:Key="Space.6">24</sys:Double>
+  <sys:Double x:Key="Space.8">32</sys:Double>
+  <sys:Double x:Key="Space.10">40</sys:Double>
+  <sys:Double x:Key="Space.12">48</sys:Double>
+
+  <!-- Control padding (horizontal), §4.2. -->
+  <Thickness x:Key="Thickness.Pad.Control.Compact">12,0</Thickness>   <!-- Space.3 -->
+  <Thickness x:Key="Thickness.Pad.Control">16,0</Thickness>           <!-- Space.4 (Regular) -->
+  <Thickness x:Key="Thickness.Pad.Control.Large">20,0</Thickness>     <!-- Space.5 -->
+  <Thickness x:Key="Thickness.Pad.Control.XL">24,0</Thickness>        <!-- Space.6 -->
+  <Thickness x:Key="Thickness.Pad.Input">12,0</Thickness>             <!-- Space.3, text inputs §7.2 -->
+  <Thickness x:Key="Thickness.Pad.Badge">8,0</Thickness>              <!-- Space.2, §7.10 -->
+  <Thickness x:Key="Thickness.Pad.KeyHint">4,0</Thickness>            <!-- Space.1, §7.14 -->
+  <Thickness x:Key="Thickness.Pad.Cell">12,0</Thickness>              <!-- Space.3, regular/cart cells -->
+  <Thickness x:Key="Thickness.Pad.Cell.Dense">8,0</Thickness>         <!-- Space.2, dense cells -->
+  <Thickness x:Key="Thickness.Pad.MenuItem">12,0</Thickness>          <!-- Space.3 -->
+  <Thickness x:Key="Thickness.Pad.ToolTip">8,4</Thickness>            <!-- Space.2, Space.1 -->
+  <Thickness x:Key="Thickness.Pad.Alert">12,8</Thickness>             <!-- Space.3, Space.2 -->
+  <Thickness x:Key="Thickness.Pad.Region">16,0</Thickness>            <!-- Space.4: top bar, status bar, hint bar, banner -->
+
+  <!-- Panel / page / dialog padding, §4.1. -->
+  <Thickness x:Key="Thickness.Pad.Panel">24</Thickness>               <!-- Space.6 -->
+  <Thickness x:Key="Thickness.Pad.Panel.Dense">16</Thickness>         <!-- Space.4 -->
+  <Thickness x:Key="Thickness.Pad.Dialog">24</Thickness>              <!-- Space.6 -->
+  <Thickness x:Key="Thickness.Pad.Page">24</Thickness>                <!-- Space.6, widths < 1600 -->
+  <Thickness x:Key="Thickness.Pad.Page.Wide">32</Thickness>           <!-- Space.8, widths >= 1600 -->
+  <Thickness x:Key="Thickness.Pad.Card.Login">32</Thickness>          <!-- Space.8 -->
+  <Thickness x:Key="Thickness.Pad.Popup">0,4</Thickness>              <!-- Space.1 above/below the item list -->
+
+  <!-- Gaps (margins) between elements, §4.1, §7.7. -->
+  <Thickness x:Key="Thickness.Gap.Label">0,0,0,4</Thickness>          <!-- Space.1 label -> input -->
+  <Thickness x:Key="Thickness.Gap.Field">0,0,0,16</Thickness>         <!-- Space.4 between fields -->
+  <Thickness x:Key="Thickness.Gap.Helper">0,4,0,0</Thickness>         <!-- Space.1 input -> helper / error -->
+  <Thickness x:Key="Thickness.Gap.Section">0,0,0,24</Thickness>       <!-- Space.6 between sections -->
+  <Thickness x:Key="Thickness.Gap.SectionHeading">0,24,0,8</Thickness> <!-- Space.6 above, Space.2 below -->
+  <Thickness x:Key="Thickness.Gap.Inline">0,0,8,0</Thickness>         <!-- Space.2 end gap: related buttons, icon -> text -->
+  <Thickness x:Key="Thickness.Gap.Inline.Tight">0,0,4,0</Thickness>   <!-- Space.1 end gap: compact icon -> text -->
+  <Thickness x:Key="Thickness.Gap.Group">0,0,16,0</Thickness>         <!-- Space.4 end gap between button groups -->
+  <Thickness x:Key="Thickness.Gap.Stack">0,0,0,8</Thickness>          <!-- Space.2 below -->
+  <Thickness x:Key="Thickness.Gap.Blocking">0,0,0,40</Thickness>      <!-- Space.10 blocking-state rhythm -->
+
+  <!-- Borders. -->
+  <Thickness x:Key="Thickness.Border.None">0</Thickness>
+  <Thickness x:Key="Thickness.Border.Hairline">1</Thickness>
+  <Thickness x:Key="Thickness.Border.Focus">2</Thickness>             <!-- Space.0.5 -->
+  <Thickness x:Key="Thickness.Border.Top">0,1,0,0</Thickness>
+  <Thickness x:Key="Thickness.Border.Bottom">0,0,0,1</Thickness>
+  <Thickness x:Key="Thickness.Border.End">0,0,1,0</Thickness>
+  <Thickness x:Key="Thickness.Border.Start">1,0,0,0</Thickness>
+
+  <!-- One radius system (§4.4): 4 controls/badges/key-caps, 6 floating layers and focus rings, 0 regions. -->
+  <CornerRadius x:Key="CornerRadius.None">0</CornerRadius>
+  <CornerRadius x:Key="CornerRadius.Control">4</CornerRadius>
+  <CornerRadius x:Key="CornerRadius.Popup">6</CornerRadius>
+  <!-- Focus ring: control radius 4 + 2 DIP gap = 6 (§7.1). -->
+  <CornerRadius x:Key="CornerRadius.FocusRing">6</CornerRadius>
+</ResourceDictionary>

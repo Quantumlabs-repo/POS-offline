@@ -1,0 +1,374 @@
+<!--
+  Buttons (DESIGN-SYSTEM §4.2, §7.1). GENERATED layout (one shared template, variant colors via setters):
+  Button.<Variant>[.<Size>] with Variant = Secondary (implicit) | Primary | Danger | Ghost, plus Button.Function
+  (Register action grid: Secondary Large + key-cap). Sizes: Compact 28 (back-office mouse toolbars only, never Register
+  or destructive), Regular 36 (default), Large 48 (Register, payment, blocking states), XL 64 (Pay, Complete sale only).
+  States: Default, Hover, Pressed, Focused (global FocusVisual ring, keyboard only), Disabled, Loading
+  (c:ButtonAssist.IsBusy). Hover/pressed change instantly (no 80 ms color tween: animating shared frozen brush tokens
+  would require per-button brush copies; recorded deviation). Labels never wrap and are never truncated; the button
+  grows (no fixed widths), with min widths 88 (Regular) / 112 (Large, XL).
+  Leading icon: c:ButtonAssist.IconKind="Save" (preferred) or c:ButtonAssist.Icon={StaticResource Icon.X}.
+  A button that can be busy should declare a leading icon so its width does not change while the glyph shows.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:YourPOS.Desktop.Controls">
+
+
+  <ControlTemplate x:Key="Button.Template" TargetType="ButtonBase">
+    <Border x:Name="Chrome"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{StaticResource CornerRadius.Control}"
+            SnapsToDevicePixels="True">
+      <Grid>
+        <Grid x:Name="ContentRoot"
+              Margin="{TemplateBinding Padding}"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid x:Name="IconSlot" Margin="{StaticResource Thickness.Gap.Inline}" VerticalAlignment="Center" Visibility="Collapsed">
+            <c:Icon x:Name="LeadingIcon"
+                    Data="{TemplateBinding c:ButtonAssist.Icon}"
+                    Kind="{TemplateBinding c:ButtonAssist.IconKind}"
+                    MirrorInRtl="{TemplateBinding c:ButtonAssist.IconMirrorInRtl}"
+                    Size="{TemplateBinding c:ButtonAssist.IconSize}" />
+            <!-- Loading (§7.1): 16 px indeterminate glyph in place of the leading icon. -->
+            <c:Icon x:Name="BusyGlyph"
+                    Kind="Spinner"
+                    Size="{StaticResource Size.Icon.16}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5"
+                    Visibility="Collapsed">
+              <c:Icon.RenderTransform>
+                <RotateTransform />
+              </c:Icon.RenderTransform>
+            </c:Icon>
+          </Grid>
+          <ContentPresenter x:Name="Content"
+                            Grid.Column="1"
+                            RecognizesAccessKey="True"
+                            VerticalAlignment="Center"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+        </Grid>
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="c:ButtonAssist.HasIcon" Value="True">
+        <Setter TargetName="IconSlot" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.DisabledBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="Chrome" Property="BorderBrush" Value="Transparent" />
+        <Setter TargetName="ContentRoot" Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+      </Trigger>
+      <!-- Busy wins over disabled (an AsyncRelayCommand is not executable while it runs): normal colors, glyph shown. -->
+      <Trigger Property="c:ButtonAssist.IsBusy" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="Chrome" Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="ContentRoot" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="IconSlot" Property="Visibility" Value="Visible" />
+        <Setter TargetName="LeadingIcon" Property="Visibility" Value="Hidden" />
+        <Setter TargetName="BusyGlyph" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <!-- The glyph turns only when Windows "Show animations" is on (§4.6). -->
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding (c:ButtonAssist.IsBusy), RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+          <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True" />
+        </MultiDataTrigger.Conditions>
+        <MultiDataTrigger.EnterActions>
+          <BeginStoryboard x:Name="Spin">
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="BusyGlyph"
+                               Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                               From="0"
+                               To="360"
+                               Duration="{StaticResource Motion.Busy}"
+                               RepeatBehavior="Forever" />
+            </Storyboard>
+          </BeginStoryboard>
+        </MultiDataTrigger.EnterActions>
+        <MultiDataTrigger.ExitActions>
+          <StopStoryboard BeginStoryboardName="Spin" />
+        </MultiDataTrigger.ExitActions>
+      </MultiDataTrigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+
+  <ControlTemplate x:Key="Button.Template.Function" TargetType="ButtonBase">
+    <Border x:Name="Chrome"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="{TemplateBinding BorderThickness}"
+            CornerRadius="{StaticResource CornerRadius.Control}"
+            SnapsToDevicePixels="True">
+      <Grid>
+        <Grid x:Name="ContentRoot"
+              Margin="{TemplateBinding Padding}"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+              VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid x:Name="IconSlot" Margin="{StaticResource Thickness.Gap.Inline}" VerticalAlignment="Center" Visibility="Collapsed">
+            <c:Icon x:Name="LeadingIcon"
+                    Data="{TemplateBinding c:ButtonAssist.Icon}"
+                    Kind="{TemplateBinding c:ButtonAssist.IconKind}"
+                    MirrorInRtl="{TemplateBinding c:ButtonAssist.IconMirrorInRtl}"
+                    Size="{TemplateBinding c:ButtonAssist.IconSize}" />
+            <!-- Loading (§7.1): 16 px indeterminate glyph in place of the leading icon. -->
+            <c:Icon x:Name="BusyGlyph"
+                    Kind="Spinner"
+                    Size="{StaticResource Size.Icon.16}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    RenderTransformOrigin="0.5,0.5"
+                    Visibility="Collapsed">
+              <c:Icon.RenderTransform>
+                <RotateTransform />
+              </c:Icon.RenderTransform>
+            </c:Icon>
+          </Grid>
+          <ContentPresenter x:Name="Content"
+                            Grid.Column="1"
+                            RecognizesAccessKey="True"
+                            VerticalAlignment="Center"
+                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+        </Grid>
+            <!-- Key-cap in the top-start corner (top-left in LTR, top-right in RTL); its text never mirrors (§7.14). -->
+            <c:KeyHint x:Name="KeyCap"
+                       Key="{TemplateBinding c:ButtonAssist.KeyHint}"
+                       Modifiers="{TemplateBinding c:ButtonAssist.KeyHintModifiers}"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Top"
+                       Margin="4"
+                       IsTabStop="False" />
+      </Grid>
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="c:ButtonAssist.HasIcon" Value="True">
+        <Setter TargetName="IconSlot" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.HoverBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.PressedBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding (c:ButtonAssist.DisabledBackground), RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="Chrome" Property="BorderBrush" Value="Transparent" />
+        <Setter TargetName="ContentRoot" Property="TextElement.Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+        <Setter TargetName="KeyCap" Property="Opacity" Value="0.6" />
+      </Trigger>
+      <!-- Busy wins over disabled (an AsyncRelayCommand is not executable while it runs): normal colors, glyph shown. -->
+      <Trigger Property="c:ButtonAssist.IsBusy" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="Chrome" Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="ContentRoot" Property="TextElement.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+        <Setter TargetName="IconSlot" Property="Visibility" Value="Visible" />
+        <Setter TargetName="LeadingIcon" Property="Visibility" Value="Hidden" />
+        <Setter TargetName="BusyGlyph" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <!-- The glyph turns only when Windows "Show animations" is on (§4.6). -->
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding (c:ButtonAssist.IsBusy), RelativeSource={RelativeSource TemplatedParent}}" Value="True" />
+          <Condition Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True" />
+        </MultiDataTrigger.Conditions>
+        <MultiDataTrigger.EnterActions>
+          <BeginStoryboard x:Name="Spin">
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetName="BusyGlyph"
+                               Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                               From="0"
+                               To="360"
+                               Duration="{StaticResource Motion.Busy}"
+                               RepeatBehavior="Forever" />
+            </Storyboard>
+          </BeginStoryboard>
+        </MultiDataTrigger.EnterActions>
+        <MultiDataTrigger.ExitActions>
+          <StopStoryboard BeginStoryboardName="Spin" />
+        </MultiDataTrigger.ExitActions>
+      </MultiDataTrigger>
+          <Trigger Property="c:ButtonAssist.KeyHint" Value="None">
+            <Setter TargetName="KeyCap" Property="Visibility" Value="Collapsed" />
+          </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+
+  <!-- Common base: template, focus, typography, accessibility. -->
+  <Style x:Key="Button.Base" TargetType="ButtonBase">
+    <Setter Property="Template" Value="{StaticResource Button.Template}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="AutomationProperties.AcceleratorKey" Value="{Binding (c:ButtonAssist.KeyHintText), RelativeSource={RelativeSource Self}}" />
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Regular}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Regular}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Regular}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.16}" />
+  </Style>
+
+
+  <!-- Secondary: Every real action that is not THE primary one (Cancel, Export, Qty). Implicit Button style. -->
+  <Style x:Key="Button.Secondary" TargetType="ButtonBase" BasedOn="{StaticResource Button.Base}">
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Base}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Control}" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.Hairline}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="c:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Surface.Hover}" />
+    <Setter Property="c:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Surface.Pressed}" />
+    <Setter Property="c:ButtonAssist.DisabledBackground" Value="{DynamicResource Brush.Surface.Disabled}" />
+  </Style>
+  <Style x:Key="Button.Secondary.Compact" TargetType="ButtonBase" BasedOn="{StaticResource Button.Secondary}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Compact}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Compact}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Compact}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.16}" />
+  </Style>
+  <Style x:Key="Button.Secondary.Large" TargetType="ButtonBase" BasedOn="{StaticResource Button.Secondary}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Large}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.20}" />
+  </Style>
+  <Style x:Key="Button.Secondary.XL" TargetType="ButtonBase" BasedOn="{StaticResource Button.Secondary}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.XL}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.XL}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.XL}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.24}" />
+  </Style>
+
+  <!-- Primary: The one main action on a surface (Save, Pay, Complete sale). Max one per surface. -->
+  <Style x:Key="Button.Primary" TargetType="ButtonBase" BasedOn="{StaticResource Button.Base}">
+    <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.None}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnAccent}" />
+    <Setter Property="c:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Accent.Hover}" />
+    <Setter Property="c:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Accent.Pressed}" />
+    <Setter Property="c:ButtonAssist.DisabledBackground" Value="{DynamicResource Brush.Surface.Disabled}" />
+  </Style>
+  <Style x:Key="Button.Primary.Large" TargetType="ButtonBase" BasedOn="{StaticResource Button.Primary}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Large}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.20}" />
+  </Style>
+  <Style x:Key="Button.Primary.XL" TargetType="ButtonBase" BasedOn="{StaticResource Button.Primary}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.XL}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.XL}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.XL}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Title}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.24}" />
+  </Style>
+
+  <!-- Danger: Confirms a destructive/financial action inside a confirmation dialog only. Never a first-level page button. -->
+  <Style x:Key="Button.Danger" TargetType="ButtonBase" BasedOn="{StaticResource Button.Base}">
+    <Setter Property="Background" Value="{DynamicResource Brush.Status.Danger.Fill}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.None}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnDanger}" />
+    <Setter Property="c:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Status.Danger.Fill.Hover}" />
+    <Setter Property="c:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Status.Danger.Fill.Pressed}" />
+    <Setter Property="c:ButtonAssist.DisabledBackground" Value="{DynamicResource Brush.Surface.Disabled}" />
+  </Style>
+  <Style x:Key="Button.Danger.Large" TargetType="ButtonBase" BasedOn="{StaticResource Button.Danger}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Large}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.20}" />
+  </Style>
+
+  <!-- Ghost: Tertiary, toolbar, "Clear filters", inline actions in alerts and status messages. -->
+  <Style x:Key="Button.Ghost" TargetType="ButtonBase" BasedOn="{StaticResource Button.Base}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.None}" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Link}" />
+    <Setter Property="c:ButtonAssist.HoverBackground" Value="{DynamicResource Brush.Accent.Subtle}" />
+    <Setter Property="c:ButtonAssist.PressedBackground" Value="{DynamicResource Brush.Accent.SubtlePressed}" />
+    <Setter Property="c:ButtonAssist.DisabledBackground" Value="Transparent" />
+  </Style>
+  <Style x:Key="Button.Ghost.Compact" TargetType="ButtonBase" BasedOn="{StaticResource Button.Ghost}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Compact}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Compact}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Compact}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.16}" />
+  </Style>
+  <Style x:Key="Button.Ghost.Large" TargetType="ButtonBase" BasedOn="{StaticResource Button.Ghost}">
+    <Setter Property="MinHeight" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Height" Value="{StaticResource Size.Control.Large}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Control.Large}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.BodyLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="MinWidth" Value="{StaticResource Size.Button.MinWidth.Large}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="c:ButtonAssist.IconSize" Value="{StaticResource Size.Icon.20}" />
+  </Style>
+
+  <!--
+    Function (Register action grid, §9.1): Secondary Large with the key-cap in the top-start corner
+    (c:ButtonAssist.KeyHint="F3", optional KeyHintModifiers). Restricted/permission-disabled: set IconKind="Lock" and the
+    reason tooltip (§8.4, §8.5). Grid cells share the column width (HorizontalAlignment Stretch).
+  -->
+  <Style x:Key="Button.Function" TargetType="ButtonBase" BasedOn="{StaticResource Button.Secondary.Large}">
+    <Setter Property="Template" Value="{StaticResource Button.Template.Function}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- Implicit: a plain Button gets the Secondary Regular look (§14.3 rule 4). -->
+  <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}" />
+</ResourceDictionary>

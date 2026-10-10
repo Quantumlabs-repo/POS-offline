@@ -1,0 +1,38 @@
+<!--
+  Global keyboard focus visuals (DESIGN-SYSTEM §7.1, §12.1 item 2). WPF shows a FocusVisualStyle only for keyboard
+  focus, so mouse and touch clicks never show a ring.
+  - FocusVisual: 2 DIP Brush.Focus ring drawn OUTSIDE the control with a 2 DIP gap (total 4 DIP outset), radius 6.
+    The gap shows the surrounding surface, which keeps the ring >= 9:1 even around the Accent-filled primary button.
+  - FocusVisual.Item: 1 DIP inset outline for full-width items (grid rows, nav rail items, menu and list items), so a
+    selected item is never signalled by its fill alone (§7.6).
+  Text inputs use no focus visual: their 2 DIP Accent border is the focus indicator (§7.2).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style x:Key="FocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-4"
+                  BorderThickness="{StaticResource Thickness.Border.Focus}"
+                  BorderBrush="{DynamicResource Brush.Focus}"
+                  CornerRadius="{StaticResource CornerRadius.FocusRing}"
+                  SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="FocusVisual.Item">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border BorderThickness="{StaticResource Thickness.Border.Hairline}"
+                  BorderBrush="{DynamicResource Brush.Focus}"
+                  SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

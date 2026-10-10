@@ -1,0 +1,50 @@
+<!--
+  BlockingState (DESIGN-SYSTEM §8.4, §8.6, §11): replaces a whole area. 48 px icon (Text.Muted, or IconBrush), heading in
+  Type.TitleLarge, one sentence (BodyLarge, Text.Secondary, 560 measure), the action area (Content: Primary Large +
+  optional Secondary/Ghost, end-aligned in their row) and an optional Details area (collapsed content such as "Show
+  details"). Vertically centered with Space.10 rhythm. Blocks a page, never the shell chrome (except at startup).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:YourPOS.Desktop.Controls">
+
+  <ControlTemplate x:Key="BlockingState.Template" TargetType="c:BlockingState">
+    <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+      <StackPanel Margin="{StaticResource Thickness.Pad.Panel}"
+                  MaxWidth="{StaticResource Size.Measure.Prose}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center">
+        <c:Icon x:Name="Glyph"
+                Kind="{TemplateBinding IconKind}"
+                Size="{StaticResource Size.Icon.48}"
+                Foreground="{TemplateBinding IconBrush}"
+                HorizontalAlignment="Left"
+                Margin="{StaticResource Thickness.Gap.Stack}" />
+        <TextBlock Text="{TemplateBinding Heading}"
+                   Style="{StaticResource Type.TitleLarge}"
+                   Foreground="{DynamicResource Brush.Text.Primary}"
+                   TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Stack}" />
+        <TextBlock Text="{TemplateBinding Message}"
+                   Style="{StaticResource Type.BodyLarge}"
+                   Foreground="{DynamicResource Brush.Text.Secondary}"
+                   TextWrapping="Wrap"
+                   Margin="{StaticResource Thickness.Gap.Section}" />
+        <ContentPresenter HorizontalAlignment="Left" />
+        <ContentPresenter x:Name="DetailsHost"
+                          Content="{TemplateBinding Details}"
+                          ContentTemplate="{TemplateBinding DetailsTemplate}"
+                          Margin="{StaticResource Thickness.Gap.SectionHeading}" />
+      </StackPanel>
+    </Grid>
+  </ControlTemplate>
+
+  <Style TargetType="c:BlockingState">
+    <Setter Property="Template" Value="{StaticResource BlockingState.Template}" />
+    <Setter Property="IconBrush" Value="{DynamicResource Brush.Text.Muted}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+</ResourceDictionary>

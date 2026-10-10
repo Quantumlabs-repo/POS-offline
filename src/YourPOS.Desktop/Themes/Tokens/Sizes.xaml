@@ -1,0 +1,81 @@
+<!--
+  Size and motion tokens (DESIGN-SYSTEM §4.2, §4.6, §6, §7, §8, §9.6). Control and row heights are the same in both
+  UI languages (§4.2).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+  <!-- Controls (§4.2). Compact only in back-office mouse toolbars; Large/XL in Register. -->
+  <sys:Double x:Key="Size.Control.Compact">28</sys:Double>
+  <sys:Double x:Key="Size.Control.Regular">36</sys:Double>
+  <sys:Double x:Key="Size.Control.Large">48</sys:Double>
+  <sys:Double x:Key="Size.Control.XL">64</sys:Double>
+  <sys:Double x:Key="Size.Input.Scan">56</sys:Double>
+  <sys:Double x:Key="Size.Button.MinWidth.Regular">88</sys:Double>
+  <sys:Double x:Key="Size.Button.MinWidth.Large">112</sys:Double>
+  <sys:Double x:Key="Size.Field.MinWidth">160</sys:Double>
+  <sys:Double x:Key="Size.Glyph.Check">20</sys:Double>
+  <sys:Double x:Key="Size.Badge">20</sys:Double>
+  <sys:Double x:Key="Size.KeyHint">18</sys:Double>
+
+  <!-- Grid rows and headers (§4.2). -->
+  <sys:Double x:Key="Size.Row.Dense">32</sys:Double>
+  <sys:Double x:Key="Size.Row.Regular">40</sys:Double>
+  <sys:Double x:Key="Size.Row.Cart">56</sys:Double>
+  <sys:Double x:Key="Size.Row.Cart.Compact">48</sys:Double>
+  <sys:Double x:Key="Size.Row.Payment">48</sys:Double>
+  <sys:Double x:Key="Size.Header.Dense">36</sys:Double>
+  <sys:Double x:Key="Size.Header.Regular">40</sys:Double>
+  <sys:Double x:Key="Size.Header.Cart">36</sys:Double>
+
+  <!-- Popups and lists (§7.5). -->
+  <sys:Double x:Key="Size.Item.Regular">32</sys:Double>
+  <sys:Double x:Key="Size.Item.Large">48</sys:Double>
+  <sys:Double x:Key="Size.Popup.MaxHeight">320</sys:Double>
+  <sys:Double x:Key="Size.ScrollBar">12</sys:Double>
+  <sys:Double x:Key="Size.ScrollBar.Touch">16</sys:Double>
+  <sys:Double x:Key="Size.Divider">1</sys:Double>
+  <sys:Double x:Key="Size.ProgressBar">4</sys:Double>
+
+  <!-- Icons (§6): draw the matching size variant (Icon.<Name>.16/.24/.48); 20 is the default drawing. -->
+  <sys:Double x:Key="Size.Icon.12">12</sys:Double>
+  <sys:Double x:Key="Size.Icon.16">16</sys:Double>
+  <sys:Double x:Key="Size.Icon.20">20</sys:Double>
+  <sys:Double x:Key="Size.Icon.24">24</sys:Double>
+  <sys:Double x:Key="Size.Icon.48">48</sys:Double>
+
+  <!-- Shell regions (§8, §9). -->
+  <sys:Double x:Key="Size.Rail.Width">216</sys:Double>
+  <sys:Double x:Key="Size.Rail.Width.Compact">184</sys:Double>
+  <sys:Double x:Key="Size.Rail.Item">40</sys:Double>
+  <sys:Double x:Key="Size.TopBar">48</sys:Double>
+  <sys:Double x:Key="Size.RegisterHeader">44</sys:Double>
+  <sys:Double x:Key="Size.StatusBar">28</sys:Double>
+  <sys:Double x:Key="Size.HintBar">32</sys:Double>
+  <sys:Double x:Key="Size.Banner">40</sys:Double>
+  <sys:Double x:Key="Size.Register.EndColumn">400</sys:Double>
+  <sys:Double x:Key="Size.Register.EndColumn.Compact">360</sys:Double>
+  <sys:Double x:Key="Size.Register.CartMinWidth">720</sys:Double>
+  <sys:Double x:Key="Size.Slab.ValueCell">160</sys:Double>
+  <sys:Double x:Key="Size.Dialog.Confirm">440</sys:Double>
+  <sys:Double x:Key="Size.Dialog.Form">560</sys:Double>
+  <sys:Double x:Key="Size.Card.Login">360</sys:Double>
+  <sys:Double x:Key="Size.Segment.MinWidth">112</sys:Double>
+  <sys:Double x:Key="Size.Measure.Prose">560</sys:Double>
+  <sys:Double x:Key="Size.Window.MinWidth">1024</sys:Double>
+  <sys:Double x:Key="Size.Window.MinHeight">600</sys:Double>
+
+  <!--
+    Motion (§4.6): ease-out cubic only. Honor Windows "Show animations" (SystemParameters.ClientAreaAnimation): every
+    animated template in Themes/Controls guards its storyboard with it.
+  -->
+  <Duration x:Key="Motion.Fast">0:0:0.08</Duration>
+  <Duration x:Key="Motion.Panel">0:0:0.12</Duration>
+  <Duration x:Key="Motion.Highlight">0:0:0.7</Duration>
+  <!-- Skeleton rows appear only after this delay (prevents flash), §4.6, §7.6. -->
+  <Duration x:Key="Motion.SkeletonDelay">0:0:0.3</Duration>
+  <!-- In-button busy glyph: one revolution (state feedback, not decoration). -->
+  <Duration x:Key="Motion.Busy">0:0:1</Duration>
+  <CubicEase x:Key="Motion.Ease" EasingMode="EaseOut" />
+</ResourceDictionary>

@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\YourPOS.Application\YourPOS.Application.csproj" />
+    <ProjectReference Include="..\YourPOS.Presentation\YourPOS.Presentation.csproj" />
     <!-- Infrastructure is used ONLY by the composition root (ARCHITECTURE §2.2, §11.1). -->
     <ProjectReference Include="..\YourPOS.Infrastructure\YourPOS.Infrastructure.csproj" />
   </ItemGroup>
@@ -18,6 +19,21 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Serilog.Extensions.Hosting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Design-system fonts (DESIGN-SYSTEM §13.2): the composite font and the bundled Noto Sans Arabic UI (SIL OFL 1.1)
+      are embedded WPF resources, referenced as pack://application:,,,/YourPOS;component/Fonts/#YourPOS UI.
+      OFL.txt ships next to the executable as the license notice (also collected into third-party notices, Phase 18).
+    -->
+    <Resource Include="Fonts\YourPOS.CompositeFont" />
+    <Resource Include="Fonts\NotoSansArabicUI-Regular.ttf" />
+    <Resource Include="Fonts\NotoSansArabicUI-SemiBold.ttf" />
+    <Resource Include="Fonts\NotoSansArabicUI-Bold.ttf" />
+    <None Update="Fonts\OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="ThirdPartyNotices\NotoSansArabicUI-OFL.txt" />
+    <!-- Fluent UI System Icons (MIT) license notice for the Icon.* geometries (Themes/Tokens/Icons.xaml). -->
+    <None Update="Themes\Tokens\Icons.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Link="ThirdPartyNotices\FluentUISystemIcons-LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>

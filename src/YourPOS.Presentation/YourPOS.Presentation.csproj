@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Presentation layer (Retail Core milestone, ARCHITECTURE §2.1): ViewModels, presentation services contracts and
+    UI workflow logic with NO WPF dependency, so they are unit-tested on Linux (tests/YourPOS.Presentation.Tests).
+    Views, XAML, WPF service implementations and the composition root stay in YourPOS.Desktop.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\YourPOS.Application\YourPOS.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="YourPOS.Presentation.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,69 @@
+<!--
+  Status bar (DESIGN-SYSTEM §7.9, §8.2): 28 high Surface.Panel region, 1 px Border.Subtle on top. The message region sits
+  at the UI start edge (icon by severity + one sentence, optional action link, optional KeyHint); persistent system
+  indicators (backup age, database, printer) at the end edge as 16 px icon + short Caption text. No floating toasts.
+    StatusBar.Region      Border: the bar itself.
+    StatusBar.Message     TextBlock: the sentence (Type.Body, one line, trimmed only as a last resort).
+    StatusBar.Indicator   TextBlock: indicator text (Type.Caption, Text.Secondary).
+    StatusBar.Action      Button: link-style action inside the message ("Retry print").
+  LiveSetting (Polite / Assertive) and LiveRegionChanged are set by the shell view.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style x:Key="StatusBar.Region" TargetType="Border">
+    <Setter Property="Height" Value="{StaticResource Size.StatusBar}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Surface.Panel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border.Subtle}" />
+    <Setter Property="BorderThickness" Value="{StaticResource Thickness.Border.Top}" />
+    <Setter Property="Padding" Value="{StaticResource Thickness.Pad.Region}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style x:Key="StatusBar.Message" TargetType="TextBlock" BasedOn="{StaticResource Type.Body}">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <Style x:Key="StatusBar.Indicator" TargetType="TextBlock" BasedOn="{StaticResource Type.Caption}">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+
+  <ControlTemplate x:Key="StatusBar.Action.Template" TargetType="Button">
+    <Border x:Name="Chrome"
+            Height="24"
+            Background="Transparent"
+            CornerRadius="{StaticResource CornerRadius.Control}"
+            Padding="{StaticResource Thickness.Pad.Badge}"
+            SnapsToDevicePixels="True">
+      <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+    </Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Accent.Subtle}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Brush.Accent.SubtlePressed}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Disabled}" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <Style x:Key="StatusBar.Action" TargetType="Button">
+    <Setter Property="Template" Value="{StaticResource StatusBar.Action.Template}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.UI}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Link}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+</ResourceDictionary>
