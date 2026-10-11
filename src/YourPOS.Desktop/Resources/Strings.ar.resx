@@ -1803,4 +1803,592 @@
   <data name="Permission.data.export" xml:space="preserve">
     <value>تصدير البيانات</value>
   </data>
+  <data name="Error.Validation.Required" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="Error.Validation.OutOfRange" xml:space="preserve">
+    <value>هذه القيمة خارج النطاق المسموح.</value>
+  </data>
+  <data name="Error.Validation.InvalidOption" xml:space="preserve">
+    <value>هذا الخيار غير متاح.</value>
+  </data>
+  <data name="Error.Catalog.InvalidSku" xml:space="preserve">
+    <value>أدخل رمز صنف حتى 64 حرفًا أو رقمًا أو شرطة أو نقطة أو شرطة سفلية.</value>
+  </data>
+  <data name="Error.Catalog.InvalidBarcode" xml:space="preserve">
+    <value>أدخل باركود من 1 إلى 64 خانة بدون مسافات.</value>
+  </data>
+  <data name="Error.Catalog.BarcodeNotFound" xml:space="preserve">
+    <value>هذا المنتج لا يحمل هذا الباركود.</value>
+  </data>
+  <data name="Error.Catalog.UnknownBarcode" xml:space="preserve">
+    <value>لا يوجد منتج بهذا الباركود.</value>
+  </data>
+  <data name="Error.Catalog.ProductNotFound" xml:space="preserve">
+    <value>هذا المنتج لم يعد موجودًا.</value>
+  </data>
+  <data name="Error.Catalog.CategoryNotFound" xml:space="preserve">
+    <value>هذه الفئة لم تعد موجودة.</value>
+  </data>
+  <data name="Error.Catalog.CategoryInactive" xml:space="preserve">
+    <value>هذه الفئة غير مفعّلة. اختر فئة مفعّلة.</value>
+  </data>
+  <data name="Error.Catalog.InvalidName" xml:space="preserve">
+    <value>أدخل اسمًا.</value>
+  </data>
+  <data name="Error.Catalog.InvalidPrice" xml:space="preserve">
+    <value>أدخل سعرًا يساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Catalog.InvalidTaxRate" xml:space="preserve">
+    <value>أدخل نسبة ضريبة بين 0 و100.</value>
+  </data>
+  <data name="Error.Catalog.InvalidMinStock" xml:space="preserve">
+    <value>أدخل حدًا أدنى للمخزون يساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Catalog.TooManyBarcodes" xml:space="preserve">
+    <value>وصل هذا المنتج إلى الحد الأقصى لعدد الباركود.</value>
+  </data>
+  <data name="Error.Inventory.NegativeStockNotAllowed" xml:space="preserve">
+    <value>هذا سيجعل المخزون أقل من صفر.</value>
+  </data>
+  <data name="Error.Inventory.ReasonRequired" xml:space="preserve">
+    <value>أضف سببًا.</value>
+  </data>
+  <data name="Error.Inventory.ReasonTooLong" xml:space="preserve">
+    <value>السبب طويل جدًا (500 حرف كحد أقصى).</value>
+  </data>
+  <data name="Error.Inventory.InitialStockNotAllowed" xml:space="preserve">
+    <value>لا يمكن إدخال المخزون الافتتاحي إلا قبل أي حركة مخزون أخرى.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostRequired" xml:space="preserve">
+    <value>أدخل تكلفة الوحدة.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostNotAllowed" xml:space="preserve">
+    <value>تُحتسب هذه الحركة بمتوسط التكلفة الحالي.</value>
+  </data>
+  <data name="Error.Inventory.QuantityMustBeIntegral" xml:space="preserve">
+    <value>يُباع هذا المنتج بالحبة. أدخل عددًا صحيحًا.</value>
+  </data>
+  <data name="Error.Inventory.InvalidQuantity" xml:space="preserve">
+    <value>أدخل كمية أكبر من صفر.</value>
+  </data>
+  <data name="Error.Inventory.InvalidUnitCost" xml:space="preserve">
+    <value>أدخل تكلفة وحدة تساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Inventory.CostUnchanged" xml:space="preserve">
+    <value>التكلفة الجديدة هي نفس التكلفة الحالية.</value>
+  </data>
+  <data name="Error.Inventory.CorrectionReasonInvalid" xml:space="preserve">
+    <value>أضف سببًا (3 أحرف على الأقل).</value>
+  </data>
+  <data name="Error.Inventory.StockRecordMissing" xml:space="preserve">
+    <value>سجل مخزون هذا المنتج مفقود. تواصل مع الدعم.</value>
+  </data>
+  <data name="Enum.SaleUnit.Each" xml:space="preserve">
+    <value>حبة</value>
+  </data>
+  <data name="Enum.SaleUnit.Kg" xml:space="preserve">
+    <value>كغ</value>
+  </data>
+  <data name="Enum.SaleUnit.L" xml:space="preserve">
+    <value>ليتر</value>
+  </data>
+  <data name="Enum.SaleUnit.M" xml:space="preserve">
+    <value>متر</value>
+  </data>
+  <data name="Enum.StockMovementType.Purchase" xml:space="preserve">
+    <value>مشتريات</value>
+  </data>
+  <data name="Enum.StockMovementType.Sale" xml:space="preserve">
+    <value>مبيع</value>
+  </data>
+  <data name="Enum.StockMovementType.Return" xml:space="preserve">
+    <value>مرتجع</value>
+  </data>
+  <data name="Enum.StockMovementType.Adjustment" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Enum.StockMovementType.Damage" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="Enum.StockMovementType.InitialStock" xml:space="preserve">
+    <value>مخزون افتتاحي</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.InitialStock" xml:space="preserve">
+    <value>مخزون افتتاحي</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Increase" xml:space="preserve">
+    <value>إضافة مخزون</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Decrease" xml:space="preserve">
+    <value>سحب مخزون</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Damage" xml:space="preserve">
+    <value>تالف أو منتهي الصلاحية</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.CountedQuantity" xml:space="preserve">
+    <value>تحديد الكمية المعدودة</value>
+  </data>
+  <data name="Paging.Previous.Button" xml:space="preserve">
+    <value>السابق</value>
+  </data>
+  <data name="Paging.Next.Button" xml:space="preserve">
+    <value>التالي</value>
+  </data>
+  <data name="Paging.Summary" xml:space="preserve">
+    <value>عرض {from}-{to} من {total}</value>
+  </data>
+  <data name="Products.Title" xml:space="preserve">
+    <value>المنتجات</value>
+  </data>
+  <data name="Products.Add.Button" xml:space="preserve">
+    <value>إضافة منتج</value>
+  </data>
+  <data name="Products.Edit.Button" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Products.Adjust.Button" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="Products.Search.Placeholder" xml:space="preserve">
+    <value>ابحث بالاسم أو رمز المنتج أو الباركود</value>
+  </data>
+  <data name="Products.Filter.Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Products.Filter.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Products.Filter.LowStock" xml:space="preserve">
+    <value>المخزون المنخفض فقط</value>
+  </data>
+  <data name="Products.Sort.Label" xml:space="preserve">
+    <value>ترتيب حسب</value>
+  </data>
+  <data name="Products.Sort.Descending" xml:space="preserve">
+    <value>تنازلي</value>
+  </data>
+  <data name="Products.ClearFilters.Button" xml:space="preserve">
+    <value>مسح عوامل التصفية</value>
+  </data>
+  <data name="Products.Column.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Products.Column.Sku" xml:space="preserve">
+    <value>رمز المنتج</value>
+  </data>
+  <data name="Products.Column.Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Products.Column.Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Products.Column.AverageCost" xml:space="preserve">
+    <value>متوسط التكلفة</value>
+  </data>
+  <data name="Products.Column.Stock" xml:space="preserve">
+    <value>المتوفر</value>
+  </data>
+  <data name="Products.Column.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Products.Empty.Heading" xml:space="preserve">
+    <value>لا يوجد منتجات بعد</value>
+  </data>
+  <data name="Products.Empty.Message" xml:space="preserve">
+    <value>أضف أول منتج لتبدأ البيع.</value>
+  </data>
+  <data name="Products.NoMatches.Heading" xml:space="preserve">
+    <value>لا يوجد منتجات مطابقة</value>
+  </data>
+  <data name="Products.NoMatches.Message" xml:space="preserve">
+    <value>جرّب بحثًا مختلفًا أو امسح عوامل التصفية.</value>
+  </data>
+  <data name="Catalog.Filter.AllCategories" xml:space="preserve">
+    <value>كل الفئات</value>
+  </data>
+  <data name="Catalog.Category.None" xml:space="preserve">
+    <value>بدون فئة</value>
+  </data>
+  <data name="Catalog.Status.Active" xml:space="preserve">
+    <value>فعّال</value>
+  </data>
+  <data name="Catalog.Status.Inactive" xml:space="preserve">
+    <value>غير فعّال</value>
+  </data>
+  <data name="Catalog.Status.All" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="Catalog.Status.LowStock" xml:space="preserve">
+    <value>مخزون منخفض</value>
+  </data>
+  <data name="Catalog.Status.NegativeStock" xml:space="preserve">
+    <value>تحت الصفر</value>
+  </data>
+  <data name="Catalog.Sort.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Catalog.Sort.Sku" xml:space="preserve">
+    <value>رمز المنتج</value>
+  </data>
+  <data name="Catalog.Sort.Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="Catalog.Sort.Stock" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="Catalog.Sort.Updated" xml:space="preserve">
+    <value>الأحدث تعديلًا</value>
+  </data>
+  <data name="Catalog.Activate.Button" xml:space="preserve">
+    <value>تفعيل</value>
+  </data>
+  <data name="Catalog.Deactivate.Button" xml:space="preserve">
+    <value>إلغاء التفعيل</value>
+  </data>
+  <data name="Catalog.Deactivate.Title" xml:space="preserve">
+    <value>إلغاء تفعيل هذا المنتج؟</value>
+  </data>
+  <data name="Catalog.Deactivate.Message" xml:space="preserve">
+    <value>لن يمكن بيعه أو شراؤه. يبقى سجله محفوظًا ويمكنك تفعيله مجددًا.</value>
+  </data>
+  <data name="Catalog.Activate.Done" xml:space="preserve">
+    <value>تم تفعيل المنتج.</value>
+  </data>
+  <data name="Catalog.Deactivate.Done" xml:space="preserve">
+    <value>تم إلغاء تفعيل المنتج.</value>
+  </data>
+  <data name="Catalog.Toggle.Failed" xml:space="preserve">
+    <value>تعذّر تعديل المنتج. حاول مرة أخرى.</value>
+  </data>
+  <data name="Catalog.Load.Failed" xml:space="preserve">
+    <value>تعذّر تحميل المنتجات.</value>
+  </data>
+  <data name="Catalog.Discard.Title" xml:space="preserve">
+    <value>تجاهل التعديلات؟</value>
+  </data>
+  <data name="Catalog.Discard.Message" xml:space="preserve">
+    <value>التعديلات التي أجريتها على هذا المنتج لم تُحفظ.</value>
+  </data>
+  <data name="Catalog.Discard.Confirm" xml:space="preserve">
+    <value>تجاهل التعديلات</value>
+  </data>
+  <data name="Catalog.Discard.Keep" xml:space="preserve">
+    <value>متابعة التعديل</value>
+  </data>
+  <data name="Catalog.Barcode.Failed" xml:space="preserve">
+    <value>تعذّر تعديل الباركود. حاول مرة أخرى.</value>
+  </data>
+  <data name="Catalog.Editor.NewTitle" xml:space="preserve">
+    <value>منتج جديد</value>
+  </data>
+  <data name="Catalog.Editor.EditTitle" xml:space="preserve">
+    <value>تعديل المنتج</value>
+  </data>
+  <data name="Catalog.Editor.Section.Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Catalog.Editor.Section.Pricing" xml:space="preserve">
+    <value>السعر والوحدة</value>
+  </data>
+  <data name="Catalog.Editor.Section.Stock" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="Catalog.Editor.Section.Barcodes" xml:space="preserve">
+    <value>الباركود</value>
+  </data>
+  <data name="Catalog.Editor.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Catalog.Editor.Sku" xml:space="preserve">
+    <value>رمز المنتج (اختياري)</value>
+  </data>
+  <data name="Catalog.Editor.Category" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="Catalog.Editor.Price" xml:space="preserve">
+    <value>سعر البيع</value>
+  </data>
+  <data name="Catalog.Editor.AverageCost" xml:space="preserve">
+    <value>متوسط التكلفة</value>
+  </data>
+  <data name="Catalog.Editor.CostHelper" xml:space="preserve">
+    <value>يتحدّث تلقائيًا مع المشتريات والمرتجعات.</value>
+  </data>
+  <data name="Catalog.Editor.CostOwnerOnly" xml:space="preserve">
+    <value>المالك فقط يستطيع تصحيح متوسط التكلفة.</value>
+  </data>
+  <data name="Catalog.Editor.CorrectCost.Button" xml:space="preserve">
+    <value>تصحيح متوسط التكلفة</value>
+  </data>
+  <data name="Catalog.Editor.SaleUnit" xml:space="preserve">
+    <value>وحدة البيع</value>
+  </data>
+  <data name="Catalog.Editor.MinStock" xml:space="preserve">
+    <value>الحد الأدنى للمخزون (اختياري)</value>
+  </data>
+  <data name="Catalog.Editor.MinStock.Helper" xml:space="preserve">
+    <value>اتركه فارغًا لاستخدام الحد الافتراضي للمتجر.</value>
+  </data>
+  <data name="Catalog.Editor.TaxRate" xml:space="preserve">
+    <value>نسبة الضريبة (%)</value>
+  </data>
+  <data name="Catalog.Editor.TaxRate.Helper" xml:space="preserve">
+    <value>اتركه فارغًا عند إنشاء منتج جديد لاستخدام الضريبة الافتراضية للمتجر.</value>
+  </data>
+  <data name="Catalog.Editor.OnHand" xml:space="preserve">
+    <value>المتوفر حاليًا</value>
+  </data>
+  <data name="Catalog.Editor.OnHand.Helper" xml:space="preserve">
+    <value>يتغيّر المخزون فقط عبر التعديلات والمشتريات والمبيعات والمرتجعات.</value>
+  </data>
+  <data name="Catalog.Editor.OpeningStock.Button" xml:space="preserve">
+    <value>إدخال المخزون الافتتاحي</value>
+  </data>
+  <data name="Catalog.Editor.Adjust.Button" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="Catalog.Editor.Barcode" xml:space="preserve">
+    <value>إضافة باركود</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Remove" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Helper" xml:space="preserve">
+    <value>يمكن أن يكون للمنتج عدة باركودات. امسح باركودًا في الحقل واضغط Enter.</value>
+  </data>
+  <data name="Catalog.Editor.Saved" xml:space="preserve">
+    <value>تم حفظ المنتج.</value>
+  </data>
+  <data name="Catalog.Editor.Created" xml:space="preserve">
+    <value>تمت إضافة المنتج. أدخل مخزونه الافتتاحي لتبدأ ببيعه.</value>
+  </data>
+  <data name="Catalog.Editor.SaveFailed" xml:space="preserve">
+    <value>تعذّر حفظ المنتج. حاول مرة أخرى.</value>
+  </data>
+  <data name="Catalog.Editor.LoadFailed" xml:space="preserve">
+    <value>تعذّر تحميل المنتج.</value>
+  </data>
+  <data name="Categories.Title" xml:space="preserve">
+    <value>الفئات</value>
+  </data>
+  <data name="Categories.Add.Button" xml:space="preserve">
+    <value>إضافة فئة</value>
+  </data>
+  <data name="Categories.Add.Title" xml:space="preserve">
+    <value>فئة جديدة</value>
+  </data>
+  <data name="Categories.Rename.Button" xml:space="preserve">
+    <value>إعادة تسمية</value>
+  </data>
+  <data name="Categories.Rename.Title" xml:space="preserve">
+    <value>إعادة تسمية الفئة</value>
+  </data>
+  <data name="Categories.Name.Label" xml:space="preserve">
+    <value>اسم الفئة</value>
+  </data>
+  <data name="Categories.Name.Invalid" xml:space="preserve">
+    <value>أدخل اسمًا لا يزيد عن 100 حرف.</value>
+  </data>
+  <data name="Categories.Search.Placeholder" xml:space="preserve">
+    <value>ابحث في الفئات</value>
+  </data>
+  <data name="Categories.Column.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Categories.Column.Products" xml:space="preserve">
+    <value>المنتجات</value>
+  </data>
+  <data name="Categories.Column.Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Categories.Empty.Heading" xml:space="preserve">
+    <value>لا يوجد فئات بعد</value>
+  </data>
+  <data name="Categories.Empty.Message" xml:space="preserve">
+    <value>تجمع الفئات المنتجات للتصفية والتقارير.</value>
+  </data>
+  <data name="Categories.NoMatches.Heading" xml:space="preserve">
+    <value>لا يوجد فئات مطابقة</value>
+  </data>
+  <data name="Categories.NoMatches.Message" xml:space="preserve">
+    <value>جرّب بحثًا مختلفًا.</value>
+  </data>
+  <data name="Categories.Done.Added" xml:space="preserve">
+    <value>تمت إضافة الفئة.</value>
+  </data>
+  <data name="Categories.Done.Renamed" xml:space="preserve">
+    <value>تمت إعادة تسمية الفئة.</value>
+  </data>
+  <data name="Categories.Done.Activated" xml:space="preserve">
+    <value>تم تفعيل الفئة.</value>
+  </data>
+  <data name="Categories.Done.Deactivated" xml:space="preserve">
+    <value>تم إلغاء تفعيل الفئة. تبقى منتجاتها فيها.</value>
+  </data>
+  <data name="Categories.Failed" xml:space="preserve">
+    <value>تعذّر تعديل الفئة. حاول مرة أخرى.</value>
+  </data>
+  <data name="Categories.Load.Failed" xml:space="preserve">
+    <value>تعذّر تحميل الفئات.</value>
+  </data>
+  <data name="Inventory.Title" xml:space="preserve">
+    <value>المخزون</value>
+  </data>
+  <data name="Inventory.Tab.Levels" xml:space="preserve">
+    <value>مستويات المخزون</value>
+  </data>
+  <data name="Inventory.Tab.Movements" xml:space="preserve">
+    <value>حركة المخزون</value>
+  </data>
+  <data name="Inventory.Search.Placeholder" xml:space="preserve">
+    <value>ابحث بالاسم أو رمز المنتج أو الباركود</value>
+  </data>
+  <data name="Inventory.Filter.IncludeInactive" xml:space="preserve">
+    <value>تضمين المنتجات غير الفعّالة</value>
+  </data>
+  <data name="Inventory.Filter.Type" xml:space="preserve">
+    <value>نوع الحركة</value>
+  </data>
+  <data name="Inventory.Adjust.Button" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="Inventory.History.Button" xml:space="preserve">
+    <value>عرض السجل</value>
+  </data>
+  <data name="Inventory.History.AllProducts" xml:space="preserve">
+    <value>عرض كل المنتجات</value>
+  </data>
+  <data name="Inventory.Column.OnHand" xml:space="preserve">
+    <value>المتوفر</value>
+  </data>
+  <data name="Inventory.Column.Minimum" xml:space="preserve">
+    <value>الحد الأدنى</value>
+  </data>
+  <data name="Inventory.Column.Value" xml:space="preserve">
+    <value>قيمة المخزون</value>
+  </data>
+  <data name="Inventory.Column.When" xml:space="preserve">
+    <value>الوقت</value>
+  </data>
+  <data name="Inventory.Column.Type" xml:space="preserve">
+    <value>النوع</value>
+  </data>
+  <data name="Inventory.Column.Change" xml:space="preserve">
+    <value>التغيير</value>
+  </data>
+  <data name="Inventory.Column.After" xml:space="preserve">
+    <value>الرصيد</value>
+  </data>
+  <data name="Inventory.Column.UnitCost" xml:space="preserve">
+    <value>تكلفة الوحدة</value>
+  </data>
+  <data name="Inventory.Column.Reason" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Inventory.Column.User" xml:space="preserve">
+    <value>المستخدم</value>
+  </data>
+  <data name="Inventory.Empty.Heading" xml:space="preserve">
+    <value>لا يوجد مخزون لعرضه</value>
+  </data>
+  <data name="Inventory.Empty.Message" xml:space="preserve">
+    <value>أضف المنتجات أولًا ثم أدخل مخزونها الافتتاحي.</value>
+  </data>
+  <data name="Inventory.Movements.Empty.Heading" xml:space="preserve">
+    <value>لا يوجد حركات مخزون</value>
+  </data>
+  <data name="Inventory.Movements.Empty.Message" xml:space="preserve">
+    <value>ستظهر هنا كل تغييرات المخزون مع أسبابها.</value>
+  </data>
+  <data name="Stock.Status.InStock" xml:space="preserve">
+    <value>متوفر</value>
+  </data>
+  <data name="Stock.Filter.AllTypes" xml:space="preserve">
+    <value>كل الأنواع</value>
+  </data>
+  <data name="Stock.Load.Failed" xml:space="preserve">
+    <value>تعذّر تحميل بيانات المخزون.</value>
+  </data>
+  <data name="Stock.Adjust.Title" xml:space="preserve">
+    <value>تعديل المخزون</value>
+  </data>
+  <data name="Stock.Adjust.OnHand" xml:space="preserve">
+    <value>المتوفر حاليًا</value>
+  </data>
+  <data name="Stock.Adjust.AverageCost" xml:space="preserve">
+    <value>متوسط التكلفة</value>
+  </data>
+  <data name="Stock.Adjust.Kind.Label" xml:space="preserve">
+    <value>ماذا حصل</value>
+  </data>
+  <data name="Stock.Adjust.Quantity.Label" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="Stock.Adjust.CountedQuantity.Label" xml:space="preserve">
+    <value>الكمية المجرودة</value>
+  </data>
+  <data name="Stock.Adjust.OpeningQuantity.Label" xml:space="preserve">
+    <value>الكمية الافتتاحية</value>
+  </data>
+  <data name="Stock.Adjust.NewStock" xml:space="preserve">
+    <value>المخزون الجديد:</value>
+  </data>
+  <data name="Stock.Adjust.UnitCost.Label" xml:space="preserve">
+    <value>تكلفة الوحدة</value>
+  </data>
+  <data name="Stock.Adjust.UnitCost.Helper" xml:space="preserve">
+    <value>تُستخدم لبدء متوسط التكلفة.</value>
+  </data>
+  <data name="Stock.Adjust.ValuedAtAverage" xml:space="preserve">
+    <value>يُقيَّم المخزون المضاف بمتوسط التكلفة الحالي.</value>
+  </data>
+  <data name="Stock.Adjust.Reason.Label" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="Stock.Adjust.Submit.Button" xml:space="preserve">
+    <value>حفظ التعديل</value>
+  </data>
+  <data name="Stock.Adjust.Done" xml:space="preserve">
+    <value>تم تحديث المخزون.</value>
+  </data>
+  <data name="Stock.Adjust.Failed" xml:space="preserve">
+    <value>تعذّر تعديل المخزون. حاول مرة أخرى.</value>
+  </data>
+  <data name="Stock.Adjust.LoadFailed" xml:space="preserve">
+    <value>تعذّر تحميل المنتج.</value>
+  </data>
+  <data name="CorrectCost.Title" xml:space="preserve">
+    <value>تصحيح متوسط التكلفة</value>
+  </data>
+  <data name="CorrectCost.Current" xml:space="preserve">
+    <value>متوسط التكلفة الحالي</value>
+  </data>
+  <data name="CorrectCost.OnHand" xml:space="preserve">
+    <value>الكمية المتوفرة</value>
+  </data>
+  <data name="CorrectCost.New.Label" xml:space="preserve">
+    <value>متوسط التكلفة الجديد</value>
+  </data>
+  <data name="CorrectCost.Reason.Label" xml:space="preserve">
+    <value>السبب</value>
+  </data>
+  <data name="CorrectCost.Reason.Invalid" xml:space="preserve">
+    <value>أضف سببًا (من 3 إلى 200 حرف).</value>
+  </data>
+  <data name="CorrectCost.Unchanged" xml:space="preserve">
+    <value>التكلفة الجديدة تساوي الحالية.</value>
+  </data>
+  <data name="CorrectCost.Consequence" xml:space="preserve">
+    <value>تستخدم المبيعات وتغييرات المخزون القادمة فقط التكلفة الجديدة. لا تتغيّر المبيعات السابقة ولا أرباحها ولا سجل المخزون.</value>
+  </data>
+  <data name="CorrectCost.Submit.Button" xml:space="preserve">
+    <value>تصحيح التكلفة</value>
+  </data>
+  <data name="CorrectCost.Done" xml:space="preserve">
+    <value>تم تصحيح متوسط التكلفة.</value>
+  </data>
 </root>

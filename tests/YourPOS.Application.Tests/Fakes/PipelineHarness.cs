@@ -54,6 +54,14 @@ public sealed class PipelineHarness : IAsyncDisposable
 
     public IOverrideGrantStore Grants => Services.GetRequiredService<IOverrideGrantStore>();
 
+    public FakeProductRepository Products => Services.GetRequiredService<FakeProductRepository>();
+
+    public FakeCategoryRepository Categories => Services.GetRequiredService<FakeCategoryRepository>();
+
+    public FakeInventoryRepository Inventory => Services.GetRequiredService<FakeInventoryRepository>();
+
+    public CatalogCallLog CatalogCalls => Services.GetRequiredService<CatalogCallLog>();
+
     public static PipelineHarness Create(Action<IServiceCollection>? configure = null)
     {
         var steps = new StepRecorder();
@@ -86,12 +94,12 @@ public sealed class PipelineHarness : IAsyncDisposable
         services.AddSingleton<FakePasswordHasher>();
         services.AddSingleton<IPasswordHasher>(sp => sp.GetRequiredService<FakePasswordHasher>());
         services.AddSingleton<RecordingAuditTrail>();
-        services.AddSingleton<IAuditTrail>(sp => sp.GetRequiredService<RecordingAuditTrail>());
         services.AddSingleton<FakeFirstRunSetupLock>();
         services.AddSingleton<IFirstRunSetupLock>(sp => sp.GetRequiredService<FakeFirstRunSetupLock>());
         services.AddSingleton<FakeBusinessSettingsStore>();
         services.AddSingleton<IBusinessSettingsStore>(sp => sp.GetRequiredService<FakeBusinessSettingsStore>());
 
+        services.AddCatalogFakes();
         services.AddApplication();
         services.AddApplicationHandlersFrom(typeof(PipelineHarness).Assembly);
         configure?.Invoke(services);

@@ -9,6 +9,10 @@
                     xmlns:startup="clr-namespace:YourPOS.Presentation.Startup;assembly=YourPOS.Presentation"
                     xmlns:gallery="clr-namespace:YourPOS.Presentation.Gallery;assembly=YourPOS.Presentation"
                     xmlns:idp="clr-namespace:YourPOS.Presentation.Identity;assembly=YourPOS.Presentation"
+                    xmlns:cat="clr-namespace:YourPOS.Presentation.Catalog;assembly=YourPOS.Presentation"
+                    xmlns:inv="clr-namespace:YourPOS.Presentation.Inventory;assembly=YourPOS.Presentation"
+                    xmlns:vcatalog="clr-namespace:YourPOS.Desktop.Catalog"
+                    xmlns:vinventory="clr-namespace:YourPOS.Desktop.Inventory"
                     xmlns:videntity="clr-namespace:YourPOS.Desktop.Identity"
                     xmlns:vshell="clr-namespace:YourPOS.Desktop.Shell"
                     xmlns:vstartup="clr-namespace:YourPOS.Desktop.Startup"
@@ -65,6 +69,23 @@
 
   <DataTemplate DataType="{x:Type idp:RolesViewModel}">
     <videntity:RolesView />
+  </DataTemplate>
+
+  <!-- Phase 5: catalog and inventory pages -->
+  <DataTemplate DataType="{x:Type cat:ProductsViewModel}">
+    <vcatalog:ProductsView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type cat:ProductEditorViewModel}">
+    <vcatalog:ProductEditorView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type cat:CategoriesViewModel}">
+    <vcatalog:CategoriesView />
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type inv:InventoryViewModel}">
+    <vinventory:InventoryView />
   </DataTemplate>
 
   <DataTemplate DataType="{x:Type gallery:ComponentGalleryViewModel}">

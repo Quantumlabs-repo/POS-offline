@@ -20,6 +20,18 @@ public interface IInventoryRepository
     /// </summary>
     Task<IReadOnlyList<InventoryItem>> GetForUpdateAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct);
 
+    /// <summary>
+    /// True when the product has at least one ledger row. Call it while holding the product's row lock
+    /// (<see cref="GetForUpdateAsync"/>), so the answer cannot change before commit (the <c>INITIAL_STOCK</c> rule).
+    /// </summary>
+    Task<bool> HasMovementsAsync(Guid productId, CancellationToken ct);
+
+    /// <summary>
+    /// Σ <c>quantity_change</c> per product (the authoritative ledger, DATABASE.md §7.1); products without movements map
+    /// to zero. Used by <c>RebuildInventoryCacheCommand</c> under the row locks.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, decimal>> GetLedgerQuantitiesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct);
+
     /// <summary>Stages a new stock cache row (created in the same transaction as its product).</summary>
     void Add(InventoryItem item);
 

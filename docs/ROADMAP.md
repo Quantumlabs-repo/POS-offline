@@ -43,7 +43,7 @@ These apply to every phase in addition to the phase's own criteria:
 | 2 | PostgreSQL and Persistence | Database Agent | 1 | **In progress** (started 2026-10-01; Phase 1 Windows gate does not block it) |
 | 3 | Design System and Application Shell | UI Foundation Agent | 1 (2 for DB-state shell) | Not started |
 | 4 | Authentication, Users, Permissions | Identity Agent | 2, 3 | Not started |
-| 5 | Products, Categories, Inventory | Inventory Agent | 4 | Not started |
+| 5 | Products, Categories, Inventory | Inventory Agent | 4 | **Complete on Linux** (2026-10-11; [Win] visual review pending) |
 | 6 | Suppliers and Purchases | Purchasing Agent | 5 | Not started |
 | 7 | POS Checkout | Checkout Agent | 5, 8 (cash-session domain) | Not started |
 | 8 | Cash Register and Shifts | Cash Management Agent | 4 | Not started |
@@ -190,6 +190,7 @@ These apply to every phase in addition to the phase's own criteria:
   - C1–C8.
   - Unit tests cover the movement cost basis per type and that `ADJUSTMENT`/`DAMAGE`/`SALE` leave the average unchanged (U7), the movement sign rules, the negative-stock policy (D3: setting governs `SALE` only; `ADJUSTMENT`/`DAMAGE` never below zero), and SKU/barcode normalization. Cost correction (U14): Owner-only, reason required, audit row carries old/new cost and quantity on hand, and no `sale_items.unit_cost` or `stock_movements.unit_cost` value changes (integration test).
   - Integration tests show every stock change creates a movement, duplicate barcodes are rejected, and performance is measured at 50k products (barcode lookup ≤ 20 ms p95, search ≤ 200 ms p95, including Arabic names and terms).
+- **Status:** Complete on Linux (2026-10-11), pending the Milestone Lead's commit. `dotnet build YourPOS.sln -warnaserror` clean; 2042 tests green, 0 skipped (199 PostgreSQL integration tests). No schema change. Shared `IStockPostingService` for Phases 6/7/10; `CorrectAverageCostCommand` and `RebuildInventoryCacheCommand` use the Phase 4 step-up grant model; cost columns are null for users without `products.manage`/`reports.profit.view` (SECURITY §7.2). Independent review: no defects in lock order, ledger, weighted average or authorization; fixed the Inventory low-stock view (now a server-side `GetStockLevelsQuery.LowStockOnly`, so Arabic normalization/paging apply), unsaved product-form edits surviving a stock action, movement time formatting, and a loading-flag race. **[Win] backlog:** visual LTR/RTL review of Products, Product editor, Categories, Inventory and the stock/cost dialogs; keyboard walk-through; Arabic trigram search on a Windows-locale PostgreSQL (Phase 2 item). **Follow-ups:** the product list/stock filters do not match barcodes (only `SearchProductsQuery` does); update + price change in the editor are two transactions.
 
 ## Phase 6 — Suppliers and Purchases
 

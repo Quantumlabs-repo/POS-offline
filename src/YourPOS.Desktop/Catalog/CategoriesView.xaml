@@ -1,0 +1,92 @@
+<UserControl x:Class="YourPOS.Desktop.Catalog.CategoriesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             Focusable="False">
+  <!--
+    Categories (Operations): a short flat list with a search box and actions for the selected row. A category is renamed or
+    deactivated, never deleted; its products keep it. Same states as Products.
+  -->
+  <Grid Margin="{StaticResource Thickness.Pad.Page}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="{StaticResource Thickness.Gap.Section}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Style="{StaticResource Page.Title}" Text="{loc:Tr Categories.Title}" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Style="{StaticResource Button.Primary}" Content="{loc:Tr Categories.Add.Button}"
+              c:ButtonAssist.IconKind="Add" Command="{Binding AddCommand}" />
+    </Grid>
+
+    <WrapPanel Grid.Row="1" Margin="{StaticResource Thickness.Gap.Section}">
+      <c:SearchBox DebouncedText="{Binding SearchText, Mode=TwoWay}"
+                   c:InputAssist.Placeholder="{loc:Tr Categories.Search.Placeholder}"
+                   MinWidth="{StaticResource Size.Field.MinWidth}"
+                   Margin="{StaticResource Thickness.Gap.Group}"
+                   VerticalAlignment="Center" />
+      <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Categories.Rename.Button}"
+              Command="{Binding RenameCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+      <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding Selected.ToggleLabel}"
+              Command="{Binding ToggleActiveCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+    </WrapPanel>
+
+    <Grid Grid.Row="2">
+      <DataGrid ItemsSource="{Binding Rows}"
+                SelectedItem="{Binding Selected, Mode=TwoWay}"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                SelectionMode="Single"
+                Visibility="{Binding HasLoaded, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                AutomationProperties.Name="{loc:Tr Categories.Title}">
+        <DataGrid.InputBindings>
+          <KeyBinding Key="Enter" Command="{Binding RenameCommand}" />
+        </DataGrid.InputBindings>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="{loc:Tr Categories.Column.Name}" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Grid.Cell.Text}" />
+          <DataGridTextColumn Header="{loc:Tr Categories.Column.Products}"
+                              Binding="{Binding ProductCountText}"
+                              Width="140"
+                              CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                              HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                              ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+          <DataGridTemplateColumn Header="{loc:Tr Categories.Column.Status}" Width="160">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <c:Badge Variant="{Binding StatusTone, Converter={x:Static svc:ViewConverters.ToneToVariant}}"
+                         Text="{loc:TrBinding Status}"
+                         HorizontalAlignment="Left" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <c:SkeletonRows RowCount="5" ColumnWeights="4,1,1"
+                      Visibility="{Binding IsLoading, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+      <c:EmptyState IconKind="Board"
+                    Heading="{loc:Tr Categories.Empty.Heading}"
+                    Message="{loc:Tr Categories.Empty.Message}"
+                    Visibility="{Binding IsEmpty, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Categories.Add.Button}" Command="{Binding AddCommand}" />
+      </c:EmptyState>
+      <c:EmptyState IconKind="Search"
+                    Heading="{loc:Tr Categories.NoMatches.Heading}"
+                    Message="{loc:Tr Categories.NoMatches.Message}"
+                    Visibility="{Binding HasNoMatches, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+      <c:InlineAlert Severity="Danger"
+                     Message="{loc:TrBinding LoadError}"
+                     VerticalAlignment="Top"
+                     Visibility="{Binding HasLoadError, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Common.Retry.Button}" Command="{Binding RefreshCommand}" />
+      </c:InlineAlert>
+    </Grid>
+  </Grid>
+</UserControl>

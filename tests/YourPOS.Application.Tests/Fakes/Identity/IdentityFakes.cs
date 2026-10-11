@@ -158,7 +158,12 @@ public sealed class RecordingAuditTrail : IAuditTrail
 
     public IReadOnlyList<AuditEntry> Staged => [.. _staged];
 
+    /// <summary>Alias of <see cref="Staged"/>.</summary>
+    public IReadOnlyList<AuditEntry> Entries => Staged;
+
     public void Stage(AuditEntry entry) => _staged.Enqueue(entry);
+
+    public IReadOnlyList<AuditEntry> OfType(string eventType) => [.. Staged.Where(entry => entry.EventType == eventType)];
 }
 
 /// <summary>Records first-run setup lock acquisitions.</summary>

@@ -1,0 +1,202 @@
+<UserControl x:Class="YourPOS.Desktop.Catalog.ProductEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:beh="clr-namespace:YourPOS.Desktop.Behaviors"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             xmlns:cat="clr-namespace:YourPOS.Presentation.Catalog;assembly=YourPOS.Presentation"
+             Focusable="False">
+  <!--
+    Product form (DESIGN-SYSTEM §7.7, §9.10): one column, labels above inputs, short related fields side by side, sections
+    named by headings (no cards). Price sits beside the READ-ONLY average cost; barcodes, SKU and numbers are LTR fields,
+    names follow their own direction. The action bar is pinned below the scrolling form.
+  -->
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel MaxWidth="{StaticResource Size.Measure.Prose}" HorizontalAlignment="Left">
+        <TextBlock Style="{StaticResource Page.Title}" Text="{loc:TrBinding Heading}" Margin="{StaticResource Thickness.Gap.Section}" />
+        <c:InlineAlert Severity="Danger" Message="{loc:TrBinding Error}" Margin="{StaticResource Thickness.Gap.Section}"
+                       Visibility="{Binding Error, Converter={x:Static svc:ViewConverters.NotNull}}" />
+
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Catalog.Editor.Section.Details}" />
+        <TextBlock x:Name="NameLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.Name}" />
+        <TextBox Style="{StaticResource TextBox.Auto.Large}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                 beh:FocusAssist.IsInitialFocus="True" IsEnabled="{Binding CanManage}"
+                 AutomationProperties.LabeledBy="{Binding ElementName=NameLabel}" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding NameError}" TextWrapping="Wrap"
+                   Visibility="{Binding NameError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+
+        <Grid Margin="{StaticResource Thickness.Gap.Field}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+            <TextBlock x:Name="SkuLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.Sku}" />
+            <TextBox Style="{StaticResource TextBox.Code.Large}" Text="{Binding Sku, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding CanManage}" AutomationProperties.LabeledBy="{Binding ElementName=SkuLabel}" />
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding SkuError}" TextWrapping="Wrap"
+                       Visibility="{Binding SkuError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Group}">
+            <TextBlock x:Name="CategoryLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.Category}" />
+            <ComboBox Style="{StaticResource ComboBox.Large}" ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" IsEnabled="{Binding CanManage}"
+                      AutomationProperties.LabeledBy="{Binding ElementName=CategoryLabel}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type cat:CategoryOption}">
+                  <TextBlock Text="{loc:TrBinding Label}" c:InputAssist.Direction="Auto" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding CategoryError}" TextWrapping="Wrap"
+                       Visibility="{Binding CategoryError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Catalog.Editor.Section.Pricing}" />
+        <Grid Margin="{StaticResource Thickness.Gap.Field}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+            <TextBlock x:Name="PriceLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.Price}" />
+            <c:MoneyBox Style="{StaticResource MoneyBox.Large}" Value="{Binding SalePrice, Mode=TwoWay}" IsEnabled="{Binding CanManage}"
+                        AutomationProperties.LabeledBy="{Binding ElementName=PriceLabel}" />
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding PriceError}" TextWrapping="Wrap"
+                       Visibility="{Binding PriceError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Group}"
+                      Visibility="{Binding ShowsCorrectCost, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+            <TextBlock x:Name="CostLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.AverageCost}" />
+            <c:MoneyBox Style="{StaticResource MoneyBox.Large}" Value="{Binding AverageCost, Mode=OneWay}" MaxDecimals="4"
+                        IsReadOnly="True" AutomationProperties.LabeledBy="{Binding ElementName=CostLabel}" />
+            <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:TrBinding CorrectCostHint}" TextWrapping="Wrap" />
+            <Button Style="{StaticResource Button.Ghost}" Content="{loc:Tr Catalog.Editor.CorrectCost.Button}"
+                    Command="{Binding CorrectAverageCostCommand}" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Grid>
+
+        <Grid Margin="{StaticResource Thickness.Gap.Field}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+            <TextBlock x:Name="UnitLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.SaleUnit}" />
+            <ComboBox Style="{StaticResource ComboBox.Large}" ItemsSource="{Binding Units}"
+                      SelectedItem="{Binding SelectedUnit, Mode=TwoWay}" IsEnabled="{Binding CanManage}"
+                      AutomationProperties.LabeledBy="{Binding ElementName=UnitLabel}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type cat:SaleUnitOption}">
+                  <TextBlock Text="{loc:TrBinding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Group}">
+            <TextBlock x:Name="MinLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.MinStock}" />
+            <c:QuantityBox Style="{StaticResource QuantityBox.Large}" Value="{Binding MinStock, Mode=TwoWay}"
+                           MaxDecimals="{Binding QuantityDecimals}" IsEnabled="{Binding CanManage}"
+                           AutomationProperties.LabeledBy="{Binding ElementName=MinLabel}" />
+            <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Catalog.Editor.MinStock.Helper}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding MinStockError}" TextWrapping="Wrap"
+                       Visibility="{Binding MinStockError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Margin="{StaticResource Thickness.Gap.Field}">
+          <TextBlock x:Name="TaxLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.TaxRate}" />
+          <c:QuantityBox Style="{StaticResource QuantityBox.Large}" Value="{Binding TaxRatePercent, Mode=TwoWay}"
+                         MaxDecimals="{Binding TaxDecimals}" IsEnabled="{Binding CanManage}" HorizontalAlignment="Left"
+                         MinWidth="{StaticResource Size.Field.MinWidth}"
+                         AutomationProperties.LabeledBy="{Binding ElementName=TaxLabel}" />
+          <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Catalog.Editor.TaxRate.Helper}" TextWrapping="Wrap" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding TaxError}" TextWrapping="Wrap"
+                     Visibility="{Binding TaxError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding IsEdit, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+          <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Catalog.Editor.Section.Stock}" />
+          <Grid Margin="{StaticResource Thickness.Gap.Field}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+              <TextBlock x:Name="StockLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.OnHand}" />
+              <c:QuantityBox Style="{StaticResource QuantityBox.Large}" Value="{Binding StockQuantityOnHand, Mode=OneWay}"
+                             MaxDecimals="{Binding QuantityDecimals}" AllowNegative="True" IsReadOnly="True"
+                             HorizontalAlignment="Left" MinWidth="{StaticResource Size.Field.MinWidth}"
+                             AutomationProperties.LabeledBy="{Binding ElementName=StockLabel}" />
+              <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Catalog.Editor.OnHand.Helper}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Catalog.Editor.OpeningStock.Button}"
+                      Command="{Binding EnterOpeningStockCommand}" Margin="{StaticResource Thickness.Gap.Inline}"
+                      Visibility="{Binding CanEnterOpeningStock, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+              <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Catalog.Editor.Adjust.Button}"
+                      Command="{Binding AdjustStockCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <TextBlock Style="{StaticResource Form.SectionHeading}" Text="{loc:Tr Catalog.Editor.Section.Barcodes}" />
+        <TextBlock x:Name="BarcodeLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Catalog.Editor.Barcode}" />
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox Style="{StaticResource TextBox.Code.Large}" Text="{Binding NewBarcode, UpdateSourceTrigger=PropertyChanged}"
+                   IsEnabled="{Binding CanManage}" AutomationProperties.LabeledBy="{Binding ElementName=BarcodeLabel}">
+            <TextBox.InputBindings>
+              <KeyBinding Key="Return" Command="{Binding AddBarcodeCommand}" />
+            </TextBox.InputBindings>
+          </TextBox>
+          <Button Grid.Column="1" Style="{StaticResource Button.Secondary.Large}" Content="{loc:Tr Catalog.Editor.Barcode.Add}"
+                  Command="{Binding AddBarcodeCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        </Grid>
+        <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Catalog.Editor.Barcode.Helper}" TextWrapping="Wrap" />
+        <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding BarcodeError}" TextWrapping="Wrap"
+                   Visibility="{Binding BarcodeError, Converter={x:Static svc:ViewConverters.NotNull}}"
+                   AutomationProperties.LiveSetting="Assertive" />
+        <ItemsControl ItemsSource="{Binding Barcodes}" IsTabStop="False" Focusable="False" Margin="{StaticResource Thickness.Gap.Field}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="{StaticResource Thickness.Gap.Stack}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Type.Code}" Text="{Binding}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Style="{StaticResource Button.Ghost.Compact}" Content="{loc:Tr Catalog.Editor.Barcode.Remove}"
+                        Command="{Binding DataContext.RemoveBarcodeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="1" BorderBrush="{DynamicResource Brush.Border.Subtle}" BorderThickness="{StaticResource Thickness.Border.Top}"
+            Padding="{StaticResource Thickness.Pad.Region}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{StaticResource Button.Primary}" Content="{loc:Tr Common.Save.Button}" Command="{Binding SaveCommand}"
+                c:ButtonAssist.IsBusy="{Binding IsBusy}" Margin="{StaticResource Thickness.Gap.Inline}" IsDefault="True" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Common.Cancel.Button}" Command="{Binding CancelCommand}" IsCancel="True" />
+      </StackPanel>
+      <Border.InputBindings>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+      </Border.InputBindings>
+    </Border>
+  </Grid>
+</UserControl>

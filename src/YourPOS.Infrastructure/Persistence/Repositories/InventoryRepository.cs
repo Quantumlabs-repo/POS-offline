@@ -75,6 +75,31 @@ public sealed class InventoryRepository(PosDbContext context) : IInventoryReposi
         return items;
     }
 
+    public Task<bool> HasMovementsAsync(Guid productId, CancellationToken ct)
+        => _context.StockMovements.AnyAsync(movement => movement.ProductId == productId, ct);
+
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetLedgerQuantitiesAsync(IReadOnlyCollection<Guid> productIds, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(productIds);
+        var ids = productIds.Distinct().ToArray();
+        var result = ids.ToDictionary(id => id, _ => 0m);
+        if (ids.Length == 0)
+        {
+            return result;
+        }
+
+        // Served by ix_stock_movements_product_id_seq; Quantity is mapped to numeric(18,3), summed in the database.
+        var sums = await _context.Database
+            .SqlQuery<LedgerSum>($"SELECT product_id AS product_id, COALESCE(SUM(quantity_change), 0) AS quantity FROM pos.stock_movements WHERE product_id = ANY({ids}) GROUP BY product_id")
+            .ToListAsync(ct).ConfigureAwait(false);
+        foreach (var sum in sums)
+        {
+            result[sum.ProductId] = sum.Quantity;
+        }
+
+        return result;
+    }
+
     public void Add(InventoryItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -87,3 +112,6 @@ public sealed class InventoryRepository(PosDbContext context) : IInventoryReposi
         _context.StockMovements.Add(movement);
     }
 }
+
+/// <summary>Row shape of the ledger sum query.</summary>
+internal sealed record LedgerSum(Guid ProductId, decimal Quantity);

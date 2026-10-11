@@ -21,6 +21,7 @@
         <ResourceDictionary Source="ViewTemplates.xaml" />
         <ResourceDictionary Source="../Dialogs/DialogTemplates.xaml" />
         <ResourceDictionary Source="../Identity/IdentityDialogTemplates.xaml" />
+        <ResourceDictionary Source="../Catalog/CatalogDialogTemplates.xaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Window.Resources>

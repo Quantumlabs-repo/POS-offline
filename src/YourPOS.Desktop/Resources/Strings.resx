@@ -1755,4 +1755,592 @@
   <data name="Permission.data.export" xml:space="preserve">
     <value>Export data</value>
   </data>
+  <data name="Error.Validation.Required" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="Error.Validation.OutOfRange" xml:space="preserve">
+    <value>This value is out of range.</value>
+  </data>
+  <data name="Error.Validation.InvalidOption" xml:space="preserve">
+    <value>This option is not available.</value>
+  </data>
+  <data name="Error.Catalog.InvalidSku" xml:space="preserve">
+    <value>Enter a SKU of up to 64 letters, digits, dashes, dots or underscores.</value>
+  </data>
+  <data name="Error.Catalog.InvalidBarcode" xml:space="preserve">
+    <value>Enter a barcode of 1 to 64 characters without spaces.</value>
+  </data>
+  <data name="Error.Catalog.BarcodeNotFound" xml:space="preserve">
+    <value>This product does not have that barcode.</value>
+  </data>
+  <data name="Error.Catalog.UnknownBarcode" xml:space="preserve">
+    <value>No product has this barcode.</value>
+  </data>
+  <data name="Error.Catalog.ProductNotFound" xml:space="preserve">
+    <value>This product no longer exists.</value>
+  </data>
+  <data name="Error.Catalog.CategoryNotFound" xml:space="preserve">
+    <value>This category no longer exists.</value>
+  </data>
+  <data name="Error.Catalog.CategoryInactive" xml:space="preserve">
+    <value>This category is inactive. Choose an active category.</value>
+  </data>
+  <data name="Error.Catalog.InvalidName" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Error.Catalog.InvalidPrice" xml:space="preserve">
+    <value>Enter a price of zero or more.</value>
+  </data>
+  <data name="Error.Catalog.InvalidTaxRate" xml:space="preserve">
+    <value>Enter a tax rate between 0 and 100.</value>
+  </data>
+  <data name="Error.Catalog.InvalidMinStock" xml:space="preserve">
+    <value>Enter a minimum stock of zero or more.</value>
+  </data>
+  <data name="Error.Catalog.TooManyBarcodes" xml:space="preserve">
+    <value>This product already has the maximum number of barcodes.</value>
+  </data>
+  <data name="Error.Inventory.NegativeStockNotAllowed" xml:space="preserve">
+    <value>This would take the stock below zero.</value>
+  </data>
+  <data name="Error.Inventory.ReasonRequired" xml:space="preserve">
+    <value>Add a reason.</value>
+  </data>
+  <data name="Error.Inventory.ReasonTooLong" xml:space="preserve">
+    <value>The reason is too long (500 characters at most).</value>
+  </data>
+  <data name="Error.Inventory.InitialStockNotAllowed" xml:space="preserve">
+    <value>Initial stock can only be entered before any other stock change.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostRequired" xml:space="preserve">
+    <value>Enter the unit cost.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostNotAllowed" xml:space="preserve">
+    <value>This stock change is valued at the current average cost.</value>
+  </data>
+  <data name="Error.Inventory.QuantityMustBeIntegral" xml:space="preserve">
+    <value>This product is sold by the piece. Enter a whole number.</value>
+  </data>
+  <data name="Error.Inventory.InvalidQuantity" xml:space="preserve">
+    <value>Enter a quantity greater than zero.</value>
+  </data>
+  <data name="Error.Inventory.InvalidUnitCost" xml:space="preserve">
+    <value>Enter a unit cost of zero or more.</value>
+  </data>
+  <data name="Error.Inventory.CostUnchanged" xml:space="preserve">
+    <value>The new cost is the same as the current one.</value>
+  </data>
+  <data name="Error.Inventory.CorrectionReasonInvalid" xml:space="preserve">
+    <value>Add a reason (at least 3 characters).</value>
+  </data>
+  <data name="Error.Inventory.StockRecordMissing" xml:space="preserve">
+    <value>The stock record of this product is missing. Contact support.</value>
+  </data>
+  <data name="Enum.SaleUnit.Each" xml:space="preserve">
+    <value>Piece</value>
+  </data>
+  <data name="Enum.SaleUnit.Kg" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="Enum.SaleUnit.L" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="Enum.SaleUnit.M" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="Enum.StockMovementType.Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Enum.StockMovementType.Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Enum.StockMovementType.Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="Enum.StockMovementType.Adjustment" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
+  <data name="Enum.StockMovementType.Damage" xml:space="preserve">
+    <value>Damage</value>
+  </data>
+  <data name="Enum.StockMovementType.InitialStock" xml:space="preserve">
+    <value>Initial stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.InitialStock" xml:space="preserve">
+    <value>Initial stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Increase" xml:space="preserve">
+    <value>Add stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Decrease" xml:space="preserve">
+    <value>Remove stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Damage" xml:space="preserve">
+    <value>Damaged or expired</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.CountedQuantity" xml:space="preserve">
+    <value>Set counted quantity</value>
+  </data>
+  <data name="Paging.Previous.Button" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Paging.Next.Button" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Paging.Summary" xml:space="preserve">
+    <value>Showing {from}-{to} of {total}</value>
+  </data>
+  <data name="Products.Title" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Products.Add.Button" xml:space="preserve">
+    <value>Add product</value>
+  </data>
+  <data name="Products.Edit.Button" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Products.Adjust.Button" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Products.Search.Placeholder" xml:space="preserve">
+    <value>Search by name, SKU or barcode</value>
+  </data>
+  <data name="Products.Filter.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Products.Filter.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Products.Filter.LowStock" xml:space="preserve">
+    <value>Low stock only</value>
+  </data>
+  <data name="Products.Sort.Label" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="Products.Sort.Descending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="Products.ClearFilters.Button" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="Products.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Products.Column.Sku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Products.Column.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Products.Column.Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Products.Column.AverageCost" xml:space="preserve">
+    <value>Average cost</value>
+  </data>
+  <data name="Products.Column.Stock" xml:space="preserve">
+    <value>In stock</value>
+  </data>
+  <data name="Products.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Products.Empty.Heading" xml:space="preserve">
+    <value>No products yet</value>
+  </data>
+  <data name="Products.Empty.Message" xml:space="preserve">
+    <value>Add your first product to start selling.</value>
+  </data>
+  <data name="Products.NoMatches.Heading" xml:space="preserve">
+    <value>No matching products</value>
+  </data>
+  <data name="Products.NoMatches.Message" xml:space="preserve">
+    <value>Try a different search or clear the filters.</value>
+  </data>
+  <data name="Catalog.Filter.AllCategories" xml:space="preserve">
+    <value>All categories</value>
+  </data>
+  <data name="Catalog.Category.None" xml:space="preserve">
+    <value>No category</value>
+  </data>
+  <data name="Catalog.Status.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Catalog.Status.Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Catalog.Status.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Catalog.Status.LowStock" xml:space="preserve">
+    <value>Low stock</value>
+  </data>
+  <data name="Catalog.Status.NegativeStock" xml:space="preserve">
+    <value>Below zero</value>
+  </data>
+  <data name="Catalog.Sort.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Catalog.Sort.Sku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Catalog.Sort.Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Catalog.Sort.Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Catalog.Sort.Updated" xml:space="preserve">
+    <value>Recently changed</value>
+  </data>
+  <data name="Catalog.Activate.Button" xml:space="preserve">
+    <value>Activate</value>
+  </data>
+  <data name="Catalog.Deactivate.Button" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="Catalog.Deactivate.Title" xml:space="preserve">
+    <value>Deactivate this product?</value>
+  </data>
+  <data name="Catalog.Deactivate.Message" xml:space="preserve">
+    <value>It can no longer be sold or purchased. Its history is kept and you can activate it again.</value>
+  </data>
+  <data name="Catalog.Activate.Done" xml:space="preserve">
+    <value>Product activated.</value>
+  </data>
+  <data name="Catalog.Deactivate.Done" xml:space="preserve">
+    <value>Product deactivated.</value>
+  </data>
+  <data name="Catalog.Toggle.Failed" xml:space="preserve">
+    <value>The product could not be changed. Try again.</value>
+  </data>
+  <data name="Catalog.Load.Failed" xml:space="preserve">
+    <value>The products could not be loaded.</value>
+  </data>
+  <data name="Catalog.Discard.Title" xml:space="preserve">
+    <value>Discard your changes?</value>
+  </data>
+  <data name="Catalog.Discard.Message" xml:space="preserve">
+    <value>The changes you made to this product have not been saved.</value>
+  </data>
+  <data name="Catalog.Discard.Confirm" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Catalog.Discard.Keep" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
+  <data name="Catalog.Barcode.Failed" xml:space="preserve">
+    <value>The barcode could not be changed. Try again.</value>
+  </data>
+  <data name="Catalog.Editor.NewTitle" xml:space="preserve">
+    <value>New product</value>
+  </data>
+  <data name="Catalog.Editor.EditTitle" xml:space="preserve">
+    <value>Edit product</value>
+  </data>
+  <data name="Catalog.Editor.Section.Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Catalog.Editor.Section.Pricing" xml:space="preserve">
+    <value>Price and units</value>
+  </data>
+  <data name="Catalog.Editor.Section.Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Catalog.Editor.Section.Barcodes" xml:space="preserve">
+    <value>Barcodes</value>
+  </data>
+  <data name="Catalog.Editor.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Catalog.Editor.Sku" xml:space="preserve">
+    <value>SKU (optional)</value>
+  </data>
+  <data name="Catalog.Editor.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Catalog.Editor.Price" xml:space="preserve">
+    <value>Selling price</value>
+  </data>
+  <data name="Catalog.Editor.AverageCost" xml:space="preserve">
+    <value>Average cost</value>
+  </data>
+  <data name="Catalog.Editor.CostHelper" xml:space="preserve">
+    <value>Updated automatically by purchases and returns.</value>
+  </data>
+  <data name="Catalog.Editor.CostOwnerOnly" xml:space="preserve">
+    <value>Only the Owner can correct the average cost.</value>
+  </data>
+  <data name="Catalog.Editor.CorrectCost.Button" xml:space="preserve">
+    <value>Correct average cost</value>
+  </data>
+  <data name="Catalog.Editor.SaleUnit" xml:space="preserve">
+    <value>Sold by</value>
+  </data>
+  <data name="Catalog.Editor.MinStock" xml:space="preserve">
+    <value>Minimum stock (optional)</value>
+  </data>
+  <data name="Catalog.Editor.MinStock.Helper" xml:space="preserve">
+    <value>Leave empty to use the store default.</value>
+  </data>
+  <data name="Catalog.Editor.TaxRate" xml:space="preserve">
+    <value>Tax rate (%)</value>
+  </data>
+  <data name="Catalog.Editor.TaxRate.Helper" xml:space="preserve">
+    <value>Leave empty on a new product to use the store default.</value>
+  </data>
+  <data name="Catalog.Editor.OnHand" xml:space="preserve">
+    <value>On hand</value>
+  </data>
+  <data name="Catalog.Editor.OnHand.Helper" xml:space="preserve">
+    <value>Stock changes only through adjustments, purchases, sales and returns.</value>
+  </data>
+  <data name="Catalog.Editor.OpeningStock.Button" xml:space="preserve">
+    <value>Enter opening stock</value>
+  </data>
+  <data name="Catalog.Editor.Adjust.Button" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Catalog.Editor.Barcode" xml:space="preserve">
+    <value>Add a barcode</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Catalog.Editor.Barcode.Helper" xml:space="preserve">
+    <value>A product can have several barcodes. Scan one into the field and press Enter.</value>
+  </data>
+  <data name="Catalog.Editor.Saved" xml:space="preserve">
+    <value>Product saved.</value>
+  </data>
+  <data name="Catalog.Editor.Created" xml:space="preserve">
+    <value>Product added. Enter its opening stock to start selling it.</value>
+  </data>
+  <data name="Catalog.Editor.SaveFailed" xml:space="preserve">
+    <value>The product could not be saved. Try again.</value>
+  </data>
+  <data name="Catalog.Editor.LoadFailed" xml:space="preserve">
+    <value>The product could not be loaded.</value>
+  </data>
+  <data name="Categories.Title" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Categories.Add.Button" xml:space="preserve">
+    <value>Add category</value>
+  </data>
+  <data name="Categories.Add.Title" xml:space="preserve">
+    <value>New category</value>
+  </data>
+  <data name="Categories.Rename.Button" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Categories.Rename.Title" xml:space="preserve">
+    <value>Rename category</value>
+  </data>
+  <data name="Categories.Name.Label" xml:space="preserve">
+    <value>Category name</value>
+  </data>
+  <data name="Categories.Name.Invalid" xml:space="preserve">
+    <value>Enter a name of up to 100 characters.</value>
+  </data>
+  <data name="Categories.Search.Placeholder" xml:space="preserve">
+    <value>Search categories</value>
+  </data>
+  <data name="Categories.Column.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Categories.Column.Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Categories.Column.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Categories.Empty.Heading" xml:space="preserve">
+    <value>No categories yet</value>
+  </data>
+  <data name="Categories.Empty.Message" xml:space="preserve">
+    <value>Categories group products for filtering and reports.</value>
+  </data>
+  <data name="Categories.NoMatches.Heading" xml:space="preserve">
+    <value>No matching categories</value>
+  </data>
+  <data name="Categories.NoMatches.Message" xml:space="preserve">
+    <value>Try a different search.</value>
+  </data>
+  <data name="Categories.Done.Added" xml:space="preserve">
+    <value>Category added.</value>
+  </data>
+  <data name="Categories.Done.Renamed" xml:space="preserve">
+    <value>Category renamed.</value>
+  </data>
+  <data name="Categories.Done.Activated" xml:space="preserve">
+    <value>Category activated.</value>
+  </data>
+  <data name="Categories.Done.Deactivated" xml:space="preserve">
+    <value>Category deactivated. Its products stay in it.</value>
+  </data>
+  <data name="Categories.Failed" xml:space="preserve">
+    <value>The category could not be changed. Try again.</value>
+  </data>
+  <data name="Categories.Load.Failed" xml:space="preserve">
+    <value>The categories could not be loaded.</value>
+  </data>
+  <data name="Inventory.Title" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Inventory.Tab.Levels" xml:space="preserve">
+    <value>Stock levels</value>
+  </data>
+  <data name="Inventory.Tab.Movements" xml:space="preserve">
+    <value>Movements</value>
+  </data>
+  <data name="Inventory.Search.Placeholder" xml:space="preserve">
+    <value>Search by name, SKU or barcode</value>
+  </data>
+  <data name="Inventory.Filter.IncludeInactive" xml:space="preserve">
+    <value>Include inactive products</value>
+  </data>
+  <data name="Inventory.Filter.Type" xml:space="preserve">
+    <value>Movement type</value>
+  </data>
+  <data name="Inventory.Adjust.Button" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Inventory.History.Button" xml:space="preserve">
+    <value>Show history</value>
+  </data>
+  <data name="Inventory.History.AllProducts" xml:space="preserve">
+    <value>Show all products</value>
+  </data>
+  <data name="Inventory.Column.OnHand" xml:space="preserve">
+    <value>On hand</value>
+  </data>
+  <data name="Inventory.Column.Minimum" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="Inventory.Column.Value" xml:space="preserve">
+    <value>Stock value</value>
+  </data>
+  <data name="Inventory.Column.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Inventory.Column.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Inventory.Column.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Inventory.Column.After" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Inventory.Column.UnitCost" xml:space="preserve">
+    <value>Unit cost</value>
+  </data>
+  <data name="Inventory.Column.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Inventory.Column.User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Inventory.Empty.Heading" xml:space="preserve">
+    <value>No stock to show</value>
+  </data>
+  <data name="Inventory.Empty.Message" xml:space="preserve">
+    <value>Add products first, then enter their opening stock.</value>
+  </data>
+  <data name="Inventory.Movements.Empty.Heading" xml:space="preserve">
+    <value>No stock movements</value>
+  </data>
+  <data name="Inventory.Movements.Empty.Message" xml:space="preserve">
+    <value>Every stock change will appear here with its reason.</value>
+  </data>
+  <data name="Stock.Status.InStock" xml:space="preserve">
+    <value>In stock</value>
+  </data>
+  <data name="Stock.Filter.AllTypes" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="Stock.Load.Failed" xml:space="preserve">
+    <value>The stock data could not be loaded.</value>
+  </data>
+  <data name="Stock.Adjust.Title" xml:space="preserve">
+    <value>Adjust stock</value>
+  </data>
+  <data name="Stock.Adjust.OnHand" xml:space="preserve">
+    <value>On hand</value>
+  </data>
+  <data name="Stock.Adjust.AverageCost" xml:space="preserve">
+    <value>Average cost</value>
+  </data>
+  <data name="Stock.Adjust.Kind.Label" xml:space="preserve">
+    <value>What happened</value>
+  </data>
+  <data name="Stock.Adjust.Quantity.Label" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Stock.Adjust.CountedQuantity.Label" xml:space="preserve">
+    <value>Counted quantity</value>
+  </data>
+  <data name="Stock.Adjust.OpeningQuantity.Label" xml:space="preserve">
+    <value>Opening quantity</value>
+  </data>
+  <data name="Stock.Adjust.NewStock" xml:space="preserve">
+    <value>New stock:</value>
+  </data>
+  <data name="Stock.Adjust.UnitCost.Label" xml:space="preserve">
+    <value>Unit cost</value>
+  </data>
+  <data name="Stock.Adjust.UnitCost.Helper" xml:space="preserve">
+    <value>Used to start the average cost.</value>
+  </data>
+  <data name="Stock.Adjust.ValuedAtAverage" xml:space="preserve">
+    <value>Added stock is valued at the current average cost.</value>
+  </data>
+  <data name="Stock.Adjust.Reason.Label" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Stock.Adjust.Submit.Button" xml:space="preserve">
+    <value>Save adjustment</value>
+  </data>
+  <data name="Stock.Adjust.Done" xml:space="preserve">
+    <value>Stock updated.</value>
+  </data>
+  <data name="Stock.Adjust.Failed" xml:space="preserve">
+    <value>The stock could not be changed. Try again.</value>
+  </data>
+  <data name="Stock.Adjust.LoadFailed" xml:space="preserve">
+    <value>The product could not be loaded.</value>
+  </data>
+  <data name="CorrectCost.Title" xml:space="preserve">
+    <value>Correct average cost</value>
+  </data>
+  <data name="CorrectCost.Current" xml:space="preserve">
+    <value>Current average cost</value>
+  </data>
+  <data name="CorrectCost.OnHand" xml:space="preserve">
+    <value>Quantity on hand</value>
+  </data>
+  <data name="CorrectCost.New.Label" xml:space="preserve">
+    <value>New average cost</value>
+  </data>
+  <data name="CorrectCost.Reason.Label" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="CorrectCost.Reason.Invalid" xml:space="preserve">
+    <value>Add a reason (3 to 200 characters).</value>
+  </data>
+  <data name="CorrectCost.Unchanged" xml:space="preserve">
+    <value>The new cost is the same as the current one.</value>
+  </data>
+  <data name="CorrectCost.Consequence" xml:space="preserve">
+    <value>Only future sales and stock changes use the new cost. Past sales, their profit and the stock history are not changed.</value>
+  </data>
+  <data name="CorrectCost.Submit.Button" xml:space="preserve">
+    <value>Correct cost</value>
+  </data>
+  <data name="CorrectCost.Done" xml:space="preserve">
+    <value>Average cost corrected.</value>
+  </data>
 </root>

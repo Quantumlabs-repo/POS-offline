@@ -1,0 +1,167 @@
+<UserControl x:Class="YourPOS.Desktop.Catalog.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+             xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+             xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+             xmlns:cat="clr-namespace:YourPOS.Presentation.Catalog;assembly=YourPOS.Presentation"
+             Focusable="False">
+  <!--
+    Products (Operations): the list is the page; Add and Edit swap it for the product form in place (the breadcrumb shows the
+    product name). One Primary action (Add product). Filters sit above the grid, row actions act on the selection (no icon
+    column, DESIGN-SYSTEM §7.6). States: skeleton while loading, empty catalog, no matches (with Clear filters), load error.
+  -->
+  <Grid Margin="{StaticResource Thickness.Pad.Page}">
+    <Grid Visibility="{Binding ShowList, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" Margin="{StaticResource Thickness.Gap.Section}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Style="{StaticResource Page.Title}" Text="{loc:Tr Products.Title}" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Style="{StaticResource Button.Primary}" Content="{loc:Tr Products.Add.Button}"
+                c:ButtonAssist.IconKind="Add" Command="{Binding AddCommand}" />
+      </Grid>
+
+      <WrapPanel Grid.Row="1" Margin="{StaticResource Thickness.Gap.Section}">
+        <c:SearchBox DebouncedText="{Binding SearchText, Mode=TwoWay}"
+                     c:InputAssist.Placeholder="{loc:Tr Products.Search.Placeholder}"
+                     MinWidth="{StaticResource Size.Field.MinWidth}"
+                     Margin="{StaticResource Thickness.Gap.Group}"
+                     VerticalAlignment="Center" />
+        <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                  MinWidth="{StaticResource Size.Field.MinWidth}" Margin="{StaticResource Thickness.Gap.Group}"
+                  AutomationProperties.Name="{loc:Tr Products.Filter.Category}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type cat:CategoryOption}">
+              <TextBlock Text="{loc:TrBinding Label}" c:InputAssist.Direction="Auto" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                  Margin="{StaticResource Thickness.Gap.Group}"
+                  AutomationProperties.Name="{loc:Tr Products.Filter.Status}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type cat:ProductStatusOption}">
+              <TextBlock Text="{loc:TrBinding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Content="{loc:Tr Products.Filter.LowStock}" IsChecked="{Binding LowStockOnly, Mode=TwoWay}"
+                  Margin="{StaticResource Thickness.Gap.Group}" VerticalAlignment="Center" />
+        <TextBlock x:Name="SortLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Products.Sort.Label}"
+                   VerticalAlignment="Center" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
+                  Margin="{StaticResource Thickness.Gap.Inline}"
+                  AutomationProperties.LabeledBy="{Binding ElementName=SortLabel}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type cat:ProductSortOption}">
+              <TextBlock Text="{loc:TrBinding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Content="{loc:Tr Products.Sort.Descending}" IsChecked="{Binding SortDescending, Mode=TwoWay}"
+                  Margin="{StaticResource Thickness.Gap.Group}" VerticalAlignment="Center" />
+      </WrapPanel>
+
+      <WrapPanel Grid.Row="2" Margin="{StaticResource Thickness.Gap.Section}">
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Products.Edit.Button}"
+                Command="{Binding EditCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:TrBinding Selected.ToggleLabel}"
+                Command="{Binding ToggleActiveCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Products.Adjust.Button}"
+                Command="{Binding AdjustStockCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+      </WrapPanel>
+
+      <Grid Grid.Row="3">
+        <DataGrid x:Name="ProductGrid"
+                  ItemsSource="{Binding Rows}"
+                  SelectedItem="{Binding Selected, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  Visibility="{Binding HasLoaded, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}"
+                  AutomationProperties.Name="{loc:Tr Products.Title}">
+          <DataGrid.InputBindings>
+            <KeyBinding Key="Enter" Command="{Binding EditCommand}" />
+          </DataGrid.InputBindings>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="{loc:Tr Products.Column.Name}" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Grid.Cell.Text}" />
+            <DataGridTextColumn Header="{loc:Tr Products.Column.Sku}" Binding="{Binding Sku}" Width="140" ElementStyle="{StaticResource Type.Code}" />
+            <DataGridTextColumn Header="{loc:Tr Products.Column.Category}" Binding="{Binding CategoryName}" Width="160" ElementStyle="{StaticResource Grid.Cell.Text}" />
+            <DataGridTextColumn Header="{loc:Tr Products.Column.Price}"
+                                Binding="{Binding SalePrice, Converter={x:Static svc:ViewConverters.Money}, ConverterParameter=nosymbol}"
+                                Width="110"
+                                CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+            <DataGridTextColumn x:Name="CostColumn"
+                                Header="{loc:Tr Products.Column.AverageCost}"
+                                Binding="{Binding AverageCost, Converter={x:Static svc:ViewConverters.Money}, ConverterParameter=nosymbol}"
+                                Width="120"
+                                CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+            <DataGridTextColumn Header="{loc:Tr Products.Column.Stock}"
+                                Binding="{Binding StockText}"
+                                Width="100"
+                                CellStyle="{StaticResource DataGrid.Cell.Numeric}"
+                                HeaderStyle="{StaticResource DataGrid.Header.Numeric}"
+                                ElementStyle="{StaticResource Grid.Cell.Numeric}" />
+            <DataGridTemplateColumn Header="{loc:Tr Products.Column.Status}" Width="150">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <c:Badge Variant="{Binding StatusTone, Converter={x:Static svc:ViewConverters.ToneToVariant}}"
+                           Text="{loc:TrBinding Status}"
+                           HorizontalAlignment="Left" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <c:SkeletonRows RowCount="8" ColumnWeights="4,2,2,1,1,1,1"
+                        Visibility="{Binding IsLoading, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+        <c:EmptyState IconKind="Box"
+                      Heading="{loc:Tr Products.Empty.Heading}"
+                      Message="{loc:Tr Products.Empty.Message}"
+                      Visibility="{Binding IsEmpty, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Products.Add.Button}" Command="{Binding AddCommand}" />
+        </c:EmptyState>
+        <c:EmptyState IconKind="Search"
+                      Heading="{loc:Tr Products.NoMatches.Heading}"
+                      Message="{loc:Tr Products.NoMatches.Message}"
+                      Visibility="{Binding HasNoMatches, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+          <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Products.ClearFilters.Button}" Command="{Binding ClearFiltersCommand}" />
+        </c:EmptyState>
+        <c:InlineAlert Severity="Danger"
+                       Message="{loc:TrBinding LoadError}"
+                       VerticalAlignment="Top"
+                       Visibility="{Binding HasLoadError, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+          <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Common.Retry.Button}" Command="{Binding RefreshCommand}" />
+        </c:InlineAlert>
+      </Grid>
+
+      <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="{StaticResource Thickness.Gap.Group}"
+                  Visibility="{Binding Pager.IsPaged, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+        <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:TrBinding Pager.Summary}" VerticalAlignment="Center"
+                   Margin="{StaticResource Thickness.Gap.Group}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Paging.Previous.Button}"
+                Command="{Binding PreviousPageCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+        <Button Style="{StaticResource Button.Secondary.Compact}" Content="{loc:Tr Paging.Next.Button}"
+                Command="{Binding NextPageCommand}" Margin="{StaticResource Thickness.Gap.Inline}" />
+      </StackPanel>
+    </Grid>
+
+    <ContentControl Content="{Binding Editor}" IsTabStop="False"
+                    Visibility="{Binding IsEditing, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}" />
+  </Grid>
+</UserControl>

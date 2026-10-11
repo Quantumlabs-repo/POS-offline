@@ -1,0 +1,150 @@
+<!--
+  Phase 5 dialogs (DESIGN-SYSTEM §7.8, §9.10): the stock adjustment form and the Owner-only "Correct average cost" form.
+  One implicit DataTemplate per dialog ViewModel, merged by MainWindow. The step-up password is a section inside the form that
+  needs it (never a second dialog). Money, quantities and codes are LTR fields; reasons follow their own direction.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:YourPOS.Desktop.Controls"
+                    xmlns:beh="clr-namespace:YourPOS.Desktop.Behaviors"
+                    xmlns:loc="clr-namespace:YourPOS.Desktop.Localization"
+                    xmlns:svc="clr-namespace:YourPOS.Desktop.Services"
+                    xmlns:inv="clr-namespace:YourPOS.Presentation.Inventory;assembly=YourPOS.Presentation"
+                    xmlns:cat="clr-namespace:YourPOS.Presentation.Catalog;assembly=YourPOS.Presentation">
+
+  <!-- Adjust stock / opening stock -->
+  <DataTemplate DataType="{x:Type inv:StockAdjustDialogViewModel}">
+    <Grid>
+      <Border Style="{StaticResource Dialog.Shadow}" />
+      <Border Style="{StaticResource Dialog.Chrome.Form}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Dialog.Title}" Text="{loc:TrBinding Title}" />
+          <TextBlock Style="{StaticResource Type.BodyLarge.Strong}" Text="{Binding ProductName}" c:InputAssist.Direction="Auto" TextWrapping="Wrap" />
+          <Grid Margin="{StaticResource Thickness.Gap.Field}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+              <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Stock.Adjust.OnHand}" />
+              <TextBlock Style="{StaticResource Grid.Cell.Numeric.Large}" Text="{Binding QuantityOnHandText}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Group}"
+                        Visibility="{Binding AverageCost, Converter={x:Static svc:ViewConverters.NotNull}}">
+              <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Stock.Adjust.AverageCost}" />
+              <TextBlock Style="{StaticResource Grid.Cell.Numeric.Large}"
+                         Text="{Binding AverageCost, Converter={x:Static svc:ViewConverters.Money}}" />
+            </StackPanel>
+          </Grid>
+
+          <TextBlock x:Name="KindLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Stock.Adjust.Kind.Label}" />
+          <ComboBox Style="{StaticResource ComboBox.Large}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind, Mode=TwoWay}"
+                    beh:FocusAssist.IsInitialFocus="True" AutomationProperties.LabeledBy="{Binding ElementName=KindLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="{x:Type inv:StockKindOption}">
+                <TextBlock Text="{loc:TrBinding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <TextBlock x:Name="QuantityLabel" Style="{StaticResource Field.Label}" Text="{loc:TrBinding QuantityLabel}" />
+          <c:QuantityBox Style="{StaticResource QuantityBox.Large}" Value="{Binding Quantity, Mode=TwoWay}"
+                         MaxDecimals="{Binding QuantityDecimals}" AutomationProperties.LabeledBy="{Binding ElementName=QuantityLabel}" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding QuantityError}" TextWrapping="Wrap"
+                     Visibility="{Binding QuantityError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          <TextBlock Style="{StaticResource Field.Helper}" TextWrapping="Wrap"
+                     Visibility="{Binding NewQuantity, Converter={x:Static svc:ViewConverters.NotNull}}">
+            <Run Text="{loc:Tr Stock.Adjust.NewStock}" />
+            <Run Text="{Binding NewQuantityText, Mode=OneWay}" />
+          </TextBlock>
+
+          <StackPanel Visibility="{Binding RequiresUnitCost, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+            <TextBlock x:Name="CostLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Stock.Adjust.UnitCost.Label}" />
+            <c:MoneyBox Style="{StaticResource MoneyBox.Large}" Value="{Binding UnitCost, Mode=TwoWay}" MaxDecimals="4"
+                        AutomationProperties.LabeledBy="{Binding ElementName=CostLabel}" />
+            <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Stock.Adjust.UnitCost.Helper}" TextWrapping="Wrap" />
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding UnitCostError}" TextWrapping="Wrap"
+                       Visibility="{Binding UnitCostError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+          <StackPanel Visibility="{Binding ShowsAverageCost, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+            <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr Stock.Adjust.ValuedAtAverage}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Visibility="{Binding RequiresReason, Converter={x:Static c:BooleanToVisibilityConverterInstance.Collapsed}}">
+            <TextBlock x:Name="ReasonLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr Stock.Adjust.Reason.Label}" />
+            <TextBox Style="{StaticResource TextBox.Auto.Large}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"
+                     AutomationProperties.LabeledBy="{Binding ElementName=ReasonLabel}" />
+            <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding ReasonError}" TextWrapping="Wrap"
+                       Visibility="{Binding ReasonError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          </StackPanel>
+
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding Error}" TextWrapping="Wrap"
+                     Visibility="{Binding Error, Converter={x:Static svc:ViewConverters.NotNull}}"
+                     AutomationProperties.LiveSetting="Assertive" />
+          <StackPanel Style="{StaticResource Dialog.Actions}">
+            <Button Style="{StaticResource Button.Primary}" Content="{loc:Tr Stock.Adjust.Submit.Button}"
+                    Command="{Binding SubmitCommand}" c:ButtonAssist.IsBusy="{Binding IsBusy}"
+                    Margin="{StaticResource Thickness.Gap.Inline}" IsDefault="True" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Common.Cancel.Button}"
+                    Command="{Binding DismissCommand}" IsCancel="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DataTemplate>
+
+  <!-- Correct average cost (U14): Owner only, step-up inside the form -->
+  <DataTemplate DataType="{x:Type cat:CorrectAverageCostDialogViewModel}">
+    <Grid>
+      <Border Style="{StaticResource Dialog.Shadow}" />
+      <Border Style="{StaticResource Dialog.Chrome.Form}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Dialog.Title}" Text="{loc:TrBinding Title}" />
+          <TextBlock Style="{StaticResource Type.BodyLarge.Strong}" Text="{Binding ProductName}" c:InputAssist.Direction="Auto" TextWrapping="Wrap" />
+          <Grid Margin="{StaticResource Thickness.Gap.Field}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="{StaticResource Thickness.Gap.Group}">
+              <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr CorrectCost.Current}" />
+              <TextBlock Style="{StaticResource Grid.Cell.Numeric.Large}"
+                         Text="{Binding CurrentAverageCost, Converter={x:Static svc:ViewConverters.Money}, ConverterParameter=nosymbol}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="{StaticResource Thickness.Gap.Group}">
+              <TextBlock Style="{StaticResource Field.Helper}" Text="{loc:Tr CorrectCost.OnHand}" />
+              <TextBlock Style="{StaticResource Grid.Cell.Numeric.Large}" Text="{Binding QuantityOnHandText}" />
+            </StackPanel>
+          </Grid>
+          <TextBlock x:Name="NewCostLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr CorrectCost.New.Label}" />
+          <c:MoneyBox Style="{StaticResource MoneyBox.Large}" Value="{Binding NewAverageCost, Mode=TwoWay}" MaxDecimals="4"
+                      beh:FocusAssist.IsInitialFocus="True" AutomationProperties.LabeledBy="{Binding ElementName=NewCostLabel}" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding NewAverageCostError}" TextWrapping="Wrap"
+                     Visibility="{Binding NewAverageCostError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          <TextBlock x:Name="CostReasonLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr CorrectCost.Reason.Label}" />
+          <TextBox Style="{StaticResource TextBox.Auto.Large}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"
+                   AutomationProperties.LabeledBy="{Binding ElementName=CostReasonLabel}" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding ReasonError}" TextWrapping="Wrap"
+                     Visibility="{Binding ReasonError, Converter={x:Static svc:ViewConverters.NotNull}}" />
+          <TextBlock Style="{StaticResource Dialog.Body}" Text="{loc:Tr CorrectCost.Consequence}" TextWrapping="Wrap" />
+          <TextBlock x:Name="StepUpLabel" Style="{StaticResource Field.Label}" Text="{loc:Tr StepUp.Password.Label}" />
+          <PasswordBox beh:PasswordAssist.Secret="{Binding StepUpPassword, Mode=TwoWay}"
+                       c:InputAssist.Direction="Ltr" AutomationProperties.LabeledBy="{Binding ElementName=StepUpLabel}" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding StepUpPasswordError}" TextWrapping="Wrap"
+                     Visibility="{Binding StepUpPasswordError, Converter={x:Static svc:ViewConverters.NotNull}}"
+                     AutomationProperties.LiveSetting="Assertive" />
+          <TextBlock Style="{StaticResource Field.Error}" Text="{loc:TrBinding Error}" TextWrapping="Wrap"
+                     Visibility="{Binding Error, Converter={x:Static svc:ViewConverters.NotNull}}"
+                     AutomationProperties.LiveSetting="Assertive" />
+          <StackPanel Style="{StaticResource Dialog.Actions}">
+            <Button Style="{StaticResource Button.Primary}" Content="{loc:Tr CorrectCost.Submit.Button}"
+                    Command="{Binding SubmitCommand}" c:ButtonAssist.IsBusy="{Binding IsBusy}"
+                    Margin="{StaticResource Thickness.Gap.Inline}" IsDefault="True" />
+            <Button Style="{StaticResource Button.Secondary}" Content="{loc:Tr Common.Cancel.Button}"
+                    Command="{Binding DismissCommand}" IsCancel="True" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

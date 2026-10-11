@@ -12,5 +12,8 @@ public static class WellKnownDestinations
     public const string HardwareSettings = "settings.hardware";
     public const string Users = "users";
     public const string Roles = "roles";
+    public const string Products = "products";
+    public const string Categories = "categories";
+    public const string Inventory = "inventory";
     public const string ComponentGallery = "debug.gallery";
 }
