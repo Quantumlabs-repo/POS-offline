@@ -39,6 +39,16 @@ public sealed class PipelineHarness : IAsyncDisposable
 
     public FakeSecurityCounterWriter Counters => Services.GetRequiredService<FakeSecurityCounterWriter>();
 
+    public FakeProductRepository Products => Services.GetRequiredService<FakeProductRepository>();
+
+    public FakeCategoryRepository Categories => Services.GetRequiredService<FakeCategoryRepository>();
+
+    public FakeInventoryRepository Inventory => Services.GetRequiredService<FakeInventoryRepository>();
+
+    public FakeAuditTrail AuditTrail => Services.GetRequiredService<FakeAuditTrail>();
+
+    public CatalogCallLog CatalogCalls => Services.GetRequiredService<CatalogCallLog>();
+
     public static PipelineHarness Create(Action<IServiceCollection>? configure = null)
     {
         var steps = new StepRecorder();
@@ -59,6 +69,7 @@ public sealed class PipelineHarness : IAsyncDisposable
         services.AddSingleton<FakeSecurityCounterWriter>();
         services.AddSingleton<ISecurityCounterWriter>(sp => sp.GetRequiredService<FakeSecurityCounterWriter>());
 
+        services.AddCatalogFakes();
         services.AddApplication();
         services.AddApplicationHandlersFrom(typeof(PipelineHarness).Assembly);
         configure?.Invoke(services);

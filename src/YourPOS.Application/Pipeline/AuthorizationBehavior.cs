@@ -28,6 +28,9 @@ internal sealed class AuthorizationBehavior<TRequest, TResult>(
 
     private static readonly string RequestName = typeof(TRequest).Name;
 
+    /// <summary>[RequiresStepUp] (SECURITY.md §6.5; Phase 5 marker, reconcile with Phase 4 at merge).</summary>
+    private static readonly bool RequiresStepUp = typeof(TRequest).IsDefined(typeof(RequiresStepUpAttribute), inherit: false);
+
     private readonly ICurrentUser _currentUser = currentUser;
     private readonly IOverrideGrantStore _grants = grants;
     private readonly DispatchContext _context = context;
@@ -76,7 +79,25 @@ internal sealed class AuthorizationBehavior<TRequest, TResult>(
 
         if (_currentUser.Has(permission))
         {
-            return await next().ConfigureAwait(false);
+            if (!RequiresStepUp)
+            {
+                return await next().ConfigureAwait(false);
+            }
+
+            // Step-up: the holder must have just re-entered their own password (a grant whose approver is the requester).
+            // A manager-override grant (approver ≠ requester) never satisfies a step-up and is not consumed here.
+            if (_grants.TryConsumeStepUp(permission, userId, out var stepUp))
+            {
+                _context.ConsumedOverride = stepUp;
+                PipelineLog.OverrideConsumed(_logger, RequestName, stepUp.GrantId, permission, stepUp.ApproverUserId);
+                return await next().ConfigureAwait(false);
+            }
+
+            PipelineLog.OverrideRequired(_logger, RequestName, permission, userId);
+            return Result<TResult>.Failure(Error.Create(
+                ErrorCategory.Forbidden,
+                ErrorCodes.StepUpRequired,
+                new Dictionary<string, object>(StringComparer.Ordinal) { ["Permission"] = permission }));
         }
 
         if (!PermissionCatalog.IsOverrideEligible(permission))

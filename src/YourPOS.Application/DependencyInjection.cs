@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using YourPOS.Application.Abstractions;
+using YourPOS.Application.Inventory;
 using YourPOS.Application.Messaging;
 using YourPOS.Application.Pipeline;
 using YourPOS.Application.Security;
@@ -40,6 +41,9 @@ public static class DependencyInjection
         services.TryAddScoped<DispatchContext>();
         services.TryAddScoped<ICorrelationContext>(sp => sp.GetRequiredService<DispatchContext>());
         services.TryAddScoped<IAuthorizationContext>(sp => sp.GetRequiredService<DispatchContext>());
+
+        // The shared stock-posting path (Phase 5; used by purchases, sales and returns): scoped with the unit of work.
+        services.TryAddScoped<IStockPostingService, StockPostingService>();
 
         // Order is fixed by the dispatcher (ARCHITECTURE §9.2), not by registration order.
         services.TryAddTransient(typeof(CorrelationBehavior<,>));

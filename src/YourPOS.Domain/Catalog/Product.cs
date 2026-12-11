@@ -1,4 +1,5 @@
 using YourPOS.Domain.Common;
+using YourPOS.Domain.Inventory;
 using YourPOS.Domain.Search;
 
 namespace YourPOS.Domain.Catalog;
@@ -6,12 +7,16 @@ namespace YourPOS.Domain.Catalog;
 /// <summary>
 /// A sellable product (DATABASE §3.1 <c>products</c>, ARCHITECTURE §3.1). Owns its <see cref="Barcode"/> children.
 /// <see cref="SearchName"/> always equals <see cref="SearchTextNormalizer.Normalize"/> of <see cref="Name"/>.
-/// <see cref="AverageCost"/> is the system-maintained moving weighted-average cost (U7): it starts at zero and no
-/// method here sets it (costed postings and the Owner-only correction add their behaviors in Phase 5).
+/// <see cref="AverageCost"/> is the system-maintained moving weighted-average cost (U7): it starts at zero and changes
+/// only through <see cref="FoldIntoAverageCost"/> (positive costed stock postings, under the inventory row lock) and the
+/// audited Owner-only <see cref="CorrectAverageCost"/> (U14).
 /// </summary>
 public sealed class Product
 {
     public const int NameMaxLength = 200;
+
+    /// <summary>Upper bound of barcodes per product (a guard against runaway data entry, not a business rule).</summary>
+    public const int MaxBarcodes = 32;
 
     private readonly List<Barcode> _barcodes = [];
 
@@ -144,6 +149,11 @@ public sealed class Product
             return DomainResult<Barcode>.Failure(CatalogErrors.DuplicateBarcode);
         }
 
+        if (_barcodes.Count >= MaxBarcodes)
+        {
+            return DomainResult<Barcode>.Failure(CatalogErrors.TooManyBarcodes);
+        }
+
         var barcode = new Barcode(Id, code, now);
         _barcodes.Add(barcode);
         Touch(now);
@@ -162,6 +172,50 @@ public sealed class Product
         _barcodes.RemoveAt(index);
         Touch(now);
         return DomainResult.Success();
+    }
+
+    /// <summary>
+    /// Folds a positive costed posting (<c>INITIAL_STOCK</c>, <c>PURCHASE</c>, restocked <c>RETURN</c>) into the moving
+    /// weighted average (U7, <see cref="WeightedAverageCostPolicy"/>). <paramref name="onHandBefore"/> is the balance read
+    /// from the row-locked <c>InventoryItem</c> BEFORE its <c>Apply</c>. Returns the old and new values; the caller audits
+    /// an actual change as <c>product.cost_changed</c>.
+    /// </summary>
+    public AverageCostChange FoldIntoAverageCost(Quantity onHandBefore, Quantity quantity, Money unitCost, DateTimeOffset now)
+    {
+        Ensure.Utc(now);
+        var change = new AverageCostChange(AverageCost, WeightedAverageCostPolicy.Fold(AverageCost, onHandBefore, quantity, unitCost));
+        if (change.IsChanged)
+        {
+            AverageCost = change.NewAverageCost;
+            Touch(now);
+        }
+
+        return change;
+    }
+
+    /// <summary>
+    /// The audited Owner-only correction (U14, <c>CorrectAverageCostCommand</c>): sets the average directly, rounded to
+    /// 4 decimal places away from zero. Writes no stock movement and never touches historical costs. Fails with
+    /// <see cref="InventoryErrors.CostUnchanged"/> when the (rounded) value equals the current average.
+    /// </summary>
+    public DomainResult<AverageCostChange> CorrectAverageCost(decimal newAverageCost, DateTimeOffset now)
+    {
+        Ensure.Utc(now);
+        if (newAverageCost < 0m)
+        {
+            throw new ArgumentOutOfRangeException(nameof(newAverageCost), newAverageCost, "Average cost must not be negative.");
+        }
+
+        var rounded = WeightedAverageCostPolicy.Round(newAverageCost);
+        if (rounded == AverageCost)
+        {
+            return DomainResult<AverageCostChange>.Failure(InventoryErrors.CostUnchanged);
+        }
+
+        var change = new AverageCostChange(AverageCost, rounded);
+        AverageCost = rounded;
+        Touch(now);
+        return DomainResult<AverageCostChange>.Success(change);
     }
 
     private void SetName(string name)

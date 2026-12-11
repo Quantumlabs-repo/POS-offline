@@ -162,6 +162,135 @@
   <data name="Error.Catalog.DuplicateCategoryName" xml:space="preserve">
     <value>توجد فئة بهذا الاسم مسبقًا.</value>
   </data>
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>أكّد بكلمة المرور للمتابعة.</value>
+  </data>
+  <data name="Error.Validation.Required" xml:space="preserve">
+    <value>هذا الحقل مطلوب.</value>
+  </data>
+  <data name="Error.Validation.OutOfRange" xml:space="preserve">
+    <value>هذه القيمة خارج النطاق المسموح.</value>
+  </data>
+  <data name="Error.Validation.InvalidOption" xml:space="preserve">
+    <value>هذا الخيار غير متاح.</value>
+  </data>
+  <data name="Error.Catalog.InvalidSku" xml:space="preserve">
+    <value>أدخل رمز صنف حتى 64 حرفًا أو رقمًا أو شرطة أو نقطة أو شرطة سفلية.</value>
+  </data>
+  <data name="Error.Catalog.InvalidBarcode" xml:space="preserve">
+    <value>أدخل باركود من 1 إلى 64 خانة بدون مسافات.</value>
+  </data>
+  <data name="Error.Catalog.BarcodeNotFound" xml:space="preserve">
+    <value>هذا المنتج لا يحمل هذا الباركود.</value>
+  </data>
+  <data name="Error.Catalog.UnknownBarcode" xml:space="preserve">
+    <value>لا يوجد منتج بهذا الباركود.</value>
+  </data>
+  <data name="Error.Catalog.ProductNotFound" xml:space="preserve">
+    <value>هذا المنتج لم يعد موجودًا.</value>
+  </data>
+  <data name="Error.Catalog.CategoryNotFound" xml:space="preserve">
+    <value>هذه الفئة لم تعد موجودة.</value>
+  </data>
+  <data name="Error.Catalog.CategoryInactive" xml:space="preserve">
+    <value>هذه الفئة غير مفعّلة. اختر فئة مفعّلة.</value>
+  </data>
+  <data name="Error.Catalog.InvalidName" xml:space="preserve">
+    <value>أدخل اسمًا.</value>
+  </data>
+  <data name="Error.Catalog.InvalidPrice" xml:space="preserve">
+    <value>أدخل سعرًا يساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Catalog.InvalidTaxRate" xml:space="preserve">
+    <value>أدخل نسبة ضريبة بين 0 و100.</value>
+  </data>
+  <data name="Error.Catalog.InvalidMinStock" xml:space="preserve">
+    <value>أدخل حدًا أدنى للمخزون يساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Catalog.TooManyBarcodes" xml:space="preserve">
+    <value>وصل هذا المنتج إلى الحد الأقصى لعدد الباركود.</value>
+  </data>
+  <data name="Error.Inventory.NegativeStockNotAllowed" xml:space="preserve">
+    <value>هذا سيجعل المخزون أقل من صفر.</value>
+  </data>
+  <data name="Error.Inventory.ReasonRequired" xml:space="preserve">
+    <value>أضف سببًا.</value>
+  </data>
+  <data name="Error.Inventory.ReasonTooLong" xml:space="preserve">
+    <value>السبب طويل جدًا (500 حرف كحد أقصى).</value>
+  </data>
+  <data name="Error.Inventory.InitialStockNotAllowed" xml:space="preserve">
+    <value>لا يمكن إدخال المخزون الافتتاحي إلا قبل أي حركة مخزون أخرى.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostRequired" xml:space="preserve">
+    <value>أدخل تكلفة الوحدة.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostNotAllowed" xml:space="preserve">
+    <value>تُحتسب هذه الحركة بمتوسط التكلفة الحالي.</value>
+  </data>
+  <data name="Error.Inventory.QuantityMustBeIntegral" xml:space="preserve">
+    <value>يُباع هذا المنتج بالحبة. أدخل عددًا صحيحًا.</value>
+  </data>
+  <data name="Error.Inventory.InvalidQuantity" xml:space="preserve">
+    <value>أدخل كمية أكبر من صفر.</value>
+  </data>
+  <data name="Error.Inventory.InvalidUnitCost" xml:space="preserve">
+    <value>أدخل تكلفة وحدة تساوي صفرًا أو أكثر.</value>
+  </data>
+  <data name="Error.Inventory.CostUnchanged" xml:space="preserve">
+    <value>التكلفة الجديدة هي نفس التكلفة الحالية.</value>
+  </data>
+  <data name="Error.Inventory.CorrectionReasonInvalid" xml:space="preserve">
+    <value>أضف سببًا (3 أحرف على الأقل).</value>
+  </data>
+  <data name="Error.Inventory.StockRecordMissing" xml:space="preserve">
+    <value>سجل مخزون هذا المنتج مفقود. تواصل مع الدعم.</value>
+  </data>
+  <data name="Enum.SaleUnit.Each" xml:space="preserve">
+    <value>حبة</value>
+  </data>
+  <data name="Enum.SaleUnit.Kg" xml:space="preserve">
+    <value>كغ</value>
+  </data>
+  <data name="Enum.SaleUnit.L" xml:space="preserve">
+    <value>ليتر</value>
+  </data>
+  <data name="Enum.SaleUnit.M" xml:space="preserve">
+    <value>متر</value>
+  </data>
+  <data name="Enum.StockMovementType.Purchase" xml:space="preserve">
+    <value>مشتريات</value>
+  </data>
+  <data name="Enum.StockMovementType.Sale" xml:space="preserve">
+    <value>مبيع</value>
+  </data>
+  <data name="Enum.StockMovementType.Return" xml:space="preserve">
+    <value>مرتجع</value>
+  </data>
+  <data name="Enum.StockMovementType.Adjustment" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Enum.StockMovementType.Damage" xml:space="preserve">
+    <value>تالف</value>
+  </data>
+  <data name="Enum.StockMovementType.InitialStock" xml:space="preserve">
+    <value>مخزون افتتاحي</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.InitialStock" xml:space="preserve">
+    <value>مخزون افتتاحي</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Increase" xml:space="preserve">
+    <value>إضافة مخزون</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Decrease" xml:space="preserve">
+    <value>سحب مخزون</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Damage" xml:space="preserve">
+    <value>تالف أو منتهي الصلاحية</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.CountedQuantity" xml:space="preserve">
+    <value>تحديد الكمية المعدودة</value>
+  </data>
   <data name="Error.Partners.DuplicateSupplierName" xml:space="preserve">
     <value>يوجد مورّد بهذا الاسم مسبقًا.</value>
   </data>

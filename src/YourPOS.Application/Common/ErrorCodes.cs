@@ -11,6 +11,9 @@ public static class ErrorCodes
     public const string NotAuthenticated = "Auth.NotAuthenticated";
     public const string Forbidden = "Auth.Forbidden";
     public const string OverrideRequired = "Auth.OverrideRequired";
+
+    /// <summary>The command needs step-up re-authentication (SECURITY.md §6.5): re-enter your own password.</summary>
+    public const string StepUpRequired = "Auth.StepUpRequired";
     public const string SystemPrincipalNotAllowed = "Auth.SystemPrincipalNotAllowed";
     public const string LicenseRestricted = "License.Restricted";
     public const string LicenseFailure = "License.Failure";

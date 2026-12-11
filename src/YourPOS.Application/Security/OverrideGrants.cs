@@ -24,6 +24,12 @@ public interface IOverrideGrantStore
 
     /// <summary>Removes and returns an unexpired grant for <paramref name="permission"/> issued to <paramref name="requesterUserId"/>.</summary>
     bool TryConsume(string permission, Guid requesterUserId, [NotNullWhen(true)] out OverrideGrant? grant);
+
+    /// <summary>
+    /// Removes and returns an unexpired STEP-UP grant (approver == requester) for <paramref name="permission"/>; manager
+    /// override grants of the same permission are left untouched ([RequiresStepUp], Phase 5).
+    /// </summary>
+    bool TryConsumeStepUp(string permission, Guid requesterUserId, [NotNullWhen(true)] out OverrideGrant? grant);
 }
 
 internal sealed class InMemoryOverrideGrantStore(IClock clock) : IOverrideGrantStore
@@ -42,13 +48,21 @@ internal sealed class InMemoryOverrideGrantStore(IClock clock) : IOverrideGrantS
     }
 
     public bool TryConsume(string permission, Guid requesterUserId, [NotNullWhen(true)] out OverrideGrant? grant)
+        => TryConsume(permission, requesterUserId, stepUpOnly: false, out grant);
+
+    public bool TryConsumeStepUp(string permission, Guid requesterUserId, [NotNullWhen(true)] out OverrideGrant? grant)
+        => TryConsume(permission, requesterUserId, stepUpOnly: true, out grant);
+
+    private bool TryConsume(string permission, Guid requesterUserId, bool stepUpOnly, [NotNullWhen(true)] out OverrideGrant? grant)
     {
         var now = _clock.UtcNow;
         lock (_gate)
         {
             _grants.RemoveAll(g => g.ExpiresAt <= now);
             var index = _grants.FindIndex(g =>
-                g.RequesterUserId == requesterUserId && string.Equals(g.Permission, permission, StringComparison.Ordinal));
+                g.RequesterUserId == requesterUserId
+                && (!stepUpOnly || g.ApproverUserId == requesterUserId)
+                && string.Equals(g.Permission, permission, StringComparison.Ordinal));
             if (index < 0)
             {
                 grant = null;

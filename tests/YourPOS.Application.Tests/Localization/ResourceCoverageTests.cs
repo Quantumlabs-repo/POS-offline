@@ -3,6 +3,10 @@ using YourPOS.Application.Abstractions.Hardware;
 using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Tests.Hardware;
 using YourPOS.Application.Common;
+using YourPOS.Application.Inventory;
+using YourPOS.Application.Validation;
+using YourPOS.Domain.Catalog;
+using YourPOS.Domain.Inventory;
 using YourPOS.Infrastructure.Errors;
 
 namespace YourPOS.Application.Tests.Localization;
@@ -14,7 +18,11 @@ namespace YourPOS.Application.Tests.Localization;
 public sealed class ResourceCoverageTests
 {
     /// <summary>Enums whose values are shown to users. Key format: <c>Enum.{EnumName}.{Member}</c>.</summary>
-    private static readonly Type[] DisplayedEnums = [typeof(LicenseMode), typeof(LicenseReason), typeof(ErrorCategory)];
+    private static readonly Type[] DisplayedEnums =
+    [
+        typeof(LicenseMode), typeof(LicenseReason), typeof(ErrorCategory),
+        typeof(SaleUnit), typeof(StockMovementType), typeof(StockAdjustmentKind),
+    ];
 
     /// <summary>
     /// The SQLSTATE 55P03 (lock_not_available) code: required explicitly so the text exists even before or independently
@@ -42,6 +50,18 @@ public sealed class ResourceCoverageTests
 
         expected.Count.ShouldBeGreaterThanOrEqualTo(14);
         AssertKeysPresent([.. expected.Append(LockTimeoutKey).Distinct(StringComparer.Ordinal)]);
+    }
+
+    /// <summary>Phase 5: every catalog, inventory and generic validation code reaches the user as <c>Error.{Code}</c>.</summary>
+    [Fact]
+    public void CatalogInventoryAndValidationCodes_HaveResourceKeys_InBothLanguages()
+    {
+        var expected = new[] { typeof(CatalogErrors), typeof(InventoryErrors), typeof(ValidationCodes) }
+            .SelectMany(ErrorKeysOf)
+            .ToList();
+
+        expected.Count.ShouldBeGreaterThanOrEqualTo(30);
+        AssertKeysPresent(expected);
     }
 
     [Fact]

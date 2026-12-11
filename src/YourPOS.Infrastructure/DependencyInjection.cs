@@ -13,6 +13,8 @@ using YourPOS.Application.Abstractions.Errors;
 using YourPOS.Application.Abstractions.Hardware;
 using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Application.Abstractions.Queries;
+using YourPOS.Application.Abstractions.Settings;
 using YourPOS.Infrastructure.Configuration;
 using YourPOS.Infrastructure.Errors;
 using YourPOS.Infrastructure.Hardware;
@@ -23,7 +25,9 @@ using YourPOS.Infrastructure.Persistence.Audit;
 using YourPOS.Infrastructure.Persistence.Credentials;
 using YourPOS.Infrastructure.Persistence.Health;
 using YourPOS.Infrastructure.Persistence.Placeholders;
+using YourPOS.Infrastructure.Persistence.Queries;
 using YourPOS.Infrastructure.Persistence.Repositories;
+using YourPOS.Infrastructure.Settings;
 using YourPOS.Infrastructure.Time;
 
 namespace YourPOS.Infrastructure;
@@ -190,6 +194,10 @@ public static class DependencyInjection
 
         services.TryAddScoped<IProductRepository, ProductRepository>();
         services.TryAddScoped<IInventoryRepository, InventoryRepository>();
+        services.TryAddScoped<ICategoryRepository, CategoryRepository>();
+        services.TryAddScoped<ICatalogQueries, CatalogQueries>();
+        services.TryAddScoped<IInventoryQueries, InventoryQueries>();
+        services.TryAddScoped<IStoreSettings, StoreSettings>();
         services.TryAddScoped<ICashSessionRepository, CashSessionRepository>();
         services.TryAddScoped<ISaleRepository, SaleRepository>();
         services.TryAddScoped<IDocumentNumberAllocator, DocumentNumberAllocator>();

@@ -162,6 +162,135 @@
   <data name="Error.Catalog.DuplicateCategoryName" xml:space="preserve">
     <value>A category with this name already exists.</value>
   </data>
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>Confirm with your password to continue.</value>
+  </data>
+  <data name="Error.Validation.Required" xml:space="preserve">
+    <value>This field is required.</value>
+  </data>
+  <data name="Error.Validation.OutOfRange" xml:space="preserve">
+    <value>This value is out of range.</value>
+  </data>
+  <data name="Error.Validation.InvalidOption" xml:space="preserve">
+    <value>This option is not available.</value>
+  </data>
+  <data name="Error.Catalog.InvalidSku" xml:space="preserve">
+    <value>Enter a SKU of up to 64 letters, digits, dashes, dots or underscores.</value>
+  </data>
+  <data name="Error.Catalog.InvalidBarcode" xml:space="preserve">
+    <value>Enter a barcode of 1 to 64 characters without spaces.</value>
+  </data>
+  <data name="Error.Catalog.BarcodeNotFound" xml:space="preserve">
+    <value>This product does not have that barcode.</value>
+  </data>
+  <data name="Error.Catalog.UnknownBarcode" xml:space="preserve">
+    <value>No product has this barcode.</value>
+  </data>
+  <data name="Error.Catalog.ProductNotFound" xml:space="preserve">
+    <value>This product no longer exists.</value>
+  </data>
+  <data name="Error.Catalog.CategoryNotFound" xml:space="preserve">
+    <value>This category no longer exists.</value>
+  </data>
+  <data name="Error.Catalog.CategoryInactive" xml:space="preserve">
+    <value>This category is inactive. Choose an active category.</value>
+  </data>
+  <data name="Error.Catalog.InvalidName" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Error.Catalog.InvalidPrice" xml:space="preserve">
+    <value>Enter a price of zero or more.</value>
+  </data>
+  <data name="Error.Catalog.InvalidTaxRate" xml:space="preserve">
+    <value>Enter a tax rate between 0 and 100.</value>
+  </data>
+  <data name="Error.Catalog.InvalidMinStock" xml:space="preserve">
+    <value>Enter a minimum stock of zero or more.</value>
+  </data>
+  <data name="Error.Catalog.TooManyBarcodes" xml:space="preserve">
+    <value>This product already has the maximum number of barcodes.</value>
+  </data>
+  <data name="Error.Inventory.NegativeStockNotAllowed" xml:space="preserve">
+    <value>This would take the stock below zero.</value>
+  </data>
+  <data name="Error.Inventory.ReasonRequired" xml:space="preserve">
+    <value>Add a reason.</value>
+  </data>
+  <data name="Error.Inventory.ReasonTooLong" xml:space="preserve">
+    <value>The reason is too long (500 characters at most).</value>
+  </data>
+  <data name="Error.Inventory.InitialStockNotAllowed" xml:space="preserve">
+    <value>Initial stock can only be entered before any other stock change.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostRequired" xml:space="preserve">
+    <value>Enter the unit cost.</value>
+  </data>
+  <data name="Error.Inventory.UnitCostNotAllowed" xml:space="preserve">
+    <value>This stock change is valued at the current average cost.</value>
+  </data>
+  <data name="Error.Inventory.QuantityMustBeIntegral" xml:space="preserve">
+    <value>This product is sold by the piece. Enter a whole number.</value>
+  </data>
+  <data name="Error.Inventory.InvalidQuantity" xml:space="preserve">
+    <value>Enter a quantity greater than zero.</value>
+  </data>
+  <data name="Error.Inventory.InvalidUnitCost" xml:space="preserve">
+    <value>Enter a unit cost of zero or more.</value>
+  </data>
+  <data name="Error.Inventory.CostUnchanged" xml:space="preserve">
+    <value>The new cost is the same as the current one.</value>
+  </data>
+  <data name="Error.Inventory.CorrectionReasonInvalid" xml:space="preserve">
+    <value>Add a reason (at least 3 characters).</value>
+  </data>
+  <data name="Error.Inventory.StockRecordMissing" xml:space="preserve">
+    <value>The stock record of this product is missing. Contact support.</value>
+  </data>
+  <data name="Enum.SaleUnit.Each" xml:space="preserve">
+    <value>Piece</value>
+  </data>
+  <data name="Enum.SaleUnit.Kg" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="Enum.SaleUnit.L" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="Enum.SaleUnit.M" xml:space="preserve">
+    <value>m</value>
+  </data>
+  <data name="Enum.StockMovementType.Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="Enum.StockMovementType.Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Enum.StockMovementType.Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="Enum.StockMovementType.Adjustment" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
+  <data name="Enum.StockMovementType.Damage" xml:space="preserve">
+    <value>Damage</value>
+  </data>
+  <data name="Enum.StockMovementType.InitialStock" xml:space="preserve">
+    <value>Initial stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.InitialStock" xml:space="preserve">
+    <value>Initial stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Increase" xml:space="preserve">
+    <value>Add stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Decrease" xml:space="preserve">
+    <value>Remove stock</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.Damage" xml:space="preserve">
+    <value>Damaged or expired</value>
+  </data>
+  <data name="Enum.StockAdjustmentKind.CountedQuantity" xml:space="preserve">
+    <value>Set counted quantity</value>
+  </data>
   <data name="Error.Partners.DuplicateSupplierName" xml:space="preserve">
     <value>A supplier with this name already exists.</value>
   </data>
