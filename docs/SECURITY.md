@@ -248,6 +248,8 @@ Ends the session, clears the in-memory `UserSession`, discards UI state (a non-e
 
 Grants are never persisted, never reusable, and bound to one command instance (e.g. one discount on one line / one refund). An approver cannot approve for themselves via the override path (they would simply hold the permission).
 
+**Phase 4 implementation.** `RequestOverrideCommand(permission, requestName, approverUsername, approverPassword)` returns `{grantId, kind, expiresAt}`. A grant is bound to its id, the permission, the requester and the **type name of the target command**; the target command implements `IGrantBearer` and is re-submitted with that `GrantId` (an architecture test requires `IGrantBearer` on every `[RequiresStepUp]` command and every command whose permission is override-eligible). A grant whose approver is the requester is a **step-up** grant and only satisfies `[RequiresStepUp]`; any other grant is an **override** grant and only admits a missing override-eligible permission. `AuthorizationBehavior` does not consume a grant for a command the license gate is about to block, and every grant is dropped when the session ends (logout or switch user). A missing step-up returns `Forbidden` `Auth.StepUpRequired` {Permission} (not a `permission.denied` row; the step-up attempt itself is audited `override.granted`/`override.denied`). Session gates: a locked session admits only `[AllowedWhileLocked]` requests (`Auth.SessionLocked`), and a user with a temporary password only `[AllowedBeforePasswordChange]` requests (`Auth.PasswordChangeRequired`) until `ChangeOwnPasswordCommand` succeeds.
+
 **Step-up re-authentication** (current user holds the permission, but the action is high-impact): the user re-enters **their own** password; implemented with the same OverrideGrant mechanism with approver = current user. Required for:
 
 | Action | Permission |
@@ -335,7 +337,7 @@ Legend: **✓** granted · **O** not granted, but manager override available (§
 | `license.manage` | ✓ S | — | — | Owner-reserved |
 | `data.export` | ✓ S | ✓ S | — | |
 
-**Additions to the baseline permission codes (Phase 0 decisions and owner decisions):** `expenses.void` (D9), `settings.device.manage` (D12), `inventory.reconcile` (R12), `cash.drawer.open` (U5), `sales.draft.void` (U13) and `inventory.cost.correct` (U14). This matrix is the **single canonical permission list**; every code used in any document must appear here, and `DATABASE.md` §10 seeds exactly these codes. Data-scope rules are expressed as handler rules above, not as new codes. Anonymous (no permission, pre-login) operations: `LoginCommand`, `CreateInitialOwnerCommand` (only while no users exist), `RecoverOwnerPasswordCommand` (Owner recovery-code flow), `InstallInitialLicenseCommand` (only while no users exist, checked by its handler under the setup lock; R11), `GetLicenseStatusQuery`, `GetDeviceRequestCodeQuery`. `InstallLicenseCommand` always requires `license.manage` + step-up. The **system principal** is not an anonymous path: it exists only for `[SystemOperation]` commands started by the scheduler or by the session-close hook, never from UI input (`ARCHITECTURE.md` §9.2).
+**Additions to the baseline permission codes (Phase 0 decisions and owner decisions):** `expenses.void` (D9), `settings.device.manage` (D12), `inventory.reconcile` (R12), `cash.drawer.open` (U5), `sales.draft.void` (U13) and `inventory.cost.correct` (U14). This matrix is the **single canonical permission list**; every code used in any document must appear here, and `DATABASE.md` §10 seeds exactly these codes. Data-scope rules are expressed as handler rules above, not as new codes. Anonymous (no permission, pre-login) operations: `LoginCommand`, `CreateInitialOwnerCommand` (only while no users exist), `RecoverOwnerPasswordCommand` (Owner recovery-code flow), `InstallInitialLicenseCommand` (only while no users exist, checked by its handler under the setup lock; R11), `GetLicenseStatusQuery`, `GetDeviceRequestCodeQuery`, and (Phase 4) `GetSignInContextQuery` (whether first-run setup is required, the store's default UI language and the store name — needed by the login screen before anyone signs in). An architecture test keeps the anonymous set to this list. `InstallLicenseCommand` always requires `license.manage` + step-up. The **system principal** is not an anonymous path: it exists only for `[SystemOperation]` commands started by the scheduler or by the session-close hook, never from UI input (`ARCHITECTURE.md` §9.2).
 
 ### 7.3 Role and account invariants
 
@@ -493,6 +495,7 @@ All audit event types follow one convention, `<entity>.<past_tense_action>`: sin
 | `recovery_code.used` / `recovery_code.use_failed` / `recovery_code.regenerated` | |
 | `user.initial_owner_created` | |
 | `user.created` / `user.disabled` / `user.enabled` / `user.role_changed` | |
+| `user.updated` | Display name / preferred language changed by user management (`UpdateUserCommand`); metadata lists the changed fields (Phase 4) |
 | `role.permissions_changed` | old/new permission sets |
 | `permission.denied` | rate-limited (§7.1) |
 | `override.granted` / `override.denied` | requester + approver + permission |

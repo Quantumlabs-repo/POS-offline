@@ -291,4 +291,185 @@
   <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
     <value>Unexpected error</value>
   </data>
+  <!-- Phase 4 Identity (Stage A): error codes and audit event types -->
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>Enter your password again to confirm this action.</value>
+  </data>
+  <data name="Error.Auth.SessionLocked" xml:space="preserve">
+    <value>The session is locked. Unlock it with your password to continue.</value>
+  </data>
+  <data name="Error.Auth.PasswordChangeRequired" xml:space="preserve">
+    <value>You must change your temporary password before continuing.</value>
+  </data>
+  <data name="Error.Identity.InvalidCredentials" xml:space="preserve">
+    <value>Username or password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.AccountLocked" xml:space="preserve">
+    <value>This account is temporarily locked after too many failed attempts. Try again in a few minutes or ask a manager to unlock it.</value>
+  </data>
+  <data name="Error.Identity.AccountDisabled" xml:space="preserve">
+    <value>This account is disabled. Ask the owner or a manager to enable it.</value>
+  </data>
+  <data name="Error.Identity.SessionNotLocked" xml:space="preserve">
+    <value>The session is not locked.</value>
+  </data>
+  <data name="Error.Identity.CurrentPasswordIncorrect" xml:space="preserve">
+    <value>The current password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.SetupAlreadyCompleted" xml:space="preserve">
+    <value>Setup is already complete. Sign in with an existing account.</value>
+  </data>
+  <data name="Error.Identity.RecoveryCodeInvalid" xml:space="preserve">
+    <value>The recovery code is incorrect.</value>
+  </data>
+  <data name="Error.Identity.RecoveryLocked" xml:space="preserve">
+    <value>Password recovery is temporarily locked after too many failed attempts. Try again in a few minutes.</value>
+  </data>
+  <data name="Error.Identity.RecoveryTargetInvalid" xml:space="preserve">
+    <value>This username is not an active owner account.</value>
+  </data>
+  <data name="Error.Identity.RecoveryNotConfigured" xml:space="preserve">
+    <value>No recovery code has been set up yet.</value>
+  </data>
+  <data name="Error.Identity.OverrideInvalidCredentials" xml:space="preserve">
+    <value>The approver's username or password is incorrect.</value>
+  </data>
+  <data name="Error.Identity.OverrideApproverNotAuthorized" xml:space="preserve">
+    <value>This user is not allowed to approve this action.</value>
+  </data>
+  <data name="Error.Identity.OverrideNotAllowed" xml:space="preserve">
+    <value>Manager approval is not available for this action.</value>
+  </data>
+  <data name="Error.Identity.UserNotFound" xml:space="preserve">
+    <value>The user account was not found.</value>
+  </data>
+  <data name="Error.Identity.RoleNotFound" xml:space="preserve">
+    <value>The role was not found.</value>
+  </data>
+  <data name="Error.Identity.CannotManageSelf" xml:space="preserve">
+    <value>You cannot do this to your own account.</value>
+  </data>
+  <data name="Error.Identity.HierarchyViolation" xml:space="preserve">
+    <value>Managers can manage cashier accounts only.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyDisabled" xml:space="preserve">
+    <value>This account is already disabled.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyEnabled" xml:space="preserve">
+    <value>This account is already enabled.</value>
+  </data>
+  <data name="Error.Identity.UserNotLockedOut" xml:space="preserve">
+    <value>This account is not locked.</value>
+  </data>
+  <data name="Error.Identity.UnknownPermission" xml:space="preserve">
+    <value>One of the selected permissions is not recognized.</value>
+  </data>
+  <data name="Error.Identity.OwnerReservedPermission" xml:space="preserve">
+    <value>This permission is reserved for the owner and cannot be given to another role.</value>
+  </data>
+  <data name="Error.Identity.OwnerRolePermissionsImmutable" xml:space="preserve">
+    <value>The owner role always has every permission and cannot be edited.</value>
+  </data>
+  <data name="Error.Identity.InvalidUsername" xml:space="preserve">
+    <value>Usernames must be 3 to 32 characters.</value>
+  </data>
+  <data name="Error.Identity.InvalidDisplayName" xml:space="preserve">
+    <value>Enter a name of 1 to 100 characters.</value>
+  </data>
+  <data name="Error.Identity.UnsupportedLanguage" xml:space="preserve">
+    <value>Choose English or Arabic.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
+    <value>Use at least 8 characters.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooLong" xml:space="preserve">
+    <value>Use at most 128 characters.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooCommon" xml:space="preserve">
+    <value>This password is too common. Choose another one.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsUsername" xml:space="preserve">
+    <value>The password must not contain the username.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsStoreName" xml:space="preserve">
+    <value>The password must not contain the store name.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsProductName" xml:space="preserve">
+    <value>The password must not contain the program name.</value>
+  </data>
+  <data name="Error.Identity.PasswordSameAsCurrent" xml:space="preserve">
+    <value>The new password must be different from the current one.</value>
+  </data>
+  <data name="Error.Identity.InvalidOverrideRequest" xml:space="preserve">
+    <value>This approval request is not valid.</value>
+  </data>
+  <data name="Error.Identity.InvalidStoreSetup" xml:space="preserve">
+    <value>Check the store details: one of the values is not valid.</value>
+  </data>
+  <data name="Audit.user.logged_in" xml:space="preserve">
+    <value>Signed in</value>
+  </data>
+  <data name="Audit.user.login_failed" xml:space="preserve">
+    <value>Sign-in failed</value>
+  </data>
+  <data name="Audit.user.logged_out" xml:space="preserve">
+    <value>Signed out</value>
+  </data>
+  <data name="Audit.session.locked" xml:space="preserve">
+    <value>Session locked</value>
+  </data>
+  <data name="Audit.session.unlocked" xml:space="preserve">
+    <value>Session unlocked</value>
+  </data>
+  <data name="Audit.user.locked_out" xml:space="preserve">
+    <value>Account locked after failed attempts</value>
+  </data>
+  <data name="Audit.user.unlocked" xml:space="preserve">
+    <value>Account unlocked</value>
+  </data>
+  <data name="Audit.user.password_changed" xml:space="preserve">
+    <value>Password changed</value>
+  </data>
+  <data name="Audit.user.password_reset" xml:space="preserve">
+    <value>Password reset</value>
+  </data>
+  <data name="Audit.recovery_code.used" xml:space="preserve">
+    <value>Recovery code used</value>
+  </data>
+  <data name="Audit.recovery_code.use_failed" xml:space="preserve">
+    <value>Recovery code rejected</value>
+  </data>
+  <data name="Audit.recovery_code.regenerated" xml:space="preserve">
+    <value>Recovery code regenerated</value>
+  </data>
+  <data name="Audit.user.initial_owner_created" xml:space="preserve">
+    <value>Owner account created at setup</value>
+  </data>
+  <data name="Audit.user.created" xml:space="preserve">
+    <value>User created</value>
+  </data>
+  <data name="Audit.user.updated" xml:space="preserve">
+    <value>User details changed</value>
+  </data>
+  <data name="Audit.user.disabled" xml:space="preserve">
+    <value>User disabled</value>
+  </data>
+  <data name="Audit.user.enabled" xml:space="preserve">
+    <value>User enabled</value>
+  </data>
+  <data name="Audit.user.role_changed" xml:space="preserve">
+    <value>User role changed</value>
+  </data>
+  <data name="Audit.role.permissions_changed" xml:space="preserve">
+    <value>Role permissions changed</value>
+  </data>
+  <data name="Audit.override.granted" xml:space="preserve">
+    <value>Approval granted</value>
+  </data>
+  <data name="Audit.override.denied" xml:space="preserve">
+    <value>Approval denied</value>
+  </data>
+  <data name="Audit.permission.denied" xml:space="preserve">
+    <value>Action denied (no permission)</value>
+  </data>
 </root>

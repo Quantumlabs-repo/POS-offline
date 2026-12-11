@@ -2,10 +2,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YourPOS.Application.Abstractions;
 using YourPOS.Application.Abstractions.Audit;
+using YourPOS.Application.Abstractions.Identity;
 using YourPOS.Application.Abstractions.Licensing;
 using YourPOS.Application.Abstractions.Persistence;
+using YourPOS.Application.Abstractions.Settings;
 using YourPOS.Application.Messaging;
 using YourPOS.Application.Security;
+using YourPOS.Application.Tests.Fakes.Identity;
 
 namespace YourPOS.Application.Tests.Fakes;
 
@@ -39,6 +42,18 @@ public sealed class PipelineHarness : IAsyncDisposable
 
     public FakeSecurityCounterWriter Counters => Services.GetRequiredService<FakeSecurityCounterWriter>();
 
+    public FakeIdentityStore Identity => Services.GetRequiredService<FakeIdentityStore>();
+
+    public FakePasswordHasher Hasher => Services.GetRequiredService<FakePasswordHasher>();
+
+    public RecordingAuditTrail AuditTrail => Services.GetRequiredService<RecordingAuditTrail>();
+
+    public FakeFirstRunSetupLock SetupLock => Services.GetRequiredService<FakeFirstRunSetupLock>();
+
+    public FakeBusinessSettingsStore Settings => Services.GetRequiredService<FakeBusinessSettingsStore>();
+
+    public IOverrideGrantStore Grants => Services.GetRequiredService<IOverrideGrantStore>();
+
     public static PipelineHarness Create(Action<IServiceCollection>? configure = null)
     {
         var steps = new StepRecorder();
@@ -58,6 +73,21 @@ public sealed class PipelineHarness : IAsyncDisposable
         services.AddSingleton<IIndependentAuditWriter>(sp => sp.GetRequiredService<FakeIndependentAuditWriter>());
         services.AddSingleton<FakeSecurityCounterWriter>();
         services.AddSingleton<ISecurityCounterWriter>(sp => sp.GetRequiredService<FakeSecurityCounterWriter>());
+
+        // Identity ports (Phase 4): the real Application handlers are registered by AddApplication.
+        services.AddSingleton<FakeIdentityStore>();
+        services.AddSingleton<IUserRepository>(sp => sp.GetRequiredService<FakeIdentityStore>());
+        services.AddSingleton<IRoleRepository>(sp => sp.GetRequiredService<FakeIdentityStore>());
+        services.AddSingleton<IOwnerRecoveryStore>(sp => sp.GetRequiredService<FakeIdentityStore>());
+        services.AddSingleton<IIdentityQueries>(sp => sp.GetRequiredService<FakeIdentityStore>());
+        services.AddSingleton<FakePasswordHasher>();
+        services.AddSingleton<IPasswordHasher>(sp => sp.GetRequiredService<FakePasswordHasher>());
+        services.AddSingleton<RecordingAuditTrail>();
+        services.AddSingleton<IAuditTrail>(sp => sp.GetRequiredService<RecordingAuditTrail>());
+        services.AddSingleton<FakeFirstRunSetupLock>();
+        services.AddSingleton<IFirstRunSetupLock>(sp => sp.GetRequiredService<FakeFirstRunSetupLock>());
+        services.AddSingleton<FakeBusinessSettingsStore>();
+        services.AddSingleton<IBusinessSettingsStore>(sp => sp.GetRequiredService<FakeBusinessSettingsStore>());
 
         services.AddApplication();
         services.AddApplicationHandlersFrom(typeof(PipelineHarness).Assembly);

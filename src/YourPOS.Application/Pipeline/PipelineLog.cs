@@ -40,6 +40,12 @@ internal static partial class PipelineLog
     [LoggerMessage(EventId = 1103, Level = LogLevel.Error, Message = "Writing the permission.denied audit for {Command} failed")]
     public static partial void DenialAuditFailed(ILogger logger, Exception exception, string command);
 
+    [LoggerMessage(EventId = 1104, Level = LogLevel.Information, Message = "{Command} requires step-up re-authentication for {Permission} (user {UserId})")]
+    public static partial void StepUpRequired(ILogger logger, string command, string permission, Guid? userId);
+
+    [LoggerMessage(EventId = 1105, Level = LogLevel.Information, Message = "{Command} refused by the session state {ErrorCode} (user {UserId})")]
+    public static partial void SessionGateRefused(ILogger logger, string command, string errorCode, Guid? userId);
+
     [LoggerMessage(EventId = 1200, Level = LogLevel.Warning, Message = "{Command} blocked by license mode {Mode} ({Reason})")]
     public static partial void LicenseBlocked(ILogger logger, string command, string mode, string reason);
 

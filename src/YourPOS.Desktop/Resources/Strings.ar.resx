@@ -291,4 +291,185 @@
   <data name="Enum.ErrorCategory.Unexpected" xml:space="preserve">
     <value>خطأ غير متوقع</value>
   </data>
+  <!-- Phase 4 Identity (Stage A): error codes and audit event types -->
+  <data name="Error.Auth.StepUpRequired" xml:space="preserve">
+    <value>أدخل كلمة المرور مرة أخرى لتأكيد هذا الإجراء.</value>
+  </data>
+  <data name="Error.Auth.SessionLocked" xml:space="preserve">
+    <value>الجلسة مقفلة. افتحها بكلمة المرور للمتابعة.</value>
+  </data>
+  <data name="Error.Auth.PasswordChangeRequired" xml:space="preserve">
+    <value>يجب تغيير كلمة المرور المؤقتة قبل المتابعة.</value>
+  </data>
+  <data name="Error.Identity.InvalidCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.AccountLocked" xml:space="preserve">
+    <value>هذا الحساب مقفل مؤقتًا بعد محاولات فاشلة كثيرة. حاول بعد بضع دقائق أو اطلب من المدير فتحه.</value>
+  </data>
+  <data name="Error.Identity.AccountDisabled" xml:space="preserve">
+    <value>هذا الحساب معطّل. اطلب من المالك أو المدير تفعيله.</value>
+  </data>
+  <data name="Error.Identity.SessionNotLocked" xml:space="preserve">
+    <value>الجلسة غير مقفلة.</value>
+  </data>
+  <data name="Error.Identity.CurrentPasswordIncorrect" xml:space="preserve">
+    <value>كلمة المرور الحالية غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.SetupAlreadyCompleted" xml:space="preserve">
+    <value>تم إعداد البرنامج مسبقًا. سجّل الدخول بحساب موجود.</value>
+  </data>
+  <data name="Error.Identity.RecoveryCodeInvalid" xml:space="preserve">
+    <value>رمز الاسترداد غير صحيح.</value>
+  </data>
+  <data name="Error.Identity.RecoveryLocked" xml:space="preserve">
+    <value>استرداد كلمة المرور مقفل مؤقتًا بعد محاولات فاشلة كثيرة. حاول بعد بضع دقائق.</value>
+  </data>
+  <data name="Error.Identity.RecoveryTargetInvalid" xml:space="preserve">
+    <value>اسم المستخدم هذا ليس حساب مالك نشطًا.</value>
+  </data>
+  <data name="Error.Identity.RecoveryNotConfigured" xml:space="preserve">
+    <value>لم يتم إعداد رمز استرداد بعد.</value>
+  </data>
+  <data name="Error.Identity.OverrideInvalidCredentials" xml:space="preserve">
+    <value>اسم المستخدم أو كلمة المرور للموافِق غير صحيحة.</value>
+  </data>
+  <data name="Error.Identity.OverrideApproverNotAuthorized" xml:space="preserve">
+    <value>هذا المستخدم غير مخوّل بالموافقة على هذا الإجراء.</value>
+  </data>
+  <data name="Error.Identity.OverrideNotAllowed" xml:space="preserve">
+    <value>موافقة المدير غير متاحة لهذا الإجراء.</value>
+  </data>
+  <data name="Error.Identity.UserNotFound" xml:space="preserve">
+    <value>لم يتم العثور على حساب المستخدم.</value>
+  </data>
+  <data name="Error.Identity.RoleNotFound" xml:space="preserve">
+    <value>لم يتم العثور على الدور.</value>
+  </data>
+  <data name="Error.Identity.CannotManageSelf" xml:space="preserve">
+    <value>لا يمكنك تنفيذ هذا الإجراء على حسابك الخاص.</value>
+  </data>
+  <data name="Error.Identity.HierarchyViolation" xml:space="preserve">
+    <value>يمكن للمدير إدارة حسابات الكاشير فقط.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyDisabled" xml:space="preserve">
+    <value>هذا الحساب معطّل مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.UserAlreadyEnabled" xml:space="preserve">
+    <value>هذا الحساب مفعّل مسبقًا.</value>
+  </data>
+  <data name="Error.Identity.UserNotLockedOut" xml:space="preserve">
+    <value>هذا الحساب غير مقفل.</value>
+  </data>
+  <data name="Error.Identity.UnknownPermission" xml:space="preserve">
+    <value>إحدى الصلاحيات المختارة غير معروفة.</value>
+  </data>
+  <data name="Error.Identity.OwnerReservedPermission" xml:space="preserve">
+    <value>هذه الصلاحية مخصّصة للمالك ولا يمكن منحها لدور آخر.</value>
+  </data>
+  <data name="Error.Identity.OwnerRolePermissionsImmutable" xml:space="preserve">
+    <value>دور المالك يملك كل الصلاحيات دائمًا ولا يمكن تعديله.</value>
+  </data>
+  <data name="Error.Identity.InvalidUsername" xml:space="preserve">
+    <value>يجب أن يتكوّن اسم المستخدم من 3 إلى 32 حرفًا.</value>
+  </data>
+  <data name="Error.Identity.InvalidDisplayName" xml:space="preserve">
+    <value>أدخل اسمًا من 1 إلى 100 حرف.</value>
+  </data>
+  <data name="Error.Identity.UnsupportedLanguage" xml:space="preserve">
+    <value>اختر الإنجليزية أو العربية.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooShort" xml:space="preserve">
+    <value>استخدم 8 أحرف على الأقل.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooLong" xml:space="preserve">
+    <value>استخدم 128 حرفًا كحد أقصى.</value>
+  </data>
+  <data name="Error.Identity.PasswordTooCommon" xml:space="preserve">
+    <value>كلمة المرور هذه شائعة جدًا. اختر كلمة أخرى.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsUsername" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم المستخدم.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsStoreName" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم المحل.</value>
+  </data>
+  <data name="Error.Identity.PasswordContainsProductName" xml:space="preserve">
+    <value>يجب ألا تحتوي كلمة المرور على اسم البرنامج.</value>
+  </data>
+  <data name="Error.Identity.PasswordSameAsCurrent" xml:space="preserve">
+    <value>يجب أن تختلف كلمة المرور الجديدة عن الحالية.</value>
+  </data>
+  <data name="Error.Identity.InvalidOverrideRequest" xml:space="preserve">
+    <value>طلب الموافقة هذا غير صالح.</value>
+  </data>
+  <data name="Error.Identity.InvalidStoreSetup" xml:space="preserve">
+    <value>راجع بيانات المحل: إحدى القيم غير صالحة.</value>
+  </data>
+  <data name="Audit.user.logged_in" xml:space="preserve">
+    <value>تسجيل دخول</value>
+  </data>
+  <data name="Audit.user.login_failed" xml:space="preserve">
+    <value>فشل تسجيل الدخول</value>
+  </data>
+  <data name="Audit.user.logged_out" xml:space="preserve">
+    <value>تسجيل خروج</value>
+  </data>
+  <data name="Audit.session.locked" xml:space="preserve">
+    <value>قفل الجلسة</value>
+  </data>
+  <data name="Audit.session.unlocked" xml:space="preserve">
+    <value>فتح الجلسة</value>
+  </data>
+  <data name="Audit.user.locked_out" xml:space="preserve">
+    <value>قفل الحساب بعد محاولات فاشلة</value>
+  </data>
+  <data name="Audit.user.unlocked" xml:space="preserve">
+    <value>فتح قفل الحساب</value>
+  </data>
+  <data name="Audit.user.password_changed" xml:space="preserve">
+    <value>تغيير كلمة المرور</value>
+  </data>
+  <data name="Audit.user.password_reset" xml:space="preserve">
+    <value>إعادة تعيين كلمة المرور</value>
+  </data>
+  <data name="Audit.recovery_code.used" xml:space="preserve">
+    <value>استخدام رمز الاسترداد</value>
+  </data>
+  <data name="Audit.recovery_code.use_failed" xml:space="preserve">
+    <value>رفض رمز الاسترداد</value>
+  </data>
+  <data name="Audit.recovery_code.regenerated" xml:space="preserve">
+    <value>إنشاء رمز استرداد جديد</value>
+  </data>
+  <data name="Audit.user.initial_owner_created" xml:space="preserve">
+    <value>إنشاء حساب المالك عند الإعداد</value>
+  </data>
+  <data name="Audit.user.created" xml:space="preserve">
+    <value>إنشاء مستخدم</value>
+  </data>
+  <data name="Audit.user.updated" xml:space="preserve">
+    <value>تعديل بيانات المستخدم</value>
+  </data>
+  <data name="Audit.user.disabled" xml:space="preserve">
+    <value>تعطيل مستخدم</value>
+  </data>
+  <data name="Audit.user.enabled" xml:space="preserve">
+    <value>تفعيل مستخدم</value>
+  </data>
+  <data name="Audit.user.role_changed" xml:space="preserve">
+    <value>تغيير دور المستخدم</value>
+  </data>
+  <data name="Audit.role.permissions_changed" xml:space="preserve">
+    <value>تغيير صلاحيات الدور</value>
+  </data>
+  <data name="Audit.override.granted" xml:space="preserve">
+    <value>منح الموافقة</value>
+  </data>
+  <data name="Audit.override.denied" xml:space="preserve">
+    <value>رفض الموافقة</value>
+  </data>
+  <data name="Audit.permission.denied" xml:space="preserve">
+    <value>رفض إجراء (بدون صلاحية)</value>
+  </data>
 </root>

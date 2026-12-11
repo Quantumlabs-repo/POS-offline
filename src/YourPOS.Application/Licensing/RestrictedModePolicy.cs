@@ -26,4 +26,15 @@ public static partial class RestrictedModePolicy
 
     public static bool IsAllowedInRestricted(Type commandType)
         => Classify(commandType) == RestrictedModeClassification.AllowedInRestricted;
+
+    /// <summary>
+    /// True when the license gate (LicensePolicyBehavior) will refuse <paramref name="commandType"/> in
+    /// <paramref name="snapshot"/>'s mode. AuthorizationBehavior uses it to keep an override/step-up grant unconsumed for
+    /// a command that the gate is about to block (ROADMAP Phase 1 note).
+    /// </summary>
+    public static bool Blocks(Abstractions.Licensing.LicenseSnapshot snapshot, Type commandType)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        return snapshot.IsRestricted && !IsAllowedInRestricted(commandType);
+    }
 }

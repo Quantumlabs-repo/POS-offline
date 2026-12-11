@@ -10,7 +10,8 @@ namespace YourPOS.Infrastructure.Persistence.Audit;
 
 /// <summary>
 /// Turns an <see cref="AuditEntry"/> into an <c>audit_logs</c> row (DATABASE.md §3.10, SECURITY.md §13.2): UUIDv7 id,
-/// time from <see cref="IClock"/>, actor and session from <see cref="ICurrentUser"/> (system events: no user,
+/// time from <see cref="IClock"/>, actor and session from <see cref="AuditEntry.ActorUserId"/> /
+/// <see cref="AuditEntry.ActorSessionId"/> when given, else from <see cref="ICurrentUser"/> (system events: no user,
 /// <c>metadata.actor = "system"</c>), the dispatch's correlation id and consumed override approver. The ambient
 /// Application services are resolved from the scope on use, so Infrastructure-only containers still validate.
 /// </summary>
@@ -57,9 +58,9 @@ public sealed partial class AuditRecordFactory(IClock clock, IServiceProvider se
             OccurredAt = _clock.UtcNow.ToUniversalTime(),
             EventType = entry.EventType,
             Outcome = entry.Outcome ?? DefaultOutcome(entry.EventType),
-            UserId = currentUser.IsSystem ? null : currentUser.UserId,
+            UserId = entry.ActorUserId ?? (currentUser.IsSystem ? null : currentUser.UserId),
             ApproverUserId = approver,
-            SessionId = currentUser.IsSystem ? null : currentUser.SessionId,
+            SessionId = entry.ActorUserId is not null ? entry.ActorSessionId : currentUser.IsSystem ? null : currentUser.SessionId,
             EntityType = entry.EntityType,
             EntityId = entityId,
             Metadata = AuditMetadataSerializer.Serialize(metadata),
